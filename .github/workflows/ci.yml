@@ -58,6 +58,10 @@ jobs:
       - name: Prueba en vivo contra Supabase real (sólo con nube configurada)
         if: env.QM_CLOUD == '1'
         run: npm run test:live
+        env:
+          QM_LIVE_EMAIL_A: ${{ secrets.QM_LIVE_EMAIL_A }}
+          QM_LIVE_EMAIL_B: ${{ secrets.QM_LIVE_EMAIL_B }}
+          QM_LIVE_PASSWORD: ${{ secrets.QM_LIVE_PASSWORD }}
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Pruebas e2e (Playwright + axe; Chromium, Firefox, WebKit)
