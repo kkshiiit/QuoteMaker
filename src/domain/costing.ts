@@ -15,11 +15,67 @@
  * del costo de los productos y NO se suma como gasto general. Los gastos generales
  * (alquiler, internet…) viven en otra colección y sólo se prorratean por unidad en la
  * calculadora si la persona usuaria lo habilita explícitamente.
+ *
+ * La aritmética corre en Rust (crates/qm-core/src/costing.rs). Acá quedan la API para la interfaz,
+ * la elección de registros y el calendario de los gastos generales.
  */
 import Big from 'big.js';
+import { callCore, callJson, core } from '../wasm/core';
 import { allocate, type AllocationTarget } from './allocation';
-import { D, type Dec, MONEY_SCALE, sum, toDec, UNIT_COST_SCALE } from './money';
+import { type Dec, toDec, UNIT_COST_SCALE } from './money';
 import type { Expense, ExpenseAllocation, Overhead, OverheadFrequency, Product, Purchase, PurchaseItem } from './types';
+
+type PurchaseLike = Pick<Purchase, 'items' | 'discount' | 'extraCharges'> &
+  Partial<Pick<Purchase, 'id' | 'date' | 'createdAt' | 'currency' | 'exchangeRate' | 'voided'>>;
+
+/** Sólo los campos que intervienen en el costo: nunca adjuntos, notas ni proveedor. */
+const itemIn = (it: Partial<PurchaseItem>) => ({
+  id: it.id ?? '',
+  productId: it.productId ?? '',
+  quantity: it.quantity,
+  unitPrice: it.unitPrice,
+  discount: it.discount,
+  unitWeight: it.unitWeight,
+  unitVolume: it.unitVolume,
+});
+const purchaseIn = (p: PurchaseLike) => ({
+  id: p.id ?? '',
+  date: p.date ?? '',
+  createdAt: p.createdAt ?? '',
+  currency: p.currency ?? null,
+  exchangeRate: p.exchangeRate ?? null,
+  items: p.items.map(itemIn),
+  discount: p.discount,
+  extraCharges: p.extraCharges,
+  voided: !!p.voided,
+});
+const expenseIn = (e: Expense) => ({
+  id: e.id,
+  date: e.date ?? '',
+  category: e.category ?? '',
+  amount: e.amount,
+  status: e.status,
+  allocations: (e.allocations ?? []).map((a) => ({
+    lotKey: a.lotKey,
+    amount: a.amount,
+  })),
+});
+
+type RawLot = { [K in keyof Lot]: string };
+const toLot = (r: RawLot): Lot => ({
+  lotKey: r.lotKey,
+  purchaseId: r.purchaseId,
+  itemId: r.itemId,
+  productId: r.productId,
+  date: r.date,
+  createdAt: r.createdAt,
+  quantity: new Big(r.quantity),
+  net: new Big(r.net),
+  value: new Big(r.value),
+  weight: new Big(r.weight),
+  volume: new Big(r.volume),
+  invoiceAdjustment: new Big(r.invoiceAdjustment),
+});
 
 export interface Lot {
   lotKey: string;
@@ -39,89 +95,38 @@ export interface Lot {
 export const lotKeyOf = (purchaseId: string, itemId: string) => `${purchaseId}:${itemId}`;
 
 export function itemNet(item: PurchaseItem): Big {
-  return D(item.quantity).times(D(item.unitPrice)).minus(D(item.discount || '0'));
+  return purchaseTotals({ items: [item], discount: '0', extraCharges: '0' }).itemsNet;
 }
 
-export function purchaseTotals(p: Purchase) {
-  const itemsNet = sum(p.items.map(itemNet));
-  const total = itemsNet.minus(D(p.discount || '0')).plus(D(p.extraCharges || '0'));
-  return { itemsNet, total };
+export function purchaseTotals(p: Pick<Purchase, 'items' | 'discount' | 'extraCharges'>) {
+  const r = callJson<{ itemsNet: string; total: string }>(core.purchaseTotalsJson, purchaseIn(p));
+  return { itemsNet: new Big(r.itemsNet), total: new Big(r.total) };
 }
 
-export function validatePurchase(p: Pick<Purchase, 'items' | 'discount' | 'extraCharges' | 'date'> & Partial<Pick<Purchase, 'currency' | 'exchangeRate'>>, baseCurrency?: string): string[] {
-  const errors: string[] = [];
-  const foreign = !!baseCurrency && !!p.currency && p.currency !== baseCurrency;
-  if (foreign && (!p.exchangeRate || D(p.exchangeRate).lte(0) || D(p.exchangeRate).eq(1))) {
-    // Un tipo de cambio 1 entre monedas distintas casi siempre es un olvido: se exige cargarlo.
-    errors.push(`La compra está en ${p.currency}: indicá cuántos ${baseCurrency} vale 1 ${p.currency} (tipo de cambio).`);
-  } else if (p.exchangeRate && D(p.exchangeRate).lte(0)) {
-    errors.push('El tipo de cambio debe ser mayor que cero.');
-  }
-  if (!p.date) errors.push('Indicá la fecha de la compra.');
-  if (p.items.length === 0) errors.push('Agregá al menos un artículo.');
-  p.items.forEach((it, i) => {
-    const n = i + 1;
-    if (!it.productId) errors.push(`Artículo ${n}: elegí un producto.`);
-    if (D(it.quantity || '0').lte(0)) errors.push(`Artículo ${n}: la cantidad debe ser mayor que cero.`);
-    if (D(it.unitPrice || '0').lt(0)) errors.push(`Artículo ${n}: el precio no puede ser negativo.`);
-    if (D(it.discount || '0').lt(0)) errors.push(`Artículo ${n}: el descuento no puede ser negativo.`);
-    if (D(it.quantity || '0').gt(0) && itemNet(it).lt(0)) errors.push(`Artículo ${n}: el descuento supera el importe.`);
+export function validatePurchase(
+  p: Pick<Purchase, 'items' | 'discount' | 'extraCharges' | 'date'> & Partial<Pick<Purchase, 'currency' | 'exchangeRate'>>,
+  baseCurrency?: string,
+): string[] {
+  return callJson<string[]>(core.validatePurchaseJson, {
+    purchase: purchaseIn(p),
+    baseCurrency: baseCurrency ?? null,
   });
-  if (D(p.discount || '0').lt(0) || D(p.extraCharges || '0').lt(0)) errors.push('Descuento y cargos deben ser positivos.');
-  const net = sum(p.items.map((it) => (D(it.quantity || '0').gt(0) ? itemNet(it) : new Big(0))));
-  if (D(p.discount || '0').gt(net)) errors.push('El descuento general supera el total de los artículos.');
-  return errors;
-}
-
-function distributeInvoiceAdjustments(p: Purchase): Map<string, Big> {
-  const res = new Map<string, Big>(p.items.map((it) => [it.id, new Big(0)]));
-  const values = p.items.map((it) => ({ key: it.id, basis: itemNet(it).toString() }));
-  const totalValue = sum(values.map((v) => v.basis));
-  const spread = (amount: Big, sign: 1 | -1) => {
-    if (amount.lte(0)) return;
-    const targets: AllocationTarget[] = totalValue.gt(0)
-      ? values
-      : p.items.map((it) => ({ key: it.id, basis: it.quantity })); // todo gratis: por unidades
-    const r = allocate(amount.toFixed(MONEY_SCALE), totalValue.gt(0) ? 'value' : 'units', targets);
-    if (!r.ok) return;
-    for (const s of r.shares) res.set(s.key, res.get(s.key)!.plus(D(s.amount).times(sign)));
-  };
-  spread(D(p.extraCharges || '0'), 1);
-  spread(D(p.discount || '0'), -1);
-  return res;
 }
 
 /** Tipo de cambio de la compra a la moneda del negocio (1 si es la misma moneda). */
 export function purchaseRate(p: Pick<Purchase, 'exchangeRate'>): Big {
-  const r = D(p.exchangeRate || '1');
-  return r.gt(0) ? r : new Big(1);
+  return new Big(callCore(core.purchaseRate, p.exchangeRate ?? undefined));
 }
 
 export function lotsOfPurchase(p: Purchase): Lot[] {
-  if (p.voided) return [];
-  const adj = distributeInvoiceAdjustments(p);
-  const rate = purchaseRate(p); // todo el costeo se expresa en la moneda del negocio
-  return p.items.map((it) => {
-    const qty = D(it.quantity);
-    return {
-      lotKey: lotKeyOf(p.id, it.id),
-      purchaseId: p.id,
-      itemId: it.id,
-      productId: it.productId,
-      date: p.date,
-      createdAt: p.createdAt,
-      quantity: qty,
-      net: itemNet(it).times(rate),
-      value: itemNet(it).times(rate),
-      weight: D(it.unitWeight || '0').times(qty),
-      volume: D(it.unitVolume || '0').times(qty),
-      invoiceAdjustment: (adj.get(it.id) ?? new Big(0)).times(rate),
-    };
-  });
+  return callJson<RawLot[]>(core.lotsOfPurchaseJson, purchaseIn(p)).map(toLot);
 }
 
 export function allLots(purchases: Purchase[]): Lot[] {
-  return purchases.flatMap(lotsOfPurchase);
+  return callJson<Array<{ lot: RawLot }>>(core.lotCostsJson, {
+    purchases: purchases.map(purchaseIn),
+    expenses: [],
+  }).map((c) => toLot(c.lot));
 }
 
 const lotOrder = (a: Lot, b: Lot) => (a.date === b.date ? a.createdAt.localeCompare(b.createdAt) : a.date.localeCompare(b.date));
@@ -142,7 +147,11 @@ export function computeExpenseAllocations(
   let lots: Lot[];
   if (expense.target === 'purchase') {
     const p = purchases.find((x) => x.id === expense.purchaseId);
-    if (!p) return { ok: false, error: 'Elegí la compra a la que corresponde el gasto.' };
+    if (!p)
+      return {
+        ok: false,
+        error: 'Elegí la compra a la que corresponde el gasto.',
+      };
     if (p.voided) return { ok: false, error: 'La compra elegida está anulada.' };
     lots = lotsOfPurchase(p);
   } else {
@@ -161,12 +170,19 @@ export function computeExpenseAllocations(
     }
   }
   const targets: AllocationTarget[] = lots.map((l) => {
-    const basis = { units: l.quantity, value: l.value, weight: l.weight, volume: l.volume, percent: null, amount: null }[expense.method];
+    const basis = {
+      units: l.quantity,
+      value: l.value,
+      weight: l.weight,
+      volume: l.volume,
+      percent: null,
+      amount: null,
+    }[expense.method];
     return {
       key: l.lotKey,
       basis: basis ? basis.toString() : undefined,
-      percent: expense.method === 'percent' ? expense.manualValues[l.lotKey] ?? '0' : undefined,
-      amount: expense.method === 'amount' ? expense.manualValues[l.lotKey] ?? '0' : undefined,
+      percent: expense.method === 'percent' ? (expense.manualValues[l.lotKey] ?? '0') : undefined,
+      amount: expense.method === 'amount' ? (expense.manualValues[l.lotKey] ?? '0') : undefined,
     };
   });
   const r = allocate(expense.amount, expense.method, targets);
@@ -175,7 +191,13 @@ export function computeExpenseAllocations(
     ok: true,
     allocations: r.shares.map((s) => {
       const lot = lots.find((l) => l.lotKey === s.key)!;
-      return { lotKey: lot.lotKey, purchaseId: lot.purchaseId, itemId: lot.itemId, productId: lot.productId, amount: s.amount };
+      return {
+        lotKey: lot.lotKey,
+        purchaseId: lot.purchaseId,
+        itemId: lot.itemId,
+        productId: lot.productId,
+        amount: s.amount,
+      };
     }),
   };
 }
@@ -186,25 +208,37 @@ export interface LotCost {
   expensesTotal: Big;
   total: Big;
   unitCost: Big;
+  /** Costo unitario de compra sin gastos (escala 4); vacío si la cantidad no es positiva. */
+  purchaseUnitCost: Dec;
+  /** Gastos asignados por unidad (escala 4); vacío si la cantidad no es positiva. */
+  allocatedPerUnit: Dec;
 }
 
 export function lotCosts(purchases: Purchase[], expenses: Expense[]): Map<string, LotCost> {
+  type Raw = {
+    lot: RawLot;
+    expenses: Array<{ expenseId: string; category: string; amount: string }>;
+    expensesTotal: string;
+    total: string;
+    unitCost: string;
+    purchaseUnitCost: Dec;
+    allocatedPerUnit: Dec;
+  };
+  const raw = callJson<Raw[]>(core.lotCostsJson, {
+    purchases: purchases.map(purchaseIn),
+    expenses: expenses.map(expenseIn),
+  });
   const res = new Map<string, LotCost>();
-  for (const lot of allLots(purchases)) {
-    res.set(lot.lotKey, { lot, expenses: [], expensesTotal: new Big(0), total: new Big(0), unitCost: new Big(0) });
-  }
-  for (const e of expenses) {
-    if (e.status !== 'allocated') continue; // sólo gastos efectivamente asignados
-    for (const a of e.allocations) {
-      const lc = res.get(a.lotKey);
-      if (!lc) continue; // compra anulada o renglón eliminado: el gasto queda huérfano (se reporta aparte)
-      lc.expenses.push({ expenseId: e.id, category: e.category, amount: D(a.amount) });
-      lc.expensesTotal = lc.expensesTotal.plus(D(a.amount));
-    }
-  }
-  for (const lc of res.values()) {
-    lc.total = lc.lot.net.plus(lc.lot.invoiceAdjustment).plus(lc.expensesTotal);
-    lc.unitCost = lc.lot.quantity.gt(0) ? lc.total.div(lc.lot.quantity).round(UNIT_COST_SCALE, Big.roundHalfUp) : new Big(0);
+  for (const r of raw) {
+    res.set(r.lot.lotKey, {
+      lot: toLot(r.lot),
+      expenses: r.expenses.map((e) => ({ ...e, amount: new Big(e.amount) })),
+      expensesTotal: new Big(r.expensesTotal),
+      total: new Big(r.total),
+      unitCost: new Big(r.unitCost),
+      purchaseUnitCost: r.purchaseUnitCost,
+      allocatedPerUnit: r.allocatedPerUnit,
+    });
   }
   return res;
 }
@@ -231,37 +265,46 @@ export function productCost(product: Pick<Product, 'id' | 'manualCost'>, costs: 
     if (!latest || lotOrder(latest.lot, lc.lot) < 0) latest = lc;
   }
   if (latest && latest.lot.quantity.gt(0)) {
-    const purchaseUnit = latest.lot.net.plus(latest.lot.invoiceAdjustment).div(latest.lot.quantity);
     return {
       unitCost: toDec(latest.unitCost, UNIT_COST_SCALE),
       source: 'purchase',
       lotKey: latest.lot.lotKey,
-      purchaseUnitCost: toDec(purchaseUnit, UNIT_COST_SCALE),
-      allocatedPerUnit: toDec(latest.expensesTotal.div(latest.lot.quantity), UNIT_COST_SCALE),
+      purchaseUnitCost: latest.purchaseUnitCost,
+      allocatedPerUnit: latest.allocatedPerUnit,
       date: latest.lot.date,
     };
   }
   if (product.manualCost !== null && product.manualCost !== '') {
-    return { unitCost: toDec(product.manualCost, UNIT_COST_SCALE), source: 'manual', lotKey: null, purchaseUnitCost: null, allocatedPerUnit: null, date: null };
+    return {
+      unitCost: toDec(product.manualCost, UNIT_COST_SCALE),
+      source: 'manual',
+      lotKey: null,
+      purchaseUnitCost: null,
+      allocatedPerUnit: null,
+      date: null,
+    };
   }
-  return { unitCost: null, source: null, lotKey: null, purchaseUnitCost: null, allocatedPerUnit: null, date: null };
+  return {
+    unitCost: null,
+    source: null,
+    lotKey: null,
+    purchaseUnitCost: null,
+    allocatedPerUnit: null,
+    date: null,
+  };
 }
 
 // ---------------- Gastos generales ----------------
 
-const MONTHLY_FACTOR: Record<OverheadFrequency, Big> = {
-  once: new Big(0),
-  weekly: new Big(52).div(12),
-  monthly: new Big(1),
-  quarterly: new Big(1).div(3),
-  yearly: new Big(1).div(12),
-};
-
 export function overheadMonthlyEquivalent(o: Pick<Overhead, 'amount' | 'frequency'>): Big {
-  return D(o.amount).times(MONTHLY_FACTOR[o.frequency]);
+  return new Big(callCore(core.overheadMonthlyEquivalentJson, JSON.stringify({ amount: o.amount, frequency: o.frequency })));
 }
 
-const MONTH_STEP: Partial<Record<OverheadFrequency, number>> = { monthly: 1, quarterly: 3, yearly: 12 };
+const MONTH_STEP: Partial<Record<OverheadFrequency, number>> = {
+  monthly: 1,
+  quarterly: 3,
+  yearly: 12,
+};
 
 /**
  * k-ésima ocurrencia contada desde el inicio, con el día limitado al último del mes
@@ -281,7 +324,7 @@ export function nthOccurrence(start: Date, f: OverheadFrequency, k: number): Dat
 export function overheadOccurrences(o: Pick<Overhead, 'frequency' | 'startDate' | 'endDate' | 'active'>, from: string, to: string): number {
   if (!o.active) return 0;
   const start = new Date(`${o.startDate}T00:00:00Z`);
-  const end = new Date(`${(o.endDate && o.endDate < to ? o.endDate : to)}T00:00:00Z`);
+  const end = new Date(`${o.endDate && o.endDate < to ? o.endDate : to}T00:00:00Z`);
   const fromD = new Date(`${from}T00:00:00Z`);
   if (o.frequency === 'once') return start >= fromD && start <= end ? 1 : 0;
   let count = 0;
@@ -294,10 +337,19 @@ export function overheadOccurrences(o: Pick<Overhead, 'frequency' | 'startDate' 
 }
 
 export function overheadPerUnit(overheads: Overhead[], estimatedMonthlyUnits: Dec): Big | null {
-  const units = D(estimatedMonthlyUnits || '0');
-  if (units.lte(0)) return null;
-  const monthly = sum(overheads.filter((o) => o.active && o.includeInUnitCost).map(overheadMonthlyEquivalent));
-  return monthly.div(units);
+  const r = callCore(
+    core.overheadPerUnitJson,
+    JSON.stringify({
+      overheads: overheads.map((o) => ({
+        amount: o.amount,
+        frequency: o.frequency,
+        active: !!o.active,
+        includeInUnitCost: !!o.includeInUnitCost,
+      })),
+      estimatedMonthlyUnits: estimatedMonthlyUnits ?? null,
+    }),
+  );
+  return r === undefined || r === null ? null : new Big(r);
 }
 
 export interface ExpenseLedger {
@@ -309,11 +361,21 @@ export interface ExpenseLedger {
 }
 
 export function expenseLedger(expenses: Expense[], overheads: Overhead[], from: string, to: string): ExpenseLedger {
-  const inRange = (d: string) => d >= from && d <= to;
-  const ex = expenses.filter((e) => inRange(e.date));
-  const allocatedToCost = sum(ex.filter((e) => e.status === 'allocated').map((e) => e.amount));
-  const unassigned = sum(ex.filter((e) => e.status === 'unassigned').map((e) => e.amount));
-  const voided = sum(ex.filter((e) => e.status === 'void').map((e) => e.amount));
-  const overhead = sum(overheads.map((o) => D(o.amount).times(overheadOccurrences(o, from, to))));
-  return { allocatedToCost, unassigned, overhead, voided, total: allocatedToCost.plus(unassigned).plus(overhead) };
+  const r = callJson<{ [K in keyof ExpenseLedger]: string }>(core.expenseLedgerJson, {
+    expenses: expenses.map(expenseIn),
+    overheads: overheads.map((o) => ({
+      amount: o.amount,
+      frequency: o.frequency,
+      occurrences: overheadOccurrences(o, from, to),
+    })),
+    from,
+    to,
+  });
+  return {
+    allocatedToCost: new Big(r.allocatedToCost),
+    unassigned: new Big(r.unassigned),
+    overhead: new Big(r.overhead),
+    voided: new Big(r.voided),
+    total: new Big(r.total),
+  };
 }

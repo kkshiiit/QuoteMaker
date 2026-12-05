@@ -24,7 +24,8 @@ Capas:
 
 | Capa | Carpeta | Responsabilidad | Depende de |
 |---|---|---|---|
-| Dominio | `src/domain` | Reglas financieras puras y tipos. 100 % testeables. | big.js |
+| Núcleo | `crates/qm-core` | Aritmética decimal, prorrateo, costeo y precios en Rust, compilado a WebAssembly (`src/wasm`). Ver [RUST.md](RUST.md). | num-bigint, serde |
+| Dominio | `src/domain` | Reglas financieras puras y tipos. 100 % testeables. Prorrateo, costeo y precios delegan el cálculo en el núcleo. | núcleo, big.js |
 | Privacidad | `src/privacy` | Única frontera hacia documentos de clientes. ESLint prohíbe que importe `data/`, `sync/` o `ui/`. | dominio |
 | Datos | `src/data` | IndexedDB, cola de sincronización, servicios de negocio, backups, datos de ejemplo. | dominio, Dexie |
 | Sync | `src/sync` | Motor offline-first, adaptador Supabase, estado para la UI. | datos |
@@ -33,7 +34,7 @@ Capas:
 
 ## Precisión decimal
 
-- Todo importe se guarda como **string decimal** y se opera con **big.js** (`src/domain/money.ts`). `number` sólo se usa para mostrar ya redondeado (Intl) y para cantidades enteras de UI.
+- Todo importe se guarda como **string decimal**. El prorrateo, el costeo y los precios se calculan en Rust (`crates/qm-core`, tipo `Dec` exacto, división a 30 decimales como big.js); el resto del dominio todavía opera con **big.js** (`src/domain/money.ts`). Las dos implementaciones se comparan en `tests/rust`. `number` sólo se usa para mostrar ya redondeado (Intl) y para cantidades enteras de UI.
 - Escalas: dinero 2 decimales; costo unitario 4 decimales; redondeo **half-up**.
 - Distribuciones: método del **mayor resto** al centavo → la suma de partes es exactamente el total.
 - Redondeo comercial de precios: siempre **hacia arriba** (no perder margen).

@@ -18,7 +18,7 @@
  */
 import 'fake-indexeddb/auto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { db, openTestDatabase } from '../../src/data/db';
 import { deleteRecord, putRecord, setCloudActive } from '../../src/data/repo';
@@ -31,10 +31,14 @@ const cfg = readCloudConfig({ VITE_SUPABASE_URL: process.env.QM_SUPABASE_URL, VI
 if (!cfg) console.warn('[supabase.live] Sin QM_SUPABASE_URL / QM_SUPABASE_ANON_KEY: prueba en vivo SALTEADA (no se simula).');
 
 const run = randomUUID().slice(0, 8);
-const domain = process.env.QM_LIVE_EMAIL_DOMAIN ?? 'example.com';
-const password = process.env.QM_LIVE_PASSWORD ?? `Qm-${randomUUID()}`;
-const emailA = process.env.QM_LIVE_EMAIL_A ?? `qm-live-a-${run}@${domain}`;
-const emailB = process.env.QM_LIVE_EMAIL_B ?? `qm-live-b-${run}@${domain}`;
+const domain = process.env.QM_LIVE_EMAIL_DOMAIN || 'example.com';
+// Dos cuentas de prueba FIJAS (no una nueva por corrida): se crean una sola vez y después se
+// reutilizan, así no se acumulan cuentas y la prueba sigue andando con el registro cerrado.
+// Sólo contienen datos de prueba y están aisladas por RLS. Contraseña: secreto QM_LIVE_PASSWORD
+// o, si no existe, derivada de la clave pública del proyecto (no es un secreto: protege sólo datos de prueba).
+const password = process.env.QM_LIVE_PASSWORD || `Qm-${createHash('sha256').update(`qm-ci:${cfg?.anonKey ?? ''}`).digest('hex').slice(0, 32)}`;
+const emailA = process.env.QM_LIVE_EMAIL_A || `qm-ci-a@${domain}`;
+const emailB = process.env.QM_LIVE_EMAIL_B || `qm-ci-b@${domain}`;
 
 const newClient = () => createClient(cfg!.url, cfg!.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
@@ -44,7 +48,7 @@ async function session(email: string): Promise<SupabaseClient> {
   const login = await c.auth.signInWithPassword({ email, password });
   if (!login.error) return c;
   const up = await c.auth.signUp({ email, password });
-  if (up.error) throw new Error(`No se pudo crear ${email}: ${up.error.message}`);
+  if (up.error) throw new Error(/not allowed|disabled/i.test(up.error.message) ? `Registro cerrado y la cuenta de prueba ${email} todavía no existe: abrí el registro una vez para crearla.` : `No se pudo crear ${email}: ${up.error.message}`);
   if (!up.data.session) throw new Error('El proyecto exige confirmar el email: desactivá «Confirm email» en Authentication o usá QM_LIVE_EMAIL_A/B de cuentas confirmadas.');
   return c;
 }

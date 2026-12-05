@@ -72,12 +72,15 @@
 
 ## Desarrollo rápido
 
+Requiere Node.js 22 y Rust (target `wasm32-unknown-unknown` + `wasm-bindgen-cli 0.2.130`; ver [INSTALLATION](docs/INSTALLATION.md)).
+
 ```bash
 npm ci
 npm run dev          # servidor de desarrollo
 npm test             # pruebas unitarias
 npm run test:integration  # PostgreSQL real: migración + RLS + sync
 npm run test:e2e     # Playwright + axe (requiere npm run build)
+npm run test:rust    # núcleo en Rust: fmt, clippy, pruebas y paridad con la versión TS
 npm run android:apk  # requiere Android SDK + JDK 21
 ```
 

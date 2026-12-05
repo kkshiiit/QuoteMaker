@@ -1,0 +1,21 @@
+name: Rust + WebAssembly
+description: Toolchain de Rust con el target wasm32 y wasm-bindgen-cli (misma versión que el crate), con caché.
+runs:
+  using: composite
+  steps:
+    - name: Toolchain de Rust y target WebAssembly
+      shell: bash
+      run: |
+        rustup toolchain install stable --profile minimal --component rustfmt,clippy
+        rustup target add wasm32-unknown-unknown
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/bin/wasm-bindgen
+          ~/.cargo/registry
+          crates/qm-core/target
+        key: rust-${{ runner.os }}-${{ github.job }}-${{ hashFiles('crates/qm-core/Cargo.lock') }}
+        restore-keys: rust-${{ runner.os }}-${{ github.job }}-
+    - name: wasm-bindgen (misma versión que el crate)
+      shell: bash
+      run: wasm-bindgen --version 2>/dev/null | grep -q '0.2.130' || cargo install wasm-bindgen-cli --version 0.2.130 --locked

@@ -1,0 +1,132 @@
+# Plan: llevar QuoteMaker a Rust
+
+Estado: **opción A elegida (diciembre 2026)**. Pasos 1 a 3 hechos; ver § 5. Desde el paso 3 la app carga el WASM antes de dibujar la interfaz.
+
+Fecha de relevamiento: diciembre 2026, sobre la rama `releases` (PR #11).
+
+## 1. Punto de partida
+
+| Parte          |          Líneas TS | Qué hace                                                                   | Dependencias clave      |
+| -------------- | -----------------: | -------------------------------------------------------------------------- | ----------------------- |
+| `src/domain`   |              1.908 | Dinero, costeo, precios, presupuestos, ventas, stock, envíos (lógica pura) | `big.js`                |
+| `src/privacy`  |                921 | Allowlists públicas, PDF, WhatsApp, recibos, redes                         | `jspdf`                 |
+| `src/data`     |              1.042 | IndexedDB, repositorio, servicios, backup, demo                            | `dexie`                 |
+| `src/sync`     |                482 | Motor de sincronización con Supabase                                       | `@supabase/supabase-js` |
+| `src/platform` |                271 | Compartir, imágenes, almacenamiento persistente                            | Capacitor               |
+| `src/ui`       | 8.025 (+3.674 CSS) | Todas las pantallas                                                        | React 19, React Router  |
+| `tests`        |              3.090 | Vitest, Playwright + axe, integración PostgreSQL, live, emulador           | —                       |
+
+Rendimiento actual medido (`docs/perf-results.json`):
+
+- carga en escritorio: FCP de 140 ms y 162 KB transferidos;
+- lista de 2.000 productos: 81 ms;
+- heap: 7,8 MB.
+
+**Hoy no hay un problema de rendimiento ni de corrección que Rust resuelva.** Lo que Rust puede aportar:
+
+- tipos más estrictos para el dinero;
+- un núcleo reutilizable (por ejemplo, para una futura app de escritorio o un servidor);
+- verificación más fuerte de la frontera de privacidad.
+
+Toolchain: `rustc 1.97.0` con el target `wasm32-unknown-unknown` y `wasm-bindgen-cli 0.2.130` (gratis).
+
+## 2. Opciones
+
+### A. Núcleo en Rust → WebAssembly (recomendada)
+
+Se migran a un crate `crates/qm-core`, expuesto con `wasm-bindgen`:
+
+- `domain/money`, `costing`, `pricing`, `quote`, `sales`, `stock`, `shipping`, `allocation` y `periods`;
+- las allowlists de `privacy/public*.ts`.
+
+Lo demás sigue en TypeScript: React, Dexie, la sincronización, jsPDF, Capacitor y el formato `Intl` de moneda.
+
+- **Dinero:** un tipo `Dec` propio sobre enteros de precisión arbitraria (`num-bigint`) reemplaza a `big.js`. Se descartó `rust_decimal` porque guarda sólo 28 dígitos y `big.js` divide a 30 decimales: los resultados podían diferir. Los montos siguen viajando como string decimal, igual que hoy (regla 2 de `CLAUDE.md`).
+- **Privacidad:**
+  - `PublicQuoteDocument`, `PublicReceipt` y `PublicProduct` pasan a ser structs de Rust **sin** campos internos.
+  - Un dato interno no se puede filtrar porque el tipo ni siquiera lo tiene.
+  - Las pruebas anti-filtración se mantienen y se suman pruebas en Rust.
+- **Costo:** 0 $. Todo es open source (`wasm-bindgen`, `num-bigint`, `proptest`).
+- **Riesgos:**
+  - El WASM suma peso a la carga inicial (162 KB hoy). Medido con el dinero solo: 44,6 KB con gzip.
+  - Hay que inicializarlo de forma asíncrona antes del primer render.
+  - Cada llamada cruza la frontera JS↔WASM con serialización. Las listas grandes se calculan en lote, no por fila.
+- **Esfuerzo estimado:** 2–3 semanas de trabajo efectivo.
+
+### B. Reescritura completa (Leptos + Tauri 2)
+
+Interfaz en Leptos (WASM), base local en SQLite (`rusqlite`/`sqlx`), sincronización contra la API REST de Supabase con `reqwest`, PDF con `printpdf` o `typst`, y Android/escritorio con Tauri 2.
+
+- **Qué se pierde y hay que rehacer:**
+  - las 8.000 líneas de UI y las 3.674 de CSS;
+  - los 193 tests unitarios y 48 e2e;
+  - el PWA (Tauri no da PWA; la web quedaría como app Leptos aparte);
+  - la migración de datos IndexedDB → SQLite en los teléfonos que ya usan la app.
+- **Android:** cambia el pipeline de firma y de CI (Tauri usa Gradle por debajo, pero con otro proyecto). Hay que reinstalar la app al pasar de Capacitor a Tauri, porque el paquete cambia.
+- **Costo:** 0 $, pero mucho tiempo.
+- **Esfuerzo estimado:** 10–16 semanas, con un período en el que no se pueden sumar funciones nuevas.
+
+### C. Quedarse en TypeScript
+
+Sin migración. Si el objetivo es seguridad de tipos para el dinero, se puede reforzar con un tipo de marca (`type Dec = string & { __dec: true }`) y reglas de lint que prohíban `number` en montos. Esfuerzo: 2–3 días.
+
+## 3. Orden propuesto para la opción A
+
+Cada paso no avanza si la suite completa no pasa. Por decisión del dueño del proyecto, los commits se suman al PR abierto de `releases → main` (#11).
+
+1. **Andamiaje**
+   - Crear `crates/qm-core` y `npm run build:wasm` (`wasm-bindgen --target web`; Vite carga el `.wasm` sin plugin).
+   - CI: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` y el build WASM.
+2. **`money`**
+   - Paridad exacta con `big.js`: 100.000 operaciones aleatorias (semilla fija) corridas en las dos implementaciones, comparando el texto resultante. `proptest` cubre invariantes en Rust.
+   - `formatMoney` sigue en TS (`Intl`).
+3. **`costing`, `allocation` y `pricing`**: se reemplazan detrás de las mismas firmas TS (un archivo `domain/*.ts` que reexporta desde WASM), así la UI no cambia.
+4. **`quote`, `sales`, `stock`, `shipping` y `periods`**: igual que el paso 3. `quote.frozen` y `costHistory` no se tocan (reglas 4 y 5).
+5. **Privacidad**: allowlists en Rust con sus pruebas anti-filtración. `pdf.ts`/`whatsapp.ts` siguen recibiendo sólo el documento público.
+6. **Limpieza**: quitar `big.js`, medir de nuevo el rendimiento (`npm run perf`) y actualizar `ARCHITECTURE.md`.
+
+**Criterio de éxito:** las mismas pruebas unitarias, e2e, de integración, live y de emulador pasan sin cambios en sus expectativas. La carga móvil (CPU 4×, 3G rápido) no empeora más de 10 %.
+
+## 4. Decisión
+
+Se eligió **A**: Rust con riesgo bajo y la app usable durante toda la migración.
+
+## 5. Avance
+
+| Paso                                   | Estado                                                      | Verificación                                                                                                                                                                                                                                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Andamiaje                           | Hecho                                                       | `crates/qm-core`, `scripts/build-wasm.sh`, job `rust` en CI (los releases dependen de él)                                                                                                                                                                                                                     |
+| 2. `money`                             | Hecho                                                       | 11 pruebas en Rust (incluye `proptest`) y 100.000 operaciones idénticas a `big.js` en `tests/rust/money.parity.test.ts`. Una mutación a propósito (dividir a 29 decimales) hace fallar la prueba.                                                                                                             |
+| 3. `costing`, `allocation` y `pricing` | Hecho en lo funcional; **falla el criterio de rendimiento** | 20 pruebas en Rust; 193 unitarias, 48 e2e y la prueba en el emulador Android pasan sin cambiar expectativas; paridad con la versión TS anterior (`tests/rust/reference`) en 10.000 casos de precios y prorrateo y 400 negocios aleatorios; tres mutaciones a propósito la hacen fallar. Rendimiento: ver § 6. |
+| 4–6                                    | Pendiente                                                   | —                                                                                                                                                                                                                                                                                                             |
+
+Para correrlo localmente:
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+npm run test:rust   # fmt, clippy, cargo test, build WASM y paridad con big.js
+```
+
+## 6. Rendimiento medido en el paso 3
+
+Medido con `npm run perf` en la misma máquina, contra la versión anterior al paso 3 (`6a67e7d`). El servidor de `vite preview` comprime el JS pero no el `.wasm`.
+
+| Métrica                        |    Antes |  Después | Después + precarga del `.wasm` |
+| ------------------------------ | -------: | -------: | -----------------------------: |
+| Móvil (CPU 4×, 3G rápido): FCP | 1.444 ms | 3.060 ms |               2.688 ms (+86 %) |
+| Móvil: inicio visible          | 2.350 ms | 3.819 ms |               3.325 ms (+41 %) |
+| Transferido en la carga        |   184 KB |   448 KB |                         451 KB |
+| Lista de 2.000 productos       |   796 ms |   801 ms |                              — |
+| 1.000 presupuestos             |   793 ms |   797 ms |                              — |
+
+- Los cálculos no se volvieron más lentos. Lo que empeora es el **arranque**: la app espera el `.wasm` (277 KB, 99 KB con gzip) antes de dibujar.
+- El criterio de éxito (≤ 10 % en la carga móvil) **no se cumple**, ni siquiera si el servidor comprimiera el `.wasm`.
+- En Android el archivo es local: sólo se paga la compilación, no la descarga.
+- Qué ocupa el `.wasm` (`twiggy`): el decimal exacto (`num-bigint`) y el formateo son ~37 KB con gzip. El resto es `serde`/`serde_json`, usado para pasar objetos por la frontera.
+
+Opciones para recuperar el arranque, de menor a mayor esfuerzo:
+
+1. **Dibujar sin esperar el WASM** donde no se calcula nada (pantalla de inicio, listas) y esperarlo sólo en las pantallas de costos y precios.
+2. **Achicar el `.wasm`**: reemplazar `serde_json` por un formato propio mínimo (o por `nanoserde`) y pasar `wasm-opt` en la CI (binaryen, gratis).
+3. Aceptar el costo de arranque a cambio del núcleo en Rust.
