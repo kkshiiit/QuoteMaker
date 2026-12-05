@@ -6,22 +6,24 @@ Fecha de relevamiento: diciembre 2026, sobre la rama `releases` (PR #11).
 
 ## 1. Punto de partida
 
-| Parte | Líneas TS | Qué hace | Dependencias clave |
-| --- | ---: | --- | --- |
-| `src/domain` | 1.908 | Dinero, costeo, precios, presupuestos, ventas, stock, envíos (lógica pura) | `big.js` |
-| `src/privacy` | 921 | Allowlists públicas, PDF, WhatsApp, recibos, redes | `jspdf` |
-| `src/data` | 1.042 | IndexedDB, repositorio, servicios, backup, demo | `dexie` |
-| `src/sync` | 482 | Motor de sincronización con Supabase | `@supabase/supabase-js` |
-| `src/platform` | 271 | Compartir, imágenes, almacenamiento persistente | Capacitor |
-| `src/ui` | 8.025 (+3.674 CSS) | Todas las pantallas | React 19, React Router |
-| `tests` | 3.090 | Vitest, Playwright + axe, integración PostgreSQL, live, emulador | — |
+| Parte          |          Líneas TS | Qué hace                                                                   | Dependencias clave      |
+| -------------- | -----------------: | -------------------------------------------------------------------------- | ----------------------- |
+| `src/domain`   |              1.908 | Dinero, costeo, precios, presupuestos, ventas, stock, envíos (lógica pura) | `big.js`                |
+| `src/privacy`  |                921 | Allowlists públicas, PDF, WhatsApp, recibos, redes                         | `jspdf`                 |
+| `src/data`     |              1.042 | IndexedDB, repositorio, servicios, backup, demo                            | `dexie`                 |
+| `src/sync`     |                482 | Motor de sincronización con Supabase                                       | `@supabase/supabase-js` |
+| `src/platform` |                271 | Compartir, imágenes, almacenamiento persistente                            | Capacitor               |
+| `src/ui`       | 8.025 (+3.674 CSS) | Todas las pantallas                                                        | React 19, React Router  |
+| `tests`        |              3.090 | Vitest, Playwright + axe, integración PostgreSQL, live, emulador           | —                       |
 
 Rendimiento actual medido (`docs/perf-results.json`):
+
 - carga en escritorio: FCP de 140 ms y 162 KB transferidos;
 - lista de 2.000 productos: 81 ms;
 - heap: 7,8 MB.
 
 **Hoy no hay un problema de rendimiento ni de corrección que Rust resuelva.** Lo que Rust puede aportar:
+
 - tipos más estrictos para el dinero;
 - un núcleo reutilizable (por ejemplo, para una futura app de escritorio o un servidor);
 - verificación más fuerte de la frontera de privacidad.
@@ -33,6 +35,7 @@ Toolchain disponible: `rustc 1.97.0`. Sólo está instalado el target nativo; fa
 ### A. Núcleo en Rust → WebAssembly (recomendada)
 
 Se migran a un crate `crates/qm-core`, expuesto con `wasm-bindgen`:
+
 - `domain/money`, `costing`, `pricing`, `quote`, `sales`, `stock`, `shipping`, `allocation` y `periods`;
 - las allowlists de `privacy/public*.ts`.
 
