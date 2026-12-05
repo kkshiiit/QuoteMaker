@@ -244,6 +244,9 @@ pub fn expense_ledger_json(json: &str) -> Result<String, JsError> {
 /// Tipo de cambio efectivo: vacío o no positivo cuenta como 1.
 #[wasm_bindgen(js_name = purchaseRate)]
 pub fn purchase_rate(exchange_rate: Option<String>) -> Result<String, JsError> {
-    let p = costing::Purchase { exchange_rate, ..Default::default() };
+    let p = costing::Purchase {
+        exchange_rate,
+        ..Default::default()
+    };
     Ok(costing::purchase_rate(&p).map_err(|e| JsError::new(&e.to_string()))?.to_string())
 }
