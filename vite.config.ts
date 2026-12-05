@@ -43,10 +43,30 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/**
+ * Precarga el núcleo en Rust (WebAssembly) desde el HTML, en paralelo con el JS: la app lo
+ * necesita antes de dibujar y, sin esto, la descarga recién empieza cuando corre main.tsx.
+ */
+function preloadWasm(): Plugin {
+  return {
+    name: 'qm-preload-wasm',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const wasm = Object.keys(ctx.bundle ?? {}).find((f) => /qm_core_bg.*\.wasm$/.test(f));
+        if (!wasm) return html;
+        return html.replace('</head>', `    <link rel="preload" href="./${wasm}" as="fetch" type="application/wasm" crossorigin />\n  </head>`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
+    preloadWasm(),
     contentSecurityPolicy(),
     react(),
     VitePWA({
