@@ -24,7 +24,9 @@
     "test:integration": "vitest run tests/integration",
     "test:live": "vitest run tests/live",
     "media": "node scripts/capture-media.mjs",
-    "perf": "node scripts/measure-perf.mjs"
+    "perf": "node scripts/measure-perf.mjs",
+    "build:wasm": "bash scripts/build-wasm.sh",
+    "test:rust": "npm run build:wasm && cd crates/qm-core && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked && cd ../.. && vitest run tests/rust"
   },
   "dependencies": {
     "@capacitor/android": "7.6.10",

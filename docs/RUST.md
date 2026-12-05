@@ -1,6 +1,6 @@
 # Plan: llevar QuoteMaker a Rust
 
-Estado: **propuesta, sin código**. Este documento sirve para decidir. No cambia nada de la app.
+Estado: **opción A elegida (diciembre 2026)**. Pasos 1 y 2 hechos; ver § 5. La app todavía no carga el WASM: eso empieza en el paso 3.
 
 Fecha de relevamiento: diciembre 2026, sobre la rama `releases` (PR #11).
 
@@ -28,7 +28,7 @@ Rendimiento actual medido (`docs/perf-results.json`):
 - un núcleo reutilizable (por ejemplo, para una futura app de escritorio o un servidor);
 - verificación más fuerte de la frontera de privacidad.
 
-Toolchain disponible: `rustc 1.97.0`. Sólo está instalado el target nativo; falta `wasm32-unknown-unknown`, que es gratis (`rustup target add`).
+Toolchain: `rustc 1.97.0` con el target `wasm32-unknown-unknown` y `wasm-bindgen-cli 0.2.130` (gratis).
 
 ## 2. Opciones
 
@@ -41,14 +41,14 @@ Se migran a un crate `crates/qm-core`, expuesto con `wasm-bindgen`:
 
 Lo demás sigue en TypeScript: React, Dexie, la sincronización, jsPDF, Capacitor y el formato `Intl` de moneda.
 
-- **Dinero:** `rust_decimal` reemplaza a `big.js`. `RoundingStrategy::MidpointAwayFromZero` equivale a `Big.roundHalfUp`. Los montos siguen viajando como string decimal, igual que hoy (regla 2 de `CLAUDE.md`).
+- **Dinero:** un tipo `Dec` propio sobre enteros de precisión arbitraria (`num-bigint`) reemplaza a `big.js`. Se descartó `rust_decimal` porque guarda sólo 28 dígitos y `big.js` divide a 30 decimales: los resultados podían diferir. Los montos siguen viajando como string decimal, igual que hoy (regla 2 de `CLAUDE.md`).
 - **Privacidad:**
   - `PublicQuoteDocument`, `PublicReceipt` y `PublicProduct` pasan a ser structs de Rust **sin** campos internos.
   - Un dato interno no se puede filtrar porque el tipo ni siquiera lo tiene.
   - Las pruebas anti-filtración se mantienen y se suman pruebas en Rust.
-- **Costo:** 0 $. Todo es open source (`wasm-bindgen`, `wasm-pack`, `rust_decimal`, `serde`).
+- **Costo:** 0 $. Todo es open source (`wasm-bindgen`, `num-bigint`, `proptest`).
 - **Riesgos:**
-  - El WASM suma unos 60–120 KB comprimidos a la carga inicial, contra los 162 KB de hoy.
+  - El WASM suma peso a la carga inicial (162 KB hoy). Medido con el dinero solo: 44,6 KB con gzip.
   - Hay que inicializarlo de forma asíncrona antes del primer render.
   - Cada llamada cruza la frontera JS↔WASM con serialización. Las listas grandes se calculan en lote, no por fila.
 - **Esfuerzo estimado:** 2–3 semanas de trabajo efectivo.
@@ -72,13 +72,13 @@ Sin migración. Si el objetivo es seguridad de tipos para el dinero, se puede re
 
 ## 3. Orden propuesto para la opción A
 
-Cada paso es un PR `releases → main` separado y no avanza si la suite completa no pasa.
+Cada paso no avanza si la suite completa no pasa. Por decisión del dueño del proyecto, los commits se suman al PR abierto de `releases → main` (#11).
 
 1. **Andamiaje**
-   - Crear el workspace `crates/qm-core`, `wasm-pack build --target web` y el plugin de Vite para WASM.
+   - Crear `crates/qm-core` y `npm run build:wasm` (`wasm-bindgen --target web`; Vite carga el `.wasm` sin plugin).
    - CI: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` y el build WASM.
 2. **`money`**
-   - Paridad exacta con `big.js` mediante una prueba de propiedades (`proptest`): 100.000 operaciones aleatorias comparadas contra la implementación TS.
+   - Paridad exacta con `big.js`: 100.000 operaciones aleatorias (semilla fija) corridas en las dos implementaciones, comparando el texto resultante. `proptest` cubre invariantes en Rust.
    - `formatMoney` sigue en TS (`Intl`).
 3. **`costing`, `allocation` y `pricing`**: se reemplazan detrás de las mismas firmas TS (un archivo `domain/*.ts` que reexporta desde WASM), así la UI no cambia.
 4. **`quote`, `sales`, `stock`, `shipping` y `periods`**: igual que el paso 3. `quote.frozen` y `costHistory` no se tocan (reglas 4 y 5).
@@ -87,6 +87,22 @@ Cada paso es un PR `releases → main` separado y no avanza si la suite completa
 
 **Criterio de éxito:** las mismas pruebas unitarias, e2e, de integración, live y de emulador pasan sin cambios en sus expectativas. La carga móvil (CPU 4×, 3G rápido) no empeora más de 10 %.
 
-## 4. Decisión pendiente
+## 4. Decisión
 
-Hay que elegir A, B o C. Recomendación: **A** si se quiere Rust con riesgo bajo y la app usable durante toda la migración. **C** si el objetivo es sólo blindar el manejo de dinero.
+Se eligió **A**: Rust con riesgo bajo y la app usable durante toda la migración.
+
+## 5. Avance
+
+| Paso         | Estado    | Verificación                                                                                                                                                                                      |
+| ------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Andamiaje | Hecho     | `crates/qm-core`, `scripts/build-wasm.sh`, job `rust` en CI (los releases dependen de él)                                                                                                         |
+| 2. `money`   | Hecho     | 11 pruebas en Rust (incluye `proptest`) y 100.000 operaciones idénticas a `big.js` en `tests/rust/money.parity.test.ts`. Una mutación a propósito (dividir a 29 decimales) hace fallar la prueba. |
+| 3–6          | Pendiente | —                                                                                                                                                                                                 |
+
+Para correrlo localmente:
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+npm run test:rust   # fmt, clippy, cargo test, build WASM y paridad con big.js
+```

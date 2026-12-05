@@ -1,0 +1,32 @@
+[package]
+name = "qm-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Núcleo de QuoteMaker en Rust: dinero decimal exacto y lógica de dominio (se compila a WebAssembly)."
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+# Exporta la API para JavaScript (wasm-bindgen). Las pruebas nativas no la necesitan.
+wasm = ["dep:wasm-bindgen"]
+
+[dependencies]
+num-bigint = "0.4"
+num-integer = "0.1"
+num-traits = "0.2"
+wasm-bindgen = { version = "=0.2.130", optional = true }
+
+[dev-dependencies]
+proptest = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
