@@ -281,6 +281,8 @@ test('seguridad: la Content-Security-Policy está activa y no bloquea ninguna fu
   expect(csp).toContain("default-src 'self'");
   expect(csp).toContain("object-src 'none'");
   expect(csp).not.toContain("'unsafe-eval'");
+  // Sólo se habilita compilar WebAssembly (núcleo en Rust), nunca eval() de JavaScript.
+  expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'");
   for (const r of ROUTES) {
     await page.goto(`/#${r}`);
     await expect(page.locator('#page-title')).toBeVisible();

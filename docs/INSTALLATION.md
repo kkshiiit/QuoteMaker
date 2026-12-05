@@ -6,7 +6,7 @@
 |---|---|
 | Usar la versión web | Un navegador moderno (probado en Chromium; ver limitaciones) |
 | Usar en Android | Android 6.0+ (API 23), permitir instalar apps de origen desconocido |
-| Desarrollar web | Node.js ≥ 20.19 (probado con 22), npm |
+| Desarrollar web | Node.js ≥ 20.19 (probado con 22), npm, Rust estable con `rustup target add wasm32-unknown-unknown` y `cargo install wasm-bindgen-cli --version 0.2.130 --locked` (el núcleo de cálculo se compila a WebAssembly; `npm run dev`, `build`, `typecheck` y `test` lo compilan solos) |
 | Compilar Android | Además: JDK 21 y Android SDK (Android Studio o command-line tools) |
 | Pruebas de integración | PostgreSQL 16 accesible (`npm run test:integration`; falla con un aviso explícito si no hay Postgres) |
 

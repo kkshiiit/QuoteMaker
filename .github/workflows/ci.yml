@@ -40,6 +40,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: ./.github/actions/rust-wasm
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
@@ -96,19 +97,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Toolchain de Rust y target WebAssembly
-        run: |
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup target add wasm32-unknown-unknown
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/bin/wasm-bindgen
-            ~/.cargo/registry
-            crates/qm-core/target
-          key: rust-${{ runner.os }}-${{ hashFiles('crates/qm-core/Cargo.lock') }}
-      - name: wasm-bindgen (misma versión que el crate)
-        run: wasm-bindgen --version 2>/dev/null | grep -q '0.2.130' || cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - uses: ./.github/actions/rust-wasm
       - run: npm ci
       - name: Formato, clippy, pruebas nativas y paridad WASM ↔ big.js
         run: npm run test:rust
@@ -130,6 +119,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
+      - uses: ./.github/actions/rust-wasm
       - run: npm ci
       - name: Configuración de la nube (presencia, nunca el valor)
         env:

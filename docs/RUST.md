@@ -1,6 +1,6 @@
 # Plan: llevar QuoteMaker a Rust
 
-Estado: **opción A elegida (diciembre 2026)**. Pasos 1 y 2 hechos; ver § 5. La app todavía no carga el WASM: eso empieza en el paso 3.
+Estado: **opción A elegida (diciembre 2026)**. Pasos 1 a 3 hechos; ver § 5. Desde el paso 3 la app carga el WASM antes de dibujar la interfaz.
 
 Fecha de relevamiento: diciembre 2026, sobre la rama `releases` (PR #11).
 

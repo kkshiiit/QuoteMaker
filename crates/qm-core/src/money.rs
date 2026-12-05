@@ -43,6 +43,12 @@ fn pow10(n: u32) -> BigInt {
     BigInt::from(10u8).pow(n)
 }
 
+impl Default for Dec {
+    fn default() -> Self {
+        Dec::zero()
+    }
+}
+
 impl Dec {
     pub fn zero() -> Self {
         Dec {
@@ -133,11 +139,43 @@ impl Dec {
 
     /// Redondeo half-up a `scale` decimales.
     pub fn round(&self, scale: u32) -> Dec {
+        self.round_with(scale, Rounding::HalfUp)
+    }
+
+    /// Redondeo a `scale` decimales con el modo indicado (como `Big#round(dp, rm)`).
+    pub fn round_with(&self, scale: u32, mode: Rounding) -> Dec {
         if self.scale <= scale {
             return self.clone();
         }
-        let q = div_half_up(&self.mantissa, &pow10(self.scale - scale));
+        let d = pow10(self.scale - scale);
+        let q = match mode {
+            Rounding::HalfUp => div_half_up(&self.mantissa, &d),
+            Rounding::Down => &self.mantissa / &d, // BigInt trunca hacia cero
+            Rounding::Up => {
+                let (q, r) = self.mantissa.div_rem(&d);
+                if r.is_zero() {
+                    q
+                } else if self.mantissa.is_negative() {
+                    q - 1
+                } else {
+                    q + 1
+                }
+            }
+        };
         Dec::new(q, scale as i64)
+    }
+
+    pub fn from_i64(v: i64) -> Dec {
+        Dec::new(BigInt::from(v), 0)
+    }
+
+    pub fn is_positive(&self) -> bool {
+        self.mantissa.is_positive()
+    }
+
+    /// `10^n` (n puede ser negativo: `10^-2 = 0.01`).
+    pub fn pow10(n: i64) -> Dec {
+        Dec::new(BigInt::from(1), -n)
     }
 
     /// Texto con exactamente `scale` decimales (como `Big#toFixed`, tras redondear half-up).
@@ -166,6 +204,31 @@ impl Dec {
             out.push_str(frac);
         }
         out
+    }
+}
+
+/// Modos de redondeo usados por la app (equivalen a `Big.roundHalfUp`, `Big.roundDown`, `Big.roundUp`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Rounding {
+    /// Al más cercano; el empate se aleja del cero.
+    HalfUp,
+    /// Trunca hacia el cero.
+    Down,
+    /// Se aleja del cero si hay resto.
+    Up,
+}
+
+/// Serde: los importes viajan como string. Vacío o `null` cuentan como cero (igual que `D()`).
+impl<'de> serde::Deserialize<'de> for Dec {
+    fn deserialize<D: serde::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
+        let s: Option<String> = serde::Deserialize::deserialize(de)?;
+        d(s.as_deref()).map_err(serde::de::Error::custom)
+    }
+}
+
+impl serde::Serialize for Dec {
+    fn serialize<S: serde::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
+        ser.collect_str(self)
     }
 }
 
