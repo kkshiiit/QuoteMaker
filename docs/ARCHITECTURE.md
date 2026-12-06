@@ -50,7 +50,7 @@ Capas:
 
 ## Privacidad por diseño
 
-- `buildPublicQuoteDocument(quote, settings)` copia campo por campo una allowlist; `assertPublicDocument` rechaza en tiempo de ejecución cualquier clave extra.
+- `buildPublicQuoteDocument(quote, settings)` le pide el documento al núcleo en Rust (`crates/qm-core/src/privacy.rs`), que lo arma con structs sin campos internos y verifica la allowlist; `assertPublicDocument` vuelve a rechazar en TS cualquier clave extra. Lo mismo para recibos (`buildPublicReceipt`) y productos compartidos (`buildPublicProduct`).
 - `generateQuotePdf` y `buildWhatsAppMessage` sólo aceptan `PublicQuoteDocument`.
 - Modelos internos (`QuoteInternalCalculation`, `LotCost`, `ProductCost`) jamás se pasan a los generadores.
 - Pruebas: `tests/unit/privacy.leak.test.ts` (texto, metadatos y streams descomprimidos del PDF; WhatsApp; nombres de archivo) y `tests/e2e/main-flow.spec.ts` (PDF descargado desde la UI real).

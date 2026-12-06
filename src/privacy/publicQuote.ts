@@ -6,8 +6,12 @@
  * (`...quote`) de modelos internos. Los generadores de PDF y WhatsApp sólo aceptan
  * `PublicQuoteDocument`, y `assertPublicDocument` verifica en tiempo de ejecución que el
  * objeto no tenga claves fuera de la allowlist.
+ *
+ * El documento lo arma el núcleo en Rust (crates/qm-core/src/privacy.rs) con tipos que no tienen
+ * campos internos: aunque el presupuesto completo cruce la frontera, serde descarta todo lo que
+ * no esté en esos tipos. Rust verifica la allowlist antes de devolverlo y acá se verifica otra vez.
  */
-import { computeCommercialTotals, effectiveQuote } from '../domain/quote';
+import { callJson, core } from '../wasm/core';
 import type { BusinessSettings, Quote } from '../domain/types';
 import type { Dec } from '../domain/money';
 import { socialLinks, type SocialLink } from './social';
@@ -79,62 +83,9 @@ export const PUBLIC_DOCUMENT_ALLOWLIST = {
   totals: ['subtotal', 'lineDiscounts', 'globalDiscountPct', 'globalDiscount', 'taxLabel', 'taxPct', 'tax', 'shipping', 'total'],
 } as const;
 
-const str = (v: unknown) => (typeof v === 'string' ? v : '');
-
 export function buildPublicQuoteDocument(quote: Quote, settings: BusinessSettings, opts: { includeSocials?: boolean } = {}): PublicQuoteDocument {
-  const e = effectiveQuote(quote);
-  const totals = computeCommercialTotals(e);
-  const biz = quote.frozen?.business;
-  const business: PublicBusiness = {
-    name: str(biz ? biz.businessName : settings.businessName),
-    legalName: str(biz ? biz.legalName : settings.legalName),
-    taxId: biz ? str(biz.taxId) : settings.showBusinessTaxId ? str(settings.taxId) : '',
-    phone: biz ? str(biz.phone) : settings.showBusinessContactPhone ? str(settings.phone) : '',
-    email: biz ? str(biz.email) : settings.showBusinessContactEmail ? str(settings.email) : '',
-    address: biz ? str(biz.address) : settings.showBusinessAddress ? str(settings.address) : '',
-    website: str(biz ? biz.website : settings.website),
-  };
-  const customer: PublicCustomer = {
-    name: str(e.customer.name),
-    phone: str(e.customer.phone),
-    email: str(e.customer.email),
-    address: str(e.customer.address),
-    taxId: str(e.customer.taxId),
-  };
-  const lines: PublicLine[] = totals.lines.map((l) => ({
-    description: str(l.description),
-    unit: str(l.unit),
-    quantity: l.quantity,
-    unitPrice: l.unitPrice,
-    discountPct: l.discountPct,
-    lineTotal: l.net,
-  }));
-  const doc: PublicQuoteDocument = {
-    schema: 'quotemaker.public-quote/1',
-    isDraft: quote.status === 'draft',
-    number: str(quote.number),
-    issueDate: str(e.issueDate),
-    validUntil: str(e.validUntil),
-    currency: str(quote.frozen?.currency ?? settings.currency),
-    locale: str(settings.locale) || 'es-AR',
-    business,
-    customer,
-    lines,
-    totals: {
-      subtotal: totals.subtotal,
-      lineDiscounts: totals.lineDiscounts,
-      globalDiscountPct: e.globalDiscountPct || '0',
-      globalDiscount: totals.globalDiscount,
-      taxLabel: str(quote.frozen?.taxLabel ?? settings.taxLabel) || 'Impuestos',
-      taxPct: e.taxPct || '0',
-      tax: totals.tax,
-      shipping: totals.shipping,
-      total: totals.total,
-    },
-    conditions: str(e.conditions),
-    notes: str(e.commercialNotes),
-    socials: opts.includeSocials === false ? [] : socialLinks(settings).map((l) => ({ network: l.network, label: l.label, url: l.url })),
-  };
+  const socials = opts.includeSocials === false ? [] : socialLinks(settings);
+  const doc = callJson<PublicQuoteDocument>(core.publicQuoteJson, { quote, settings, socials });
   assertPublicDocument(doc);
   return doc;
 }

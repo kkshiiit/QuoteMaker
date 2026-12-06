@@ -4,10 +4,13 @@
  * `buildPublicReceipt` copia campo por campo una allowlist explícita de la venta. Nunca pasan
  * costos, ganancia, costo real del envío, notas internas, stock ni proveedores. El generador
  * de PDF sólo acepta `PublicReceipt`, y `assertPublicReceipt` verifica las claves en ejecución.
+ *
+ * El recibo lo arma el núcleo en Rust (crates/qm-core/src/privacy.rs) con tipos sin campos
+ * internos (ni costo de mercadería, ni ganancia, ni costo real del envío).
  */
 import type { Dec } from '../domain/money';
-import { computeSaleTotals, salePayments, saleStatus } from '../domain/sales';
-import { ORDER_STATUS_LABELS, type BusinessSettings, type Sale } from '../domain/types';
+import type { BusinessSettings, Sale } from '../domain/types';
+import { callJson, core } from '../wasm/core';
 import { PrivacyViolationError, type PublicBusiness, type PublicLine, type PublicTotals } from './publicQuote';
 import { socialLinks, type SocialLink } from './social';
 
@@ -50,50 +53,9 @@ export const PUBLIC_RECEIPT_ALLOWLIST = {
   social: ['network', 'label', 'url'],
 } as const;
 
-const str = (v: unknown) => (typeof v === 'string' ? v : '');
-
 export function buildPublicReceipt(sale: Sale, settings: BusinessSettings, opts: { includeSocials?: boolean } = {}): PublicReceipt {
-  const t = computeSaleTotals(sale);
-  const c = t.commercial;
-  const pay = salePayments(sale, t.total);
-  const st = saleStatus(sale);
-  const doc: PublicReceipt = {
-    schema: 'quotemaker.public-receipt/1',
-    kind: st === 'entregado' ? 'Recibo' : 'Pedido',
-    number: str(sale.number),
-    date: str(sale.date),
-    status: ORDER_STATUS_LABELS[st],
-    currency: str(settings.currency),
-    locale: str(settings.locale) || 'es-AR',
-    business: {
-      name: str(settings.businessName),
-      legalName: str(settings.legalName),
-      taxId: settings.showBusinessTaxId ? str(settings.taxId) : '',
-      phone: settings.showBusinessContactPhone ? str(settings.phone) : '',
-      email: settings.showBusinessContactEmail ? str(settings.email) : '',
-      address: settings.showBusinessAddress ? str(settings.address) : '',
-      website: str(settings.website),
-    },
-    customer: { name: str(sale.customerName) },
-    delivery: { mode: sale.delivery?.mode === 'envio' ? 'envio' : 'retiro', address: sale.delivery?.mode === 'envio' ? str(sale.delivery.address) : '', date: str(sale.delivery?.date) },
-    lines: c.lines.map((l) => ({ description: str(l.description), unit: str(l.unit), quantity: l.quantity, unitPrice: l.unitPrice, discountPct: l.discountPct, lineTotal: l.net })),
-    totals: {
-      subtotal: c.subtotal,
-      lineDiscounts: c.lineDiscounts,
-      globalDiscountPct: sale.globalDiscountPct || '0',
-      globalDiscount: c.globalDiscount,
-      taxLabel: str(settings.taxLabel) || 'Impuestos',
-      taxPct: sale.taxPct || '0',
-      tax: c.tax,
-      shipping: c.shipping,
-      total: c.total,
-    },
-    payments: (sale.payments ?? []).map((p) => ({ date: str(p.date), note: str(p.note), method: str(p.method), amount: p.amount })),
-    paid: pay.paid,
-    balance: pay.balance,
-    paymentMethod: str(sale.paymentMethod),
-    socials: opts.includeSocials === false ? [] : socialLinks(settings).map((l) => ({ network: l.network, label: l.label, url: l.url })),
-  };
+  const socials = opts.includeSocials === false ? [] : socialLinks(settings);
+  const doc = callJson<PublicReceipt>(core.publicReceiptJson, { sale, settings, socials });
   assertPublicReceipt(doc);
   return doc;
 }

@@ -393,3 +393,41 @@ pub fn elapsed_days_json(json: &str) -> Result<i32, JsError> {
     let days = periods::elapsed_days(&i.period, &i.today).map_err(js_err)?;
     i32::try_from(days).map_err(js_err)
 }
+
+// ---------------- Paso 5: frontera de privacidad ----------------
+
+use crate::privacy;
+
+/// Arma el documento público y verifica de nuevo sus claves antes de devolverlo.
+fn public_output<T: Serialize>(doc: &T, allowlist: privacy::Allowlist) -> Result<String, JsError> {
+    let value = serde_json::to_value(doc).map_err(js_err)?;
+    let extra = privacy::violations(&value, allowlist);
+    if let Some(first) = extra.first() {
+        return Err(JsError::new(&format!("Campo no permitido en documento público: {first}")));
+    }
+    // se devuelve serializado directo, con los campos en el orden en que están declarados
+    output(doc)
+}
+
+#[wasm_bindgen(js_name = publicQuoteJson)]
+pub fn public_quote_json(json: &str) -> Result<String, JsError> {
+    let doc = privacy::public_quote(&input(json)?).map_err(js_err)?;
+    public_output(&doc, privacy::QUOTE_ALLOWLIST)
+}
+
+#[wasm_bindgen(js_name = publicReceiptJson)]
+pub fn public_receipt_json(json: &str) -> Result<String, JsError> {
+    let doc = privacy::public_receipt(&input(json)?).map_err(js_err)?;
+    public_output(&doc, privacy::RECEIPT_ALLOWLIST)
+}
+
+#[wasm_bindgen(js_name = publicProductJson)]
+pub fn public_product_json(json: &str) -> Result<String, JsError> {
+    public_output(&privacy::public_product(&input(json)?), privacy::PRODUCT_ALLOWLIST)
+}
+
+/// Las allowlists de Rust, para que las pruebas verifiquen que son las mismas que en TS.
+#[wasm_bindgen(js_name = publicAllowlistsJson)]
+pub fn public_allowlists_json() -> String {
+    privacy::allowlists_json().to_string()
+}

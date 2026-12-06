@@ -4,8 +4,13 @@
  * `buildPublicProduct` copia campo por campo una allowlist explícita desde el producto interno.
  * Jamás se copian costo, margen, proveedor, notas internas, SKU interno ni historial.
  * `assertPublicProduct` verifica en tiempo de ejecución que no haya claves extra.
+ *
+ * El documento lo arma el núcleo en Rust (crates/qm-core/src/privacy.rs). Al núcleo sólo van el
+ * nombre, la descripción y la unidad (nunca fotos, costo ni proveedor); el precio llega ya
+ * formateado con `Intl` y sólo si se eligió incluirlo.
  */
 import { formatMoney } from '../domain/money';
+import { callJson, core } from '../wasm/core';
 import type { BusinessSettings, Product } from '../domain/types';
 import { socialBlock, socialLinks, type SocialLink } from './social';
 
@@ -34,18 +39,13 @@ export interface ShareOptions {
 
 export const DEFAULT_SHARE_OPTIONS: ShareOptions = { includePhotos: true, includeVideos: true, includePrice: true, includeSocials: true };
 
-const str = (v: unknown) => (typeof v === 'string' ? v : '');
-
 export function buildPublicProduct(p: Product, settings: BusinessSettings, salePrice: string | null, opts: Pick<ShareOptions, 'includePrice' | 'includeSocials'>): PublicProduct {
-  const doc: PublicProduct = {
-    schema: 'chediek.public-product/1',
-    name: str(p.name).trim(),
-    description: str(p.description).trim(),
-    unit: str(p.unit),
+  const doc = callJson<PublicProduct>(core.publicProductJson, {
+    product: { name: p.name, description: p.description, unit: p.unit },
+    businessName: settings.businessName,
     price: opts.includePrice && salePrice ? formatMoney(salePrice, settings.currency, settings.locale || 'es-AR') : '',
-    businessName: str(settings.businessName).trim(),
-    socials: opts.includeSocials ? socialLinks(settings).map((l) => ({ network: l.network, label: l.label, url: l.url })) : [],
-  };
+    socials: opts.includeSocials ? socialLinks(settings) : [],
+  });
   assertPublicProduct(doc);
   return doc;
 }

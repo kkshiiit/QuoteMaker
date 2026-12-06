@@ -4,7 +4,7 @@ QuoteMaker: app privada de costos, precios y presupuestos para emprendedores. Re
 
 ## Reglas no negociables
 
-1. **Privacidad**: nada interno (costos, márgenes, markup, ganancias, proveedores, gastos, notas privadas) puede llegar a PDF, WhatsApp, nombres de archivo, metadatos ni payloads públicos. Los generadores (`src/privacy/pdf.ts`, `whatsapp.ts`) sólo aceptan `PublicQuoteDocument`. Para agregar un campo al documento: agregalo a la allowlist en `src/privacy/publicQuote.ts` **y** a las pruebas anti-filtración.
+1. **Privacidad**: nada interno (costos, márgenes, markup, ganancias, proveedores, gastos, notas privadas) puede llegar a PDF, WhatsApp, nombres de archivo, metadatos ni payloads públicos. Los generadores (`src/privacy/pdf.ts`, `whatsapp.ts`) sólo aceptan `PublicQuoteDocument`. Los documentos públicos los arma Rust (`crates/qm-core/src/privacy.rs`) con tipos sin campos internos. Para agregar un campo: agregalo al struct y a la allowlist en Rust, a la allowlist en `src/privacy/public*.ts` (una prueba exige que sean iguales) **y** a las pruebas anti-filtración.
 2. **Dinero**: nunca `number`/`parseFloat` para montos. Usá `D()`, `toDec()`, `roundMoney()` de `src/domain/money.ts`. Montos como string decimal.
 3. **Escrituras**: siempre vía `putRecord`/`putRecords`/`deleteRecord` (`src/data/repo.ts`) para que se encolen en la sincronización. Nunca escribir tablas sincronizables directo con Dexie.
 4. **Estados de presupuestos**: sólo cambian por acción explícita (`changeQuoteStatus`). Nada automático.
