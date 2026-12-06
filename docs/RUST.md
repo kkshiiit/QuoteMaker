@@ -93,12 +93,12 @@ Se eligió **A**: Rust con riesgo bajo y la app usable durante toda la migració
 
 ## 5. Avance
 
-| Paso                                   | Estado                                                      | Verificación                                                                                                                                                                                                                                                                                                  |
-| -------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Andamiaje                           | Hecho                                                       | `crates/qm-core`, `scripts/build-wasm.sh`, job `rust` en CI (los releases dependen de él)                                                                                                                                                                                                                     |
-| 2. `money`                             | Hecho                                                       | 11 pruebas en Rust (incluye `proptest`) y 100.000 operaciones idénticas a `big.js` en `tests/rust/money.parity.test.ts`. Una mutación a propósito (dividir a 29 decimales) hace fallar la prueba.                                                                                                             |
-| 3. `costing`, `allocation` y `pricing` | Hecho en lo funcional; **falla el criterio de rendimiento** | 20 pruebas en Rust; 193 unitarias, 48 e2e y la prueba en el emulador Android pasan sin cambiar expectativas; paridad con la versión TS anterior (`tests/rust/reference`) en 10.000 casos de precios y prorrateo y 400 negocios aleatorios; tres mutaciones a propósito la hacen fallar. Rendimiento: ver § 6. |
-| 4–6                                    | Pendiente                                                   | —                                                                                                                                                                                                                                                                                                             |
+| Paso                                   | Estado                                              | Verificación                                                                                                                                                                                                                                                                                                  |
+| -------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Andamiaje                           | Hecho                                               | `crates/qm-core`, `scripts/build-wasm.sh`, job `rust` en CI (los releases dependen de él)                                                                                                                                                                                                                     |
+| 2. `money`                             | Hecho                                               | 11 pruebas en Rust (incluye `proptest`) y 100.000 operaciones idénticas a `big.js` en `tests/rust/money.parity.test.ts`. Una mutación a propósito (dividir a 29 decimales) hace fallar la prueba.                                                                                                             |
+| 3. `costing`, `allocation` y `pricing` | Hecho (rendimiento resuelto con la opción 1 de § 6) | 20 pruebas en Rust; 193 unitarias, 48 e2e y la prueba en el emulador Android pasan sin cambiar expectativas; paridad con la versión TS anterior (`tests/rust/reference`) en 10.000 casos de precios y prorrateo y 400 negocios aleatorios; tres mutaciones a propósito la hacen fallar. Rendimiento: ver § 6. |
+| 4–6                                    | Pendiente                                           | —                                                                                                                                                                                                                                                                                                             |
 
 Para correrlo localmente:
 
@@ -110,23 +110,25 @@ npm run test:rust   # fmt, clippy, cargo test, build WASM y paridad con big.js
 
 ## 6. Rendimiento medido en el paso 3
 
-Medido con `npm run perf` en la misma máquina, contra la versión anterior al paso 3 (`6a67e7d`). El servidor de `vite preview` comprime el JS pero no el `.wasm`.
+Medido con `npm run perf` en la misma máquina, contra la versión anterior al paso 3 (`6a67e7d`). El servidor de `vite preview` comprime el JS pero no el `.wasm` (277 KB; 99 KB con gzip).
 
-| Métrica                        |    Antes |  Después | Después + precarga del `.wasm` |
-| ------------------------------ | -------: | -------: | -----------------------------: |
-| Móvil (CPU 4×, 3G rápido): FCP | 1.444 ms | 3.060 ms |               2.688 ms (+86 %) |
-| Móvil: inicio visible          | 2.350 ms | 3.819 ms |               3.325 ms (+41 %) |
-| Transferido en la carga        |   184 KB |   448 KB |                         451 KB |
-| Lista de 2.000 productos       |   796 ms |   801 ms |                              — |
-| 1.000 presupuestos             |   793 ms |   797 ms |                              — |
+| Métrica (móvil: CPU 4×, 3G rápido) | Antes del paso 3 | Esperando el `.wasm` para dibujar | **Opción 1 (elegida)** |
+| ---------------------------------- | ---------------: | --------------------------------: | ---------------------: |
+| DOMContentLoaded                   |         1.282 ms |                          1.348 ms |        1.293 ms (+1 %) |
+| Primera pintura (FCP)              |         1.444 ms |                          3.060 ms |        1.428 ms (−1 %) |
+| Inicio visible                     |         2.350 ms |                          3.819 ms |         2.346 ms (0 %) |
+| Cálculos listos (`calculosListos`) |                — |                                 — |               2.892 ms |
+| Transferido hasta ver el inicio    |           184 KB |                            448 KB |                 185 KB |
+| Lista de 2.000 productos           |           796 ms |                            801 ms |                 789 ms |
+| 1.000 presupuestos                 |           793 ms |                            797 ms |                 787 ms |
 
-- Los cálculos no se volvieron más lentos. Lo que empeora es el **arranque**: la app espera el `.wasm` (277 KB, 99 KB con gzip) antes de dibujar.
-- El criterio de éxito (≤ 10 % en la carga móvil) **no se cumple**, ni siquiera si el servidor comprimiera el `.wasm`.
-- En Android el archivo es local: sólo se paga la compilación, no la descarga.
-- Qué ocupa el `.wasm` (`twiggy`): el decimal exacto (`num-bigint`) y el formateo son ~37 KB con gzip. El resto es `serde`/`serde_json`, usado para pasar objetos por la frontera.
+**Opción 1, implementada:**
 
-Opciones para recuperar el arranque, de menor a mayor esfuerzo:
+- La interfaz (barra superior, navegación, menú, bienvenida) se dibuja sin esperar al núcleo; el `.wasm` empieza a bajar en paralelo (`src/main.tsx`).
+- Cada pantalla de `src/ui/App.tsx` se carga con `page()`, que espera su código **y** el núcleo; mientras tanto se ve «Cargando…».
+- El inicio no espera: los importes que dependen del núcleo (totales de presupuestos, margen, precio sugerido de destacados) muestran «…» con `aria-busy` y se completan solos (`useCoreReady()`).
+- `loadDemoData()` espera al núcleo antes de calcular.
+- Si el núcleo no carga, la pantalla avisa y ofrece recargar, en lugar de quedar en blanco.
+- Se descartó precargar el `.wasm` desde el HTML: competía con el JS y atrasaba la primera pintura.
 
-1. **Dibujar sin esperar el WASM** donde no se calcula nada (pantalla de inicio, listas) y esperarlo sólo en las pantallas de costos y precios.
-2. **Achicar el `.wasm`**: reemplazar `serde_json` por un formato propio mínimo (o por `nanoserde`) y pasar `wasm-opt` en la CI (binaryen, gratis).
-3. Aceptar el costo de arranque a cambio del núcleo en Rust.
+El criterio de éxito (≤ 10 % en la carga móvil) **se cumple**. Achicar el `.wasm` (reemplazar `serde_json`, `wasm-opt`) queda como mejora opcional: adelantaría `calculosListos`.

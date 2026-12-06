@@ -4,22 +4,14 @@ import { App } from './ui/App';
 import './ui/styles.css';
 import { initCore } from './wasm/core';
 
-const root = document.getElementById('root')!;
+// El núcleo de cálculo (Rust → WebAssembly) empieza a cargar ya, en paralelo con la interfaz:
+// el armazón se dibuja enseguida y cada pantalla espera al núcleo (ver `page()` en ui/App.tsx).
+void initCore().catch((error: unknown) => console.error(error));
 
-// El núcleo de cálculo (Rust → WebAssembly) tiene que estar listo antes de dibujar cualquier importe.
-initCore().then(
-  () => {
-    createRoot(root).render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
-  },
-  (error: unknown) => {
-    console.error(error);
-    root.innerHTML =
-      '<p role="alert" style="padding:24px;font:16px system-ui">No se pudo cargar el motor de cálculo. Recargá la página; si sigue pasando, actualizá el navegador.</p>';
-  },
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
 );
 
 // Service worker (PWA): sólo en web de producción. La actualización la confirma la persona.

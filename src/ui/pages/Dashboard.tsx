@@ -14,7 +14,7 @@ import { CategoryTiles } from '../components/CategoryTiles';
 import { BackupReminder } from '../components/BackupReminder';
 import { Swatch } from '../components/StockPanel';
 import { InternalLabel, PageHeader, StatusBadge } from '../components/ui';
-import { useMoney, usePrefs, useSettings, pct, plural } from '../hooks';
+import { useCoreReady, useMoney, usePrefs, useSettings, pct, plural } from '../hooks';
 import { marginPct } from '../../domain/pricing';
 
 export default function Dashboard() {
@@ -47,12 +47,8 @@ export default function Dashboard() {
     const noCost = activeProducts.filter((p) => !p.currentCost);
     const stale = activeProducts.filter((p) => p.currentCost && p.costUpdatedAt && p.costUpdatedAt < staleLimit);
     const sent = data.quotes.filter((q) => q.status === 'sent');
-    const sentTotal = sum(sent.map((q) => quoteTotals(q).totals.total));
     const pastValidity = sent.filter((q) => isPastValidity(q, today));
     const acceptedMonth = data.quotes.filter((q) => q.status === 'accepted' && (q.frozen?.issueDate ?? q.issueDate) >= monthStart);
-    const accTotals = acceptedMonth.map((q) => quoteTotals(q));
-    const accRevenue = sum(accTotals.map((t) => t.internal.revenueNet));
-    const accProfit = sum(accTotals.map((t) => t.internal.profit));
     const unassigned = data.expenses.filter((e) => e.status === 'unassigned');
     const monthPurchases = data.purchases.filter((p) => !p.voided && p.date >= monthStart);
     const activity = data.quotes
@@ -65,8 +61,19 @@ export default function Dashboard() {
     const firstDataAt = [...data.products, ...data.sales, ...data.quotes].map((x) => x.createdAt).sort()[0] ?? null;
     const favs = activeProducts.filter((p) => p.favorite);
     const favorites = (favs.length ? favs : [...activeProducts].sort((a, b) => Number(!!b.image) - Number(!!a.image) || b.updatedAt.localeCompare(a.updatedAt))).slice(0, 6);
-    return { firstDataAt, toDeliver, lowStock, favorites, salesMonth, noCost, stale, sent, sentTotal, pastValidity, acceptedMonth, accRevenue, accProfit, unassigned, monthPurchases, activity, activeProducts };
+    return { firstDataAt, toDeliver, lowStock, favorites, salesMonth, noCost, stale, sent, pastValidity, acceptedMonth, unassigned, monthPurchases, activity, activeProducts };
   }, [data, settings.costStaleDays]);
+
+  // Importes de presupuestos: los calcula el núcleo (WebAssembly). Hasta que carga se muestra «…».
+  const coreReady = useCoreReady();
+  const totals = useMemo(() => {
+    if (!view || !coreReady) return null;
+    const accTotals = view.acceptedMonth.map((q) => quoteTotals(q));
+    const accRevenue = sum(accTotals.map((t) => t.internal.revenueNet));
+    const accProfit = sum(accTotals.map((t) => t.internal.profit));
+    return { sentTotal: sum(view.sent.map((q) => quoteTotals(q).totals.total)), accRevenue, accProfit };
+  }, [view, coreReady]);
+  const pending = <span aria-busy="true">…</span>;
 
   if (!data || !view) return <p role="status">Cargando…</p>;
 
@@ -220,7 +227,7 @@ export default function Dashboard() {
                           <Swatch key={v.id} hex={v.colorHex} size={12} />
                         ))}
                     </span>
-                    <span className="num catalog-price">{money(p.manualPrice ?? suggestedPrice(p, settings) ?? '0')}</span>
+                    <span className="num catalog-price">{p.manualPrice != null ? money(p.manualPrice) : coreReady ? money(suggestedPrice(p, settings) ?? '0') : pending}</span>
                   </span>
                 </Link>
               </li>
@@ -256,12 +263,12 @@ export default function Dashboard() {
           <Link className="kpi" to="/presupuestos?estado=sent">
             <div className="label">Presupuestos enviados</div>
             <div className="value">{view.sent.length}</div>
-            <div className="context">{view.sent.length ? `${money(view.sentTotal)} esperando respuesta` : 'Nada pendiente de respuesta'}</div>
+            <div className="context">{view.sent.length ? <>{totals ? money(totals.sentTotal) : pending} esperando respuesta</> : 'Nada pendiente de respuesta'}</div>
           </Link>
           <Link className="kpi" to="/presupuestos?estado=accepted">
             <div className="label">Aceptados este mes</div>
             <div className="value">{view.acceptedMonth.length}</div>
-            <div className="context">{money(view.accRevenue)} vendidos (sin impuestos)</div>
+            <div className="context">{totals ? money(totals.accRevenue) : pending} vendidos (sin impuestos)</div>
           </Link>
           <Link className="kpi" to="/productos?filtro=sin-costo">
             <div className="label">Costos a revisar</div>
@@ -295,11 +302,11 @@ export default function Dashboard() {
           ) : (
             <dl className="dl" style={{ marginTop: 8 }}>
               <dt>Ventas aceptadas (neto)</dt>
-              <dd>{money(view.accRevenue)}</dd>
+              <dd>{totals ? money(totals.accRevenue) : pending}</dd>
               <dt>Ganancia estimada</dt>
-              <dd className={D(view.accProfit).lt(0) ? 'danger-text' : ''}>{money(view.accProfit)}</dd>
+              <dd className={totals && D(totals.accProfit).lt(0) ? 'danger-text' : ''}>{totals ? money(totals.accProfit) : pending}</dd>
               <dt>Margen</dt>
-              <dd>{pct(marginPct(view.accRevenue, view.accRevenue.minus(view.accProfit)))}</dd>
+              <dd>{totals ? pct(marginPct(totals.accRevenue, totals.accRevenue.minus(totals.accProfit))) : pending}</dd>
               <dt>Compras del mes</dt>
               <dd>{view.monthPurchases.length}</dd>
             </dl>

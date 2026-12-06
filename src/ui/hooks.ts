@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { stockBalances } from '../domain/stock';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { isCoreReady, subscribeCore } from '../wasm/core';
 import { db } from '../data/db';
 import { defaultPreferences, defaultSettings, SETTINGS_ID } from '../data/defaults';
 import { formatMoney, formatPct, type Dec } from '../domain/money';
@@ -43,4 +44,9 @@ export function useStockBalances(productId?: string): Map<string, string> | unde
 /** «1 venta» / «3 ventas»: plurales correctos en lugar de «venta(s)». */
 export function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+/** `true` cuando el núcleo de cálculo (Rust → WebAssembly) ya cargó. Para pantallas que se dibujan antes. */
+export function useCoreReady(): boolean {
+  return useSyncExternalStore(subscribeCore, isCoreReady, isCoreReady);
 }
