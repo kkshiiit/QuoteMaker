@@ -7,7 +7,7 @@
  * Jamás se copian costo, margen, proveedor, notas internas, SKU interno ni historial.
  * `assertPublicProduct` verifica en tiempo de ejecución que no haya claves extra.
  */
-import { formatMoney } from '../../../src/domain/money';
+import { formatMoney } from './money';
 import type { BusinessSettings, Product } from '../../../src/domain/types';
 import { socialBlock, socialLinks, type SocialLink } from '../../../src/privacy/social';
 

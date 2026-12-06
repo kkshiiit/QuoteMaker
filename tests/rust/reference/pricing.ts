@@ -20,7 +20,7 @@ import {
   roundMoney,
   toDec,
   MONEY_SCALE,
-} from "../../../src/domain/money";
+} from './money';
 
 export function markupPct(price: Dec | Big, cost: Dec | Big): Big | null {
   const c = D(cost);

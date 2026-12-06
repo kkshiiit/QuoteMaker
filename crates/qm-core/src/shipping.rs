@@ -10,12 +10,11 @@
 //!
 //! La velocidad llega ya resuelta: el TS completa la del medio de transporte si está vacía.
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::money::{Dec, MONEY_SCALE, Rounding, round_money, to_dec};
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct ShippingInput {
     pub mode: String,
     pub distance_km: Dec,
@@ -25,9 +24,17 @@ pub struct ShippingInput {
     pub extras: Dec,
     pub speed_kmh: Dec,
 }
+crate::from_json!(ShippingInput {
+    mode: "mode",
+    distance_km: "distanceKm",
+    round_trip: "roundTrip",
+    tickets: "tickets",
+    wait_minutes: "waitMinutes",
+    extras: "extras",
+    speed_kmh: "speedKmh"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct ShippingDefaults {
     pub fuel_price: Dec,
     pub car_consumption: Dec,
@@ -37,6 +44,15 @@ pub struct ShippingDefaults {
     pub markup_pct: Dec,
     pub round_to: Dec,
 }
+crate::from_json!(ShippingDefaults {
+    fuel_price: "fuelPrice",
+    car_consumption: "carConsumption",
+    moto_consumption: "motoConsumption",
+    fare: "fare",
+    hour_value: "hourValue",
+    markup_pct: "markupPct",
+    round_to: "roundTo"
+});
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]

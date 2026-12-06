@@ -1,13 +1,17 @@
 // @vitest-environment node
 /**
- * Paridad entre el dinero en Rust (WebAssembly) y src/domain/money.ts (big.js).
+ * Paridad entre el dinero en Rust (WebAssembly) y big.js (tests/rust/reference/money.ts, la versión
+ * anterior al paso 6), tanto con las funciones del núcleo como con la clase `Decimal` que reemplazó a big.js.
  * 100.000 operaciones con entradas aleatorias reproducibles (semilla fija): el resultado
  * tiene que ser idéntico, texto por texto. Requiere `npm run build:wasm` (lo hace `npm run test:rust`).
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import Big from 'big.js';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { D, parseDecimalInput, pctOf, round, sum, toDec } from '../../src/domain/money';
+import { Decimal } from '../../src/domain/decimal';
+import * as app from '../../src/domain/money';
+import { D, parseDecimalInput, pctOf, round, sum, toDec } from './reference/money';
 import * as rs from '../../src/wasm/pkg/qm_core.js';
 
 const WASM = fileURLToPath(new URL('../../src/wasm/pkg/qm_core_bg.wasm', import.meta.url));
@@ -58,6 +62,16 @@ function makeGen(seed: number) {
 }
 
 const N = 100_000;
+
+const isValidDecRef = (v: string) => {
+  if (v.trim() === '') return false;
+  try {
+    new Big(v);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 describe('dinero: Rust (WASM) idéntico a big.js', () => {
   it(`${N} operaciones aleatorias dan el mismo texto`, () => {
@@ -161,15 +175,65 @@ describe('dinero: Rust (WASM) idéntico a big.js', () => {
     expect(mismatches).toEqual([]);
   });
 
+  it(`clase Decimal (reemplazo de big.js): ${N} operaciones dan el mismo texto`, () => {
+    const g = makeGen(20261206);
+    const mismatches: string[] = [];
+    const run = (f: () => unknown) => {
+      try {
+        const v = f();
+        return typeof v === 'object' && v !== null ? `obj:${String(v)}` : v;
+      } catch {
+        return 'ERROR';
+      }
+    };
+    for (let i = 0; i < N; i++) {
+      const x = g.int(50) === 0 ? '' : g.dec();
+      const y = g.int(50) === 0 ? '' : g.dec();
+      const dp = g.int(7);
+      const rm = ([0, 1, 3] as const)[g.int(3)]!;
+      const num = g.int(20) === 0 ? g.r() * 10 ** g.int(25) * (g.r() < 0.3 ? -1 : 1) : g.int(1000);
+      const ops: Array<[string, () => unknown, () => unknown]> = [
+        [`new(${x})`, () => D(x).toString(), () => app.D(x).toString()],
+        [`new Decimal(${x})`, () => new Big(x).toString(), () => new Decimal(x).toString()],
+        [`new(${num})`, () => D(num).toString(), () => app.D(num).toString()],
+        [`${x} + ${y}`, () => D(x).plus(y), () => app.D(x).plus(y)],
+        [`${x} - ${y}`, () => D(x).minus(D(y)), () => app.D(x).minus(app.D(y))],
+        [`${x} × ${num}`, () => D(x).times(num), () => app.D(x).times(num)],
+        [`${x} ÷ ${y}`, () => D(x).div(y), () => app.D(x).div(y)],
+        [`cmp/eq/lt/gte(${x}, ${y})`, () => [D(x).cmp(y), D(x).eq(y), D(x).lt(y), D(x).gte(y), D(x).gt(y), D(x).lte(y)].join(), () => [app.D(x).cmp(y), app.D(x).eq(y), app.D(x).lt(y), app.D(x).gte(y), app.D(x).gt(y), app.D(x).lte(y)].join()],
+        [`round(${x}, ${dp}, ${rm})`, () => D(x).round(dp, rm), () => app.D(x).round(dp, rm)],
+        [`round(${x})`, () => D(x).round(), () => app.D(x).round()],
+        [`toFixed(${x}, ${dp})`, () => D(x).toFixed(dp), () => app.D(x).toFixed(dp)],
+        [`toFixed(${x})`, () => D(x).toFixed(), () => app.D(x).toFixed()],
+        [`abs/neg(${x})`, () => `${D(x).abs().toString()}|${D(x).neg().toString()}`, () => `${app.D(x).abs().toString()}|${app.D(x).neg().toString()}`],
+        [`JSON/Number(${x})`, () => `${JSON.stringify({ v: D(x) })}|${Number(D(x))}`, () => `${JSON.stringify({ v: app.D(x) })}|${Number(app.D(x))}`],
+        [`toDec/roundUnitCost(${x})`, () => `${toDec(x, dp)}|${round(x, 4).toString()}`, () => `${app.toDec(x, dp)}|${app.roundUnitCost(x).toString()}`],
+        [`sum/pctOf(${x}, ${y})`, () => `${sum([x, y, '1.5']).toString()}|${pctOf(x, y).toString()}`, () => `${app.sum([x, y, '1.5']).toString()}|${app.pctOf(x, y).toString()}`],
+        [`isValidDec/parse(${x})`, () => `${String(isValidDecRef(x))}|${parseDecimalInput(x)}`, () => `${String(app.isValidDec(x))}|${app.parseDecimalInput(x)}`],
+      ];
+      const [label, ts, rust] = ops[i % ops.length]!;
+      const a = run(ts);
+      const b = run(rust);
+      if (a !== b && mismatches.length < 20) mismatches.push(`${label}: big.js=${String(a)} Decimal=${String(b)}`);
+    }
+    expect(mismatches).toEqual([]);
+  });
+
   it('rechaza el mismo texto inválido que big.js', () => {
     for (const bad of ['+1', ' 1', '.', '1e', 'abc', '1..2', '--1', '1e+']) {
       expect(() => D(bad)).toThrow();
       expect(() => rs.decAdd(bad, '0')).toThrow();
+      expect(() => app.D(bad)).toThrow();
+      expect(() => app.D('1').plus(bad)).toThrow();
     }
+    expect(() => new Big('')).toThrow();
+    expect(() => new Decimal('')).toThrow();
+    expect(() => app.D('1').plus('')).toThrow();
   });
 
   it('división por cero falla en ambos', () => {
     expect(() => D('1').div('0')).toThrow();
     expect(() => rs.decDiv('1', '0')).toThrow();
+    expect(() => app.D('1').div('0')).toThrow();
   });
 });

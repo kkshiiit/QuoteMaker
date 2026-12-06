@@ -8,7 +8,7 @@
  *
  * El cálculo corre en Rust (crates/qm-core/src/allocation.rs); este archivo conserva la API.
  */
-import Big from 'big.js';
+import { Decimal } from './decimal';
 import { callJson, core } from '../wasm/core';
 import type { Dec } from './money';
 
@@ -44,8 +44,8 @@ export interface AllocationTarget {
 
 export type AllocationResult = { ok: true; shares: Array<{ key: string; amount: Dec }> } | { ok: false; error: string };
 
-export function largestRemainder(total: Big, weights: Big[]): Big[] {
-  return callJson<string[]>(core.largestRemainderJson, { total, weights }).map((v) => new Big(v));
+export function largestRemainder(total: Decimal, weights: Decimal[]): Decimal[] {
+  return callJson<string[]>(core.largestRemainderJson, { total, weights }).map((v) => new Decimal(v));
 }
 
 export function allocate(totalAmount: Dec, method: AllocationMethod, targets: AllocationTarget[]): AllocationResult {

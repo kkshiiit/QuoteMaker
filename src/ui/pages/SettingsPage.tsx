@@ -27,7 +27,7 @@ export default function SettingsPage() {
     const e: string[] = [];
     if (!form.businessName.trim()) e.push('El nombre comercial es obligatorio (aparece en tus presupuestos).');
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.push('El email no es válido.');
-    if (D(form.defaultTargetMarginPct || '0').add(D(form.defaultPctCharges || '0')).gte(100)) e.push('Margen objetivo + cargos % deben sumar menos de 100 %.');
+    if (D(form.defaultTargetMarginPct || '0').plus(D(form.defaultPctCharges || '0')).gte(100)) e.push('Margen objetivo + cargos % deben sumar menos de 100 %.');
     if (!Number.isInteger(form.defaultValidityDays) || form.defaultValidityDays < 0 || form.defaultValidityDays > 365) e.push('La validez debe estar entre 0 y 365 días.');
     if (!Number.isInteger(form.nextQuoteNumber) || form.nextQuoteNumber < 1) e.push('El próximo número debe ser un entero positivo.');
     if (!/^[A-Za-z0-9_-]{0,8}$/.test(form.quotePrefix)) e.push('El prefijo admite hasta 8 letras, números, guion o guion bajo.');

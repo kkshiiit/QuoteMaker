@@ -7,7 +7,7 @@
 //! Lo que no es aritmética (elegir el lote más reciente, fechas de calendario, mapas de la UI)
 //! sigue en TypeScript.
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::allocation::{AllocationMethod, AllocationTarget, allocate};
 use crate::money::{Dec, MONEY_SCALE, UNIT_COST_SCALE, sum};
@@ -20,8 +20,7 @@ fn or_default(v: &Option<String>, default: &str) -> Result<Dec, crate::money::Pa
     }
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct PurchaseItem {
     pub id: String,
     pub product_id: String,
@@ -31,10 +30,18 @@ pub struct PurchaseItem {
     pub unit_weight: Dec,
     pub unit_volume: Dec,
 }
+crate::from_json!(PurchaseItem {
+    id: "id",
+    product_id: "productId",
+    quantity: "quantity",
+    unit_price: "unitPrice",
+    discount: "discount",
+    unit_weight: "unitWeight",
+    unit_volume: "unitVolume"
+});
 
 /// Sólo los campos que intervienen en el costo (nunca adjuntos ni notas).
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct Purchase {
     pub id: String,
     pub date: String,
@@ -46,6 +53,17 @@ pub struct Purchase {
     pub voided: bool,
     pub currency: Option<String>,
 }
+crate::from_json!(Purchase {
+    id: "id",
+    date: "date",
+    created_at: "createdAt",
+    exchange_rate: "exchangeRate",
+    items: "items",
+    discount: "discount",
+    extra_charges: "extraCharges",
+    voided: "voided",
+    currency: "currency"
+});
 
 pub fn item_net(item: &PurchaseItem) -> Dec {
     item.quantity.mul(&item.unit_price).sub(&item.discount)
@@ -220,16 +238,18 @@ pub fn lots_of_purchase(p: &Purchase) -> Result<Vec<Lot>, String> {
         .collect())
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct ExpenseAllocation {
     pub lot_key: String,
     pub amount: Dec,
 }
+crate::from_json!(ExpenseAllocation {
+    lot_key: "lotKey",
+    amount: "amount"
+});
 
 /// Sólo lo que el costeo necesita de un gasto.
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct Expense {
     pub id: String,
     pub date: String,
@@ -238,6 +258,14 @@ pub struct Expense {
     pub status: String,
     pub allocations: Vec<ExpenseAllocation>,
 }
+crate::from_json!(Expense {
+    id: "id",
+    date: "date",
+    category: "category",
+    amount: "amount",
+    status: "status",
+    allocations: "allocations"
+});
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -307,8 +335,7 @@ pub fn lot_costs(purchases: &[Purchase], expenses: &[Expense]) -> Result<Vec<Lot
 
 // ---------------- Gastos generales ----------------
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OverheadFrequency {
     Once,
     Weekly,
@@ -316,6 +343,7 @@ pub enum OverheadFrequency {
     Quarterly,
     Yearly,
 }
+crate::from_json_enum!(OverheadFrequency { Once = "once", Weekly = "weekly", Monthly = "monthly", Quarterly = "quarterly", Yearly = "yearly" });
 
 fn monthly_factor(f: OverheadFrequency) -> Dec {
     let ratio = |a: i64, b: i64| Dec::from_i64(a).div(&Dec::from_i64(b)).expect("divisor distinto de cero");
@@ -328,20 +356,22 @@ fn monthly_factor(f: OverheadFrequency) -> Dec {
     }
 }
 
-#[derive(Clone, Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Debug)]
 pub struct Overhead {
-    #[serde(default)]
     pub amount: Dec,
     pub frequency: OverheadFrequency,
-    #[serde(default)]
     pub active: bool,
-    #[serde(default)]
     pub include_in_unit_cost: bool,
     /// Ocurrencias dentro del período (las calcula TS, que maneja el calendario).
-    #[serde(default)]
     pub occurrences: u32,
 }
+crate::from_json!(Overhead {
+    amount: "amount",
+    frequency: "frequency",
+    active: "active",
+    include_in_unit_cost: "includeInUnitCost",
+    occurrences: "occurrences"
+});
 
 pub fn overhead_monthly_equivalent(amount: &Dec, frequency: OverheadFrequency) -> Dec {
     amount.mul(&monthly_factor(frequency))

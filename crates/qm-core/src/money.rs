@@ -179,6 +179,11 @@ impl Dec {
     }
 
     /// Texto con exactamente `scale` decimales (como `Big#toFixed`, tras redondear half-up).
+    /// Notación decimal sin exponente y con todos sus decimales (`Big#toFixed()` sin argumento).
+    pub fn to_plain(&self) -> String {
+        self.to_fixed(self.scale)
+    }
+
     pub fn to_fixed(&self, scale: u32) -> String {
         let r = self.round(scale);
         let m = &r.mantissa * pow10(scale - r.scale);
@@ -218,11 +223,14 @@ pub enum Rounding {
     Up,
 }
 
-/// Serde: los importes viajan como string. Vacío o `null` cuentan como cero (igual que `D()`).
-impl<'de> serde::Deserialize<'de> for Dec {
-    fn deserialize<D: serde::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
-        let s: Option<String> = serde::Deserialize::deserialize(de)?;
-        d(s.as_deref()).map_err(serde::de::Error::custom)
+/// Los importes viajan como string. Vacío, `null` o ausente cuentan como cero (igual que `D()`).
+impl crate::json::FromJson for Dec {
+    fn from_json(v: &crate::json::Json) -> Result<Self, String> {
+        match v {
+            crate::json::Json::Null => Ok(Dec::zero()),
+            crate::json::Json::Str(s) => d(Some(s.as_str())).map_err(|e| e.to_string()),
+            other => Err(crate::json::type_error("un importe (texto)", other)),
+        }
     }
 }
 

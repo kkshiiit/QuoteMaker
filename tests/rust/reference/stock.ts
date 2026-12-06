@@ -9,7 +9,7 @@
  *  - corregir un error es agregar otro movimiento, nunca borrar.
  */
 import type Big from 'big.js';
-import { D, type Dec, toDec } from '../../../src/domain/money';
+import { D, type Dec, toDec } from './money';
 import type { Product, ProductVariant, Sale, StockMove } from '../../../src/domain/types';
 import { saleCounts } from './sales';
 

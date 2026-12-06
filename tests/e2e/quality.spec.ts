@@ -306,3 +306,28 @@ test('seguridad: la Content-Security-Policy está activa y no bloquea ninguna fu
   const unexpected = violations.filter((v) => !v.includes('example.org'));
   expect(unexpected, 'violaciones de CSP o errores de página').toEqual([]);
 });
+
+test.describe('núcleo de cálculo lento (WebAssembly)', () => {
+  // El service worker podría servir el .wasm desde su caché: se bloquea para poder demorarlo.
+  test.use({ serviceWorkers: 'block' });
+
+  test('el inicio se dibuja sin errores y completa los importes cuando carga el núcleo', async ({ page }) => {
+    await loadDemo(page);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    await page.route('**/*.wasm', async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Hola, Taller Aurora' })).toBeVisible();
+    await expect(page.locator('[aria-busy="true"]').first()).toBeVisible();
+    release();
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.getByText(/\$\s?[\d.]+,\d{2}/).first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});

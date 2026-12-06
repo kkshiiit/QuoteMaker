@@ -11,7 +11,7 @@
  */
 import { computeCommercialTotals, effectiveQuote } from './quote';
 import type { BusinessSettings, Quote } from '../../../src/domain/types';
-import type { Dec } from '../../../src/domain/money';
+import type { Dec } from './money';
 import { socialLinks, type SocialLink } from '../../../src/privacy/social';
 
 export interface PublicBusiness {

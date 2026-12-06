@@ -3,20 +3,19 @@
 //! Mismas reglas decimales que los presupuestos; la ganancia es INTERNA (usa el costo unitario
 //! congelado al registrar la venta).
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::js::{self, OrderedMap};
 use crate::money::{Dec, MONEY_SCALE, ParseDecError, d, round_money, sum, to_dec};
 use crate::quote::{CommercialTotals, LineIn, QuoteIn, commercial_totals, dec};
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct PaymentIn {
     pub amount: Dec,
 }
+crate::from_json!(PaymentIn { amount: "amount" });
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct SaleIn {
     pub items: Vec<LineIn>,
     pub global_discount_pct: Dec,
@@ -29,6 +28,18 @@ pub struct SaleIn {
     pub customer_id: Option<String>,
     pub customer_name: String,
 }
+crate::from_json!(SaleIn {
+    items: "items",
+    global_discount_pct: "globalDiscountPct",
+    shipping_charged: "shippingCharged",
+    tax_pct: "taxPct",
+    status: "status",
+    cancelled: "cancelled",
+    channel: "channel",
+    platform: "platform",
+    customer_id: "customerId",
+    customer_name: "customerName"
+});
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -108,32 +119,43 @@ pub fn sale_payments(payments: Option<&[PaymentIn]>, total: &Dec) -> SalePayment
 
 // ---------------- Validación (texto crudo) ----------------
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct SaleItemCheck {
     pub description: String,
     pub quantity: Option<String>,
     pub unit_price: Option<String>,
     pub discount_pct: Option<String>,
 }
+crate::from_json!(SaleItemCheck {
+    description: "description",
+    quantity: "quantity",
+    unit_price: "unitPrice",
+    discount_pct: "discountPct"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct PaymentCheck {
     pub amount: Option<String>,
     pub date: String,
 }
+crate::from_json!(PaymentCheck {
+    amount: "amount",
+    date: "date"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct DeliveryCheck {
     pub mode: String,
     pub address: String,
     pub internal_cost: Option<String>,
 }
+crate::from_json!(DeliveryCheck {
+    mode: "mode",
+    address: "address",
+    internal_cost: "internalCost"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct SaleCheck {
     pub date: String,
     pub items: Vec<SaleItemCheck>,
@@ -145,6 +167,17 @@ pub struct SaleCheck {
     pub payments: Option<Vec<PaymentCheck>>,
     pub delivery: Option<DeliveryCheck>,
 }
+crate::from_json!(SaleCheck {
+    date: "date",
+    items: "items",
+    global_discount_pct: "globalDiscountPct",
+    shipping_charged: "shippingCharged",
+    tax_pct: "taxPct",
+    channel: "channel",
+    platform: "platform",
+    payments: "payments",
+    delivery: "delivery"
+});
 
 /// `!x` de JS para un texto opcional: vacío, `null` o ausente.
 fn falsy(v: &Option<String>) -> bool {

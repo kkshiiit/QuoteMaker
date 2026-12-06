@@ -19,7 +19,7 @@
  * cada renglón; descripciones y textos se completan acá. Lo que no es aritmética (versión
  * efectiva, transiciones de estado, fechas) sigue en TypeScript.
  */
-import Big from 'big.js';
+import { Decimal } from './decimal';
 import { callJson, core } from '../wasm/core';
 import type { Dec } from './money';
 import type { Quote, QuoteItem, QuoteStatus } from './types';
@@ -52,9 +52,9 @@ export interface QuoteInternalCalculation {
   shippingCost: Dec;
   revenueNet: Dec; // base imponible + envío cobrado (sin impuesto)
   profit: Dec;
-  marginPct: Big | null;
-  markupPct: Big | null;
-  lines: Array<{ id: string; cost: Dec; revenue: Dec; profit: Dec; marginPct: Big | null; belowCost: boolean }>;
+  marginPct: Decimal | null;
+  markupPct: Decimal | null;
+  lines: Array<{ id: string; cost: Dec; revenue: Dec; profit: Dec; marginPct: Decimal | null; belowCost: boolean }>;
   hasMissingCosts: boolean;
 }
 
@@ -71,7 +71,7 @@ type RawInternal = Omit<QuoteInternalCalculation, 'marginPct' | 'markupPct' | 'l
   lines: Array<{ cost: Dec; revenue: Dec; profit: Dec; marginPct: string | null; belowCost: boolean }>;
 };
 
-const bigOrNull = (v: string | null) => (v === null ? null : new Big(v));
+const bigOrNull = (v: string | null) => (v === null ? null : new Decimal(v));
 
 /** Completa los totales del núcleo con los textos de cada renglón (también lo usan las ventas). */
 export function commercialFromCore(items: ItemLike[], raw: RawCommercial): QuoteCommercialTotals {

@@ -3,6 +3,7 @@
  */
 import Big from 'big.js';
 import { expect } from 'vitest';
+import { Decimal } from '../../src/domain/decimal';
 
 /** Generador determinístico (mulberry32). */
 export function rng(seed: number) {
@@ -35,7 +36,8 @@ export function gen(seed: number) {
 
 /** Big → texto y Map → lista, para comparar con `toEqual` sin depender de la clase. */
 export function norm(v: unknown): unknown {
-  if (v instanceof Big) return `Big(${v.toString()})`;
+  // big.js (referencia TS) y Decimal (núcleo Rust) se comparan por su texto.
+  if (v instanceof Big || v instanceof Decimal) return `Big(${v.toString()})`;
   if (v instanceof Map) return [...v.entries()].map(([k, x]) => [k, norm(x)]);
   if (Array.isArray(v)) return v.map(norm);
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, norm(x)]));

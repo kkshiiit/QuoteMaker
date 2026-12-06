@@ -3,14 +3,15 @@
 //!
 //! Los documentos públicos son structs que **no tienen** campos internos: costos, márgenes,
 //! ganancia, costo real del envío, proveedores, notas internas, stock ni adjuntos. Las entradas se
-//! leen con structs que tampoco los tienen, así que serde los descarta al deserializar: un dato
+//! leen con structs que tampoco los tienen, así que la lectura los descarta: un dato
 //! interno no puede llegar a la salida porque ningún tipo lo puede guardar.
 //!
 //! Lo que sigue en TypeScript: normalizar los links de redes (usa `URL` de la web) y dar formato
 //! al precio de un producto (`Intl`). Ambos llegan ya listos y se copian campo por campo.
 
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde::Serialize;
+
+use crate::json::{FromJson, Json};
 
 use crate::js;
 use crate::money::{Dec, ParseDecError, d};
@@ -23,10 +24,10 @@ use crate::sales::{PaymentIn, SaleIn, sale_payments, sale_status, sale_totals};
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Text(pub String);
 
-impl<'de> Deserialize<'de> for Text {
-    fn deserialize<D: serde::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
-        Ok(Text(match Value::deserialize(de)? {
-            Value::String(s) => s,
+impl FromJson for Text {
+    fn from_json(v: &Json) -> Result<Self, String> {
+        Ok(Text(match v {
+            Json::Str(s) => s.clone(),
             _ => String::new(),
         }))
     }
@@ -36,12 +37,18 @@ impl<'de> Deserialize<'de> for Text {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Truthy(pub bool);
 
-impl<'de> Deserialize<'de> for Truthy {
-    fn deserialize<D: serde::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
-        Ok(Truthy(match Value::deserialize(de)? {
-            Value::Null | Value::Bool(false) => false,
-            Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
-            Value::String(s) => !s.is_empty(),
+impl FromJson for Truthy {
+    fn from_json(v: &Json) -> Result<Self, String> {
+        Ok(Truthy(match v {
+            Json::Null | Json::Bool(false) => false,
+            // cero si todos los dígitos de la mantisa son 0 (sin pasar por f64)
+            Json::Num(n) => n
+                .split(['e', 'E'])
+                .next()
+                .unwrap_or("")
+                .bytes()
+                .any(|c| c.is_ascii_digit() && c != b'0'),
+            Json::Str(s) => !s.is_empty(),
             _ => true,
         }))
     }
@@ -59,8 +66,7 @@ fn pct_text(v: &Option<String>) -> String {
 
 // ---------------- Entradas (sólo campos públicos o necesarios para calcular) ----------------
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct SettingsSrc {
     pub business_name: Text,
     pub legal_name: Text,
@@ -77,9 +83,24 @@ pub struct SettingsSrc {
     pub show_business_contact_email: Truthy,
     pub show_business_address: Truthy,
 }
+crate::from_json!(SettingsSrc {
+    business_name: "businessName",
+    legal_name: "legalName",
+    tax_id: "taxId",
+    phone: "phone",
+    email: "email",
+    address: "address",
+    website: "website",
+    currency: "currency",
+    locale: "locale",
+    tax_label: "taxLabel",
+    show_business_tax_id: "showBusinessTaxId",
+    show_business_contact_phone: "showBusinessContactPhone",
+    show_business_contact_email: "showBusinessContactEmail",
+    show_business_address: "showBusinessAddress"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct BusinessSnap {
     pub business_name: Text,
     pub legal_name: Text,
@@ -89,21 +110,34 @@ pub struct BusinessSnap {
     pub address: Text,
     pub website: Text,
 }
+crate::from_json!(BusinessSnap {
+    business_name: "businessName",
+    legal_name: "legalName",
+    tax_id: "taxId",
+    phone: "phone",
+    email: "email",
+    address: "address",
+    website: "website"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(default)]
+#[derive(Clone, Debug, Default)]
 pub struct CustomerSnap {
     pub name: Text,
     pub phone: Text,
     pub email: Text,
     pub address: Text,
-    #[serde(rename = "taxId")]
     pub tax_id: Text,
 }
+crate::from_json!(CustomerSnap {
+    name: "name",
+    phone: "phone",
+    email: "email",
+    address: "address",
+    tax_id: "taxId"
+});
 
 /// Renglón: descripción, unidad y números. Ni costo unitario ni notas.
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct ItemSrc {
     pub description: Text,
     pub unit: Text,
@@ -111,9 +145,15 @@ pub struct ItemSrc {
     pub unit_price: Dec,
     pub discount_pct: Option<String>,
 }
+crate::from_json!(ItemSrc {
+    description: "description",
+    unit: "unit",
+    quantity: "quantity",
+    unit_price: "unitPrice",
+    discount_pct: "discountPct"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct FrozenSrc {
     pub business: Option<BusinessSnap>,
     pub customer: Option<CustomerSnap>,
@@ -128,9 +168,22 @@ pub struct FrozenSrc {
     pub valid_until: Text,
     pub currency: Option<Text>,
 }
+crate::from_json!(FrozenSrc {
+    business: "business",
+    customer: "customer",
+    items: "items",
+    global_discount_pct: "globalDiscountPct",
+    tax_pct: "taxPct",
+    tax_label: "taxLabel",
+    shipping_charged: "shippingCharged",
+    conditions: "conditions",
+    commercial_notes: "commercialNotes",
+    issue_date: "issueDate",
+    valid_until: "validUntil",
+    currency: "currency"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct QuoteSrc {
     pub status: Text,
     pub number: Text,
@@ -145,14 +198,32 @@ pub struct QuoteSrc {
     pub valid_until: Text,
     pub frozen: Option<FrozenSrc>,
 }
+crate::from_json!(QuoteSrc {
+    status: "status",
+    number: "number",
+    customer_snapshot: "customerSnapshot",
+    items: "items",
+    global_discount_pct: "globalDiscountPct",
+    tax_pct: "taxPct",
+    shipping_charged: "shippingCharged",
+    conditions: "conditions",
+    commercial_notes: "commercialNotes",
+    issue_date: "issueDate",
+    valid_until: "validUntil",
+    frozen: "frozen"
+});
 
-#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
-#[serde(default)]
+#[derive(Clone, Debug, Default, Serialize, PartialEq, Eq)]
 pub struct SocialLink {
     pub network: String,
     pub label: String,
     pub url: String,
 }
+crate::from_json!(SocialLink {
+    network: "network",
+    label: "label",
+    url: "url"
+});
 
 // ---------------- Salidas: los documentos públicos ----------------
 
@@ -276,14 +347,18 @@ fn public_lines(items: &[ItemSrc], totals: &crate::quote::CommercialTotals) -> V
         .collect()
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct PublicQuoteIn {
     pub quote: QuoteSrc,
     pub settings: SettingsSrc,
     /// Ya normalizados (y vacío si se eligió no incluirlos).
     pub socials: Vec<SocialLink>,
 }
+crate::from_json!(PublicQuoteIn {
+    quote: "quote",
+    settings: "settings",
+    socials: "socials"
+});
 
 /// Único punto por donde un presupuesto pasa a un documento comercial.
 pub fn public_quote(i: &PublicQuoteIn) -> Result<PublicQuoteDocument, String> {
@@ -358,26 +433,34 @@ pub fn public_quote(i: &PublicQuoteIn) -> Result<PublicQuoteDocument, String> {
 
 // ---------------- Recibos de ventas y pedidos ----------------
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct PaymentSrc {
     pub date: Text,
     pub note: Text,
     pub method: Text,
     pub amount: Option<String>,
 }
+crate::from_json!(PaymentSrc {
+    date: "date",
+    note: "note",
+    method: "method",
+    amount: "amount"
+});
 
 /// Entrega: modo, dirección y fecha. Nunca el costo interno ni el detalle del cálculo.
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(default)]
+#[derive(Clone, Debug, Default)]
 pub struct DeliverySrc {
     pub mode: Text,
     pub address: Text,
     pub date: Text,
 }
+crate::from_json!(DeliverySrc {
+    mode: "mode",
+    address: "address",
+    date: "date"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct SaleSrc {
     pub number: Text,
     pub date: Text,
@@ -392,6 +475,20 @@ pub struct SaleSrc {
     pub delivery: Option<DeliverySrc>,
     pub payment_method: Text,
 }
+crate::from_json!(SaleSrc {
+    number: "number",
+    date: "date",
+    status: "status",
+    cancelled: "cancelled",
+    customer_name: "customerName",
+    items: "items",
+    global_discount_pct: "globalDiscountPct",
+    tax_pct: "taxPct",
+    shipping_charged: "shippingCharged",
+    payments: "payments",
+    delivery: "delivery",
+    payment_method: "paymentMethod"
+});
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct PublicReceiptCustomer {
@@ -448,13 +545,17 @@ pub fn order_status_label(status: &str) -> Option<&'static str> {
     }
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct PublicReceiptIn {
     pub sale: SaleSrc,
     pub settings: SettingsSrc,
     pub socials: Vec<SocialLink>,
 }
+crate::from_json!(PublicReceiptIn {
+    sale: "sale",
+    settings: "settings",
+    socials: "socials"
+});
 
 pub fn public_receipt(i: &PublicReceiptIn) -> Result<PublicReceipt, String> {
     let s = &i.sale;
@@ -537,16 +638,19 @@ pub fn public_receipt(i: &PublicReceiptIn) -> Result<PublicReceipt, String> {
 
 // ---------------- Compartir productos ----------------
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(default)]
+#[derive(Clone, Debug, Default)]
 pub struct ProductSrc {
     pub name: Text,
     pub description: Text,
     pub unit: Text,
 }
+crate::from_json!(ProductSrc {
+    name: "name",
+    description: "description",
+    unit: "unit"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct PublicProductIn {
     pub product: ProductSrc,
     pub business_name: Text,
@@ -554,6 +658,12 @@ pub struct PublicProductIn {
     pub price: Text,
     pub socials: Vec<SocialLink>,
 }
+crate::from_json!(PublicProductIn {
+    product: "product",
+    business_name: "businessName",
+    price: "price",
+    socials: "socials"
+});
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -670,9 +780,9 @@ fn list<'a>(a: Allowlist, part: &str) -> &'a [&'static str] {
 }
 
 /// Claves de un objeto JSON fuera de la allowlist (`ruta.clave`).
-fn extra_keys(v: &Value, allowed: &[&str], path: &str, out: &mut Vec<String>) {
-    if let Value::Object(m) = v {
-        for k in m.keys() {
+fn extra_keys(v: &Json, allowed: &[&str], path: &str, out: &mut Vec<String>) {
+    if let Json::Obj(m) = v {
+        for (k, _) in m {
             if !allowed.contains(&k.as_str()) {
                 out.push(format!("{path}.{k}"));
             }
@@ -681,7 +791,7 @@ fn extra_keys(v: &Value, allowed: &[&str], path: &str, out: &mut Vec<String>) {
 }
 
 /// Recorre un documento serializado y devuelve toda clave fuera de su allowlist.
-pub fn violations(doc: &Value, a: Allowlist) -> Vec<String> {
+pub fn violations(doc: &Json, a: Allowlist) -> Vec<String> {
     let mut out = Vec::new();
     extra_keys(doc, list(a, "root"), "doc", &mut out);
     for part in ["business", "customer", "totals", "delivery"] {
@@ -690,26 +800,39 @@ pub fn violations(doc: &Value, a: Allowlist) -> Vec<String> {
         }
     }
     for (field, part) in [("lines", "line"), ("payments", "payment"), ("socials", "social")] {
-        for (i, v) in doc.get(field).and_then(Value::as_array).into_iter().flatten().enumerate() {
+        for (i, v) in doc.get(field).and_then(Json::as_array).into_iter().flatten().enumerate() {
             extra_keys(v, list(a, part), &format!("{field}[{i}]"), &mut out);
         }
     }
     out
 }
 
-/// Las allowlists como JSON (`{ quote: { root: [...] }, receipt: …, product: … }`), para comparar con TS.
-pub fn allowlists_json() -> Value {
-    let to_obj = |a: Allowlist| Value::Object(a.iter().map(|(k, v)| (k.to_string(), Value::from(v.to_vec()))).collect());
-    serde_json::json!({
-        "quote": to_obj(QUOTE_ALLOWLIST),
-        "receipt": to_obj(RECEIPT_ALLOWLIST),
-        "product": to_obj(PRODUCT_ALLOWLIST),
-    })
+/// Las allowlists como JSON (`{"quote":{"root":[...]},"receipt":…,"product":…}`), para comparar con TS.
+pub fn allowlists_json() -> String {
+    let list = |v: &[&str]| v.iter().map(|k| format!("{k:?}")).collect::<Vec<_>>().join(",");
+    let obj = |a: Allowlist| a.iter().map(|(k, v)| format!("{k:?}:[{}]", list(v))).collect::<Vec<_>>().join(",");
+    format!(
+        "{{\"quote\":{{{}}},\"receipt\":{{{}}},\"product\":{{{}}}}}",
+        obj(QUOTE_ALLOWLIST),
+        obj(RECEIPT_ALLOWLIST),
+        obj(PRODUCT_ALLOWLIST)
+    )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::Value;
+
+    /// Entrada desde un `json!` de prueba, por el mismo lector que usa el wasm.
+    fn read<T: FromJson>(v: Value) -> T {
+        crate::json::from_str(&v.to_string()).unwrap()
+    }
+
+    /// Documento serializado y vuelto a leer, como hace `public_output`.
+    fn serialized<T: Serialize>(doc: &T) -> Json {
+        crate::json::parse(&serde_json::to_string(doc).unwrap()).unwrap()
+    }
 
     /// Valores «canario»: si alguno aparece en la salida, hubo una filtración.
     const CANARIES: &[&str] = &[
@@ -745,7 +868,7 @@ mod tests {
 
     #[test]
     fn presupuesto_sin_datos_internos_y_con_claves_permitidas() {
-        let input: PublicQuoteIn = serde_json::from_value(serde_json::json!({
+        let input: PublicQuoteIn = read(serde_json::json!({
             "quote": {
                 "status": "sent", "number": "P-00001", "customerSnapshot": { "name": "Ana", "taxId": 5, "notes": "SECRETO-INTERNO" },
                 "items": [leaky_item()], "globalDiscountPct": "10", "taxPct": "21", "shippingCharged": "500",
@@ -754,12 +877,11 @@ mod tests {
             },
             "settings": settings(),
             "socials": [{ "network": "instagram", "label": "Instagram", "url": "https://instagram.com/x", "token": "SECRETO-INTERNO" }]
-        }))
-        .unwrap();
+        }));
         let doc = public_quote(&input).unwrap();
         let out = serde_json::to_value(&doc).unwrap();
         assert_clean(&out.to_string());
-        assert!(violations(&out, QUOTE_ALLOWLIST).is_empty());
+        assert!(violations(&serialized(&doc), QUOTE_ALLOWLIST).is_empty());
         assert_eq!(doc.totals.total, "2678.00");
         assert_eq!(doc.locale, "es-AR");
         assert_eq!(doc.totals.tax_label, "Impuestos");
@@ -772,7 +894,7 @@ mod tests {
 
     #[test]
     fn presupuesto_congelado_usa_la_copia() {
-        let input: PublicQuoteIn = serde_json::from_value(serde_json::json!({
+        let input: PublicQuoteIn = read(serde_json::json!({
             "quote": {
                 "status": "sent", "number": "P-2", "customerSnapshot": { "name": "Nuevo" }, "items": [],
                 "frozen": {
@@ -781,8 +903,7 @@ mod tests {
                 }
             },
             "settings": settings(),
-        }))
-        .unwrap();
+        }));
         let doc = public_quote(&input).unwrap();
         assert_clean(&serde_json::to_string(&doc).unwrap());
         assert_eq!((doc.business.name.as_str(), doc.business.tax_id.as_str()), ("Viejo SA", "20-9"));
@@ -793,7 +914,7 @@ mod tests {
 
     #[test]
     fn recibo_sin_costos_ni_envio_interno() {
-        let input: PublicReceiptIn = serde_json::from_value(serde_json::json!({
+        let input: PublicReceiptIn = read(serde_json::json!({
             "sale": {
                 "number": "V-1", "date": "2026-12-01", "status": "confirmado", "customerName": "Ana", "items": [leaky_item()],
                 "payments": [{ "id": "p", "date": "2026-12-01", "amount": "500", "method": "Efectivo", "note": "Seña", "cost": "4321.98" }],
@@ -801,12 +922,11 @@ mod tests {
                 "notes": "SECRETO-INTERNO", "profit": "MARGEN-77"
             },
             "settings": settings(),
-        }))
-        .unwrap();
+        }));
         let doc = public_receipt(&input).unwrap();
         let out = serde_json::to_value(&doc).unwrap();
         assert_clean(&out.to_string());
-        assert!(violations(&out, RECEIPT_ALLOWLIST).is_empty());
+        assert!(violations(&serialized(&doc), RECEIPT_ALLOWLIST).is_empty());
         assert_eq!((doc.kind, doc.status), ("Pedido", Some("Confirmado · por entregar")));
         assert_eq!((doc.paid.as_str(), doc.balance.as_str()), ("500.00", "1500.00"));
         assert_eq!(doc.delivery.address, "Calle 2");
@@ -814,21 +934,20 @@ mod tests {
 
     #[test]
     fn producto_sin_costo_ni_proveedor() {
-        let input: PublicProductIn = serde_json::from_value(serde_json::json!({
+        let input: PublicProductIn = read(serde_json::json!({
             "product": { "name": " Mesa ", "description": "\u{FEFF}Roble", "unit": "u", "currentCost": "987654.3210", "supplier": "Proveedor Oculto" },
             "businessName": "Chediek Home", "price": "$ 1.000,00", "socials": []
-        }))
-        .unwrap();
+        }));
         let doc = public_product(&input);
         let out = serde_json::to_value(&doc).unwrap();
         assert_clean(&out.to_string());
-        assert!(violations(&out, PRODUCT_ALLOWLIST).is_empty());
+        assert!(violations(&serialized(&doc), PRODUCT_ALLOWLIST).is_empty());
         assert_eq!((doc.name.as_str(), doc.description.as_str()), ("Mesa", "Roble"));
     }
 
     #[test]
     fn la_verificacion_detecta_claves_extra() {
-        let doc = serde_json::json!({ "schema": "x", "unitCost": "1", "lines": [{ "description": "a", "cost": "2" }] });
+        let doc = crate::json::parse(r#"{ "schema": "x", "unitCost": "1", "lines": [{ "description": "a", "cost": "2" }] }"#).unwrap();
         assert_eq!(violations(&doc, QUOTE_ALLOWLIST), vec!["doc.unitCost", "lines[0].cost"]);
     }
 }

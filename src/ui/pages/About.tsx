@@ -23,7 +23,7 @@ export default function About() {
           <li>Al compartir un producto sólo salen nombre, descripción, precio, fotos/videos y links a tus redes. Los videos quedan sólo en este dispositivo.</li>
         </ul>
         <h3>Licencia</h3>
-        <p>Código abierto bajo licencia MIT. Bibliotecas de terceros: React, React Router, Dexie, big.js, jsPDF, Supabase JS, Capacitor (MIT / Apache-2.0).</p>
+        <p>Código abierto bajo licencia MIT. Bibliotecas de terceros: React, React Router, Dexie, jsPDF, Supabase JS, Capacitor; en el núcleo Rust: num-bigint, serde, serde_json y wasm-bindgen (MIT / Apache-2.0).</p>
       </section>
     </>
   );

@@ -27,7 +27,7 @@ import {
   sum,
   toDec,
   UNIT_COST_SCALE,
-} from "../../../src/domain/money";
+} from './money';
 import type {
   Expense,
   ExpenseAllocation,

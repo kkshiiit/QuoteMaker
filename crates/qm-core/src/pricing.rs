@@ -8,7 +8,7 @@
 //! ```
 //! Margen y markup NO son sinónimos: 50 % de markup equivale a 33,3 % de margen.
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::money::{Dec, MONEY_SCALE, Rounding, pct_of};
 
@@ -58,14 +58,19 @@ impl PriceSolveResult {
     }
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct SolveParams {
     pub unit_cost: Dec,
     pub fixed_per_unit: Dec,
     pub pct_charges: Dec,
     pub target_margin_pct: Dec,
 }
+crate::from_json!(SolveParams {
+    unit_cost: "unitCost",
+    fixed_per_unit: "fixedPerUnit",
+    pct_charges: "pctCharges",
+    target_margin_pct: "targetMarginPct"
+});
 
 /// Precio que logra `target_margin_pct` sobre el precio final, con cargos % sobre el precio.
 pub fn solve_price(p: &SolveParams) -> PriceSolveResult {
@@ -98,8 +103,7 @@ pub fn break_even_price(unit_cost: &Dec, fixed_per_unit: &Dec, pct_charges: &Dec
     })
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RoundingRule {
     None,
     Cent10,
@@ -109,6 +113,7 @@ pub enum RoundingRule {
     Thousand,
     End99,
 }
+crate::from_json_enum!(RoundingRule { None = "none", Cent10 = "cent10", Unit = "unit", Ten = "ten", Hundred = "hundred", Thousand = "thousand", End99 = "end99" });
 
 /// Redondeo comercial de precios: siempre hacia arriba para no perder margen.
 pub fn apply_rounding(price: &Dec, rule: RoundingRule) -> Dec {
@@ -136,8 +141,7 @@ pub fn apply_rounding(price: &Dec, rule: RoundingRule) -> Dec {
 }
 
 /// `quantity` ausente cuenta como 1; presente pero vacío, como 0 (igual que `??` en TS).
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct PriceAnalysisInput {
     pub unit_cost: Dec,
     pub price: Dec,
@@ -147,6 +151,15 @@ pub struct PriceAnalysisInput {
     pub tax_pct: Dec,
     pub discount_pct: Dec,
 }
+crate::from_json!(PriceAnalysisInput {
+    unit_cost: "unitCost",
+    price: "price",
+    quantity: "quantity",
+    fixed_per_unit: "fixedPerUnit",
+    pct_charges: "pctCharges",
+    tax_pct: "taxPct",
+    discount_pct: "discountPct"
+});
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -187,21 +200,24 @@ pub fn analyze_price(input: &PriceAnalysisInput) -> PriceAnalysis {
     }
 }
 
-#[derive(Clone, Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Debug)]
 pub struct ScenarioParams {
-    #[serde(default)]
     pub unit_cost: Dec,
-    #[serde(default)]
     pub fixed_per_unit: Dec,
-    #[serde(default)]
     pub pct_charges: Dec,
     /// Texto tal como lo escribió la persona: se usa en la etiqueta.
     pub margins: Vec<String>,
     pub rounding: RoundingRule,
-    #[serde(default)]
     pub quantity: Option<Dec>,
 }
+crate::from_json!(ScenarioParams {
+    unit_cost: "unitCost",
+    fixed_per_unit: "fixedPerUnit",
+    pct_charges: "pctCharges",
+    margins: "margins",
+    rounding: "rounding",
+    quantity: "quantity"
+});
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]

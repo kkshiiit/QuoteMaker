@@ -228,7 +228,7 @@ export default function Dashboard() {
                           <Swatch key={v.id} hex={v.colorHex} size={12} />
                         ))}
                     </span>
-                    <span className="num catalog-price">{p.manualPrice != null ? money(p.manualPrice) : coreReady ? money(suggestedPrice(p, settings) ?? '0') : pending}</span>
+                    <span className="num catalog-price">{!coreReady ? pending : p.manualPrice != null ? money(p.manualPrice) : money(suggestedPrice(p, settings) ?? '0')}</span>
                   </span>
                 </Link>
               </li>
@@ -287,7 +287,7 @@ export default function Dashboard() {
           <Link className="kpi" to="/costos/gastos">
             <div className="label">Gastos sin asignar</div>
             <div className="value">{view.unassigned.length}</div>
-            <div className="context">{money(sum(view.unassigned.map((e) => e.amount)))} aún no impactan en costos</div>
+            <div className="context">{coreReady ? money(sum(view.unassigned.map((e) => e.amount))) : pending} aún no impactan en costos</div>
           </Link>
         </div>
       </section>

@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::js::OrderedMap;
 use crate::money::{Dec, MONEY_SCALE, ParseDecError, Rounding, d};
@@ -25,13 +25,17 @@ pub fn to_qty(v: &Dec) -> String {
     v.round_with(0, Rounding::Down).to_fixed(0)
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct MoveIn {
     pub product_id: String,
     pub variant_id: Option<String>,
     pub qty: Dec,
 }
+crate::from_json!(MoveIn {
+    product_id: "productId",
+    variant_id: "variantId",
+    qty: "qty"
+});
 
 /// Saldos por clave, en orden de primera aparición.
 pub fn stock_balances(moves: &[MoveIn]) -> Vec<(String, String)> {
@@ -44,8 +48,7 @@ pub fn stock_balances(moves: &[MoveIn]) -> Vec<(String, String)> {
     m.into_entries().into_iter().map(|(k, v)| (k, v.to_fixed(0))).collect()
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct ProductStockIn {
     pub product_id: String,
     pub low_stock_at: Option<String>,
@@ -53,6 +56,12 @@ pub struct ProductStockIn {
     /// Sólo hace falta pasar los saldos de este producto (el resto se ignora).
     pub balances: Vec<(String, String)>,
 }
+crate::from_json!(ProductStockIn {
+    product_id: "productId",
+    low_stock_at: "lowStockAt",
+    variant_ids: "variantIds",
+    balances: "balances"
+});
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -120,16 +129,19 @@ pub fn adjustment_delta(current: &Dec, target: &Dec) -> String {
     to_qty(&target.sub(current))
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct StockItemIn {
     pub product_id: String,
     pub variant_id: Option<String>,
     pub quantity: Dec,
 }
+crate::from_json!(StockItemIn {
+    product_id: "productId",
+    variant_id: "variantId",
+    quantity: "quantity"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct SaleStockIn {
     pub status: Option<String>,
     pub cancelled: Option<bool>,
@@ -137,6 +149,12 @@ pub struct SaleStockIn {
     pub items: Vec<StockItemIn>,
     pub existing: Vec<MoveIn>,
 }
+crate::from_json!(SaleStockIn {
+    status: "status",
+    cancelled: "cancelled",
+    items: "items",
+    existing: "existing"
+});
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -183,14 +201,18 @@ pub fn sale_stock_deltas(s: &SaleStockIn) -> Result<Vec<StockDelta>, ParseDecErr
     Ok(out)
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct ShortagesIn {
     /// Sólo los renglones de productos con stock controlado (el TS filtra).
     pub items: Vec<StockItemIn>,
     pub balances: Vec<(String, String)>,
     pub already_taken: Vec<(String, String)>,
 }
+crate::from_json!(ShortagesIn {
+    items: "items",
+    balances: "balances",
+    already_taken: "alreadyTaken"
+});
 
 /// Claves de los renglones que piden más unidades de las disponibles (aviso, no bloqueo).
 pub fn stock_shortages(s: &ShortagesIn) -> Result<Vec<String>, ParseDecError> {

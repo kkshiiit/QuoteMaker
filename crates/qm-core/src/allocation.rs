@@ -4,11 +4,11 @@
 //! los centavos residuales van a los destinos con mayor fracción descartada (desempate estable
 //! por orden de entrada). La suma de las partes es SIEMPRE exactamente el importe del gasto.
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::money::{Dec, MONEY_SCALE, Rounding, sum};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum AllocationMethod {
     Units,
@@ -18,18 +18,22 @@ pub enum AllocationMethod {
     Percent,
     Amount,
 }
+crate::from_json_enum!(AllocationMethod { Units = "units", Value = "value", Weight = "weight", Volume = "volume", Percent = "percent", Amount = "amount" });
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug)]
 pub struct AllocationTarget {
     pub key: String,
     /// Base de distribución: unidades, valor, peso o volumen totales del destino.
-    #[serde(default)]
     pub basis: Dec,
-    #[serde(default)]
     pub percent: Dec,
-    #[serde(default)]
     pub amount: Dec,
 }
+crate::from_json!(AllocationTarget {
+    key: "key",
+    basis: "basis",
+    percent: "percent",
+    amount: "amount"
+});
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Share {

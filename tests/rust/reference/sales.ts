@@ -8,7 +8,7 @@
  *
  * La ganancia es INTERNA (usa el costo unitario congelado al registrar la venta).
  */
-import { D, type Dec, roundMoney, sum, toDec } from '../../../src/domain/money';
+import { D, type Dec, roundMoney, sum, toDec } from './money';
 import { computeCommercialTotals, type QuoteCommercialTotals } from './quote';
 import type { OrderStatus, Sale, SaleChannel } from '../../../src/domain/types';
 

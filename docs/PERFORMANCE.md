@@ -24,7 +24,7 @@ Las listas muestran 50 ítems y «Mostrar más» (paginación incremental); la b
 
 | | Tamaño | gzip |
 |---|---|---|
-| Ruta crítica (HTML + entrada + React + Dexie/big.js + CSS) | — | **≈ 139 KB** |
+| Ruta crítica (HTML + entrada + React + Dexie/big.js + CSS; medición anterior a la migración a Rust, ver [RUST.md](RUST.md) § 8) | — | **≈ 139 KB** |
 | `dist/` completo | 1,68 MB | — |
 | Precache del service worker (offline) | 1,24 MB (51 archivos) | — |
 

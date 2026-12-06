@@ -3,15 +3,13 @@
  *
  * Reglas explícitas (ver docs/ARCHITECTURE.md § Precisión decimal):
  * - Todos los importes se almacenan como string decimal (ej. "1234.5600").
- * - Nunca se opera con `number` de JavaScript: se usa big.js (precisión arbitraria).
+ * - Nunca se opera con `number` de JavaScript: se usa `Decimal` (precisión arbitraria, calculado en
+ *   el núcleo Rust; ver src/domain/decimal.ts).
  * - Importes monetarios (totales, subtotales, impuestos): escala 2, redondeo half-up.
  * - Costos unitarios: escala 4, redondeo half-up (evita perder centavos al dividir lotes).
  * - Porcentajes: escala 4 al mostrarse; internamente sin redondear.
  */
-import Big from 'big.js';
-
-Big.DP = 30;
-Big.RM = Big.roundHalfUp;
+import { Decimal } from './decimal';
 
 export type Dec = string;
 
@@ -19,39 +17,39 @@ export const MONEY_SCALE = 2;
 export const UNIT_COST_SCALE = 4;
 export const PCT_SCALE = 4;
 
-export function D(value: Dec | number | Big | null | undefined): Big {
-  if (value === null || value === undefined || value === '') return new Big(0);
-  if (value instanceof Big) return value;
+export function D(value: Dec | number | Decimal | null | undefined): Decimal {
+  if (value === null || value === undefined || value === '') return new Decimal(0);
+  if (value instanceof Decimal) return value;
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) throw new RangeError('Número no finito');
     // Number sólo se acepta para literales enteros/simples (cantidades); se pasa por string.
-    return new Big(String(value));
+    return new Decimal(String(value));
   }
-  return new Big(value);
+  return new Decimal(value);
 }
 
 export function isValidDec(value: unknown): value is Dec {
   if (typeof value !== 'string' || value.trim() === '') return false;
   try {
-    new Big(value);
+    new Decimal(value);
     return true;
   } catch {
     return false;
   }
 }
 
-export const round = (value: Big | Dec, scale: number): Big => D(value).round(scale, Big.roundHalfUp);
-export const roundMoney = (value: Big | Dec): Big => round(value, MONEY_SCALE);
-export const roundUnitCost = (value: Big | Dec): Big => round(value, UNIT_COST_SCALE);
+export const round = (value: Decimal | Dec, scale: number): Decimal => D(value).round(scale, Decimal.roundHalfUp);
+export const roundMoney = (value: Decimal | Dec): Decimal => round(value, MONEY_SCALE);
+export const roundUnitCost = (value: Decimal | Dec): Decimal => round(value, UNIT_COST_SCALE);
 
 /** Serializa a string con escala fija. */
-export const toDec = (value: Big | Dec, scale = MONEY_SCALE): Dec => round(value, scale).toFixed(scale);
+export const toDec = (value: Decimal | Dec, scale = MONEY_SCALE): Dec => round(value, scale).toFixed(scale);
 
-export const sum = (values: Array<Big | Dec>): Big => values.reduce<Big>((acc, v) => acc.plus(D(v)), new Big(0));
+export const sum = (values: Array<Decimal | Dec>): Decimal => values.reduce<Decimal>((acc, v) => acc.plus(D(v)), new Decimal(0));
 
-export const pctOf = (base: Big | Dec, pct: Big | Dec): Big => D(base).times(D(pct)).div(100);
+export const pctOf = (base: Decimal | Dec, pct: Decimal | Dec): Decimal => D(base).times(D(pct)).div(100);
 
-export function compare(a: Big | Dec, b: Big | Dec): -1 | 0 | 1 {
+export function compare(a: Decimal | Dec, b: Decimal | Dec): -1 | 0 | 1 {
   return D(a).cmp(D(b)) as -1 | 0 | 1;
 }
 
@@ -89,7 +87,7 @@ export function parseDecimalInput(raw: string): Dec | null {
   }
   if (!/^\d*\.?\d*$/.test(s) || s === '.' ) return null;
   try {
-    const b = new Big(s === '' ? '0' : s);
+    const b = new Decimal(s === '' ? '0' : s);
     return (neg ? b.neg() : b).toString();
   } catch {
     return null;
@@ -98,7 +96,7 @@ export function parseDecimalInput(raw: string): Dec | null {
 
 const formatterCache = new Map<string, Intl.NumberFormat>();
 
-export function formatMoney(value: Big | Dec, currency = 'ARS', locale = 'es-AR'): string {
+export function formatMoney(value: Decimal | Dec, currency = 'ARS', locale = 'es-AR'): string {
   const key = `${locale}|${currency}`;
   let f = formatterCache.get(key);
   if (!f) {
@@ -110,11 +108,11 @@ export function formatMoney(value: Big | Dec, currency = 'ARS', locale = 'es-AR'
   return f.format(Number(toDec(value, MONEY_SCALE)));
 }
 
-export function formatNumber(value: Big | Dec, maxDecimals = 2, locale = 'es-AR'): string {
+export function formatNumber(value: Decimal | Dec, maxDecimals = 2, locale = 'es-AR'): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: maxDecimals }).format(Number(round(value, maxDecimals).toString()));
 }
 
-export function formatPct(value: Big | Dec | null, decimals = 1, locale = 'es-AR'): string {
+export function formatPct(value: Decimal | Dec | null, decimals = 1, locale = 'es-AR'): string {
   if (value === null) return '—';
   return `${new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(Number(round(value, decimals).toString()))} %`;
 }

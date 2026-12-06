@@ -18,7 +18,7 @@
  *   ganancia = base imponible + envío cobrado − costo mercadería − costo de envío
  */
 import Big from 'big.js';
-import { D, type Dec, pctOf, roundMoney, sum, toDec } from '../../../src/domain/money';
+import { D, type Dec, pctOf, roundMoney, sum, toDec } from './money';
 import { markupPct, marginPct } from './pricing';
 import type { Quote, QuoteItem, QuoteStatus } from '../../../src/domain/types';
 

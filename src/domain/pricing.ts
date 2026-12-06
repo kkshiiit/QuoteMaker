@@ -11,41 +11,41 @@
  * Margen y markup NO son sinónimos: 50 % de markup equivale a 33,3 % de margen.
  *
  * El cálculo corre en Rust (crates/qm-core/src/pricing.rs); este archivo conserva la API y
- * convierte los importes a `Big` para la interfaz.
+ * convierte los importes a `Decimal` para la interfaz.
  */
-import Big from 'big.js';
+import { Decimal } from './decimal';
 import { callCore, callJson, core } from '../wasm/core';
 import { type Dec, roundMoney, toDec } from './money';
 
-const big = (v: string) => new Big(v);
-const bigOrNull = (v: string | null | undefined) => (v === null || v === undefined ? null : new Big(v));
-/** Texto decimal para el núcleo (los `Big` se serializan solos con `toJSON`). */
-const str = (v: Dec | Big) => (typeof v === 'string' ? v : v.toString());
+const big = (v: string) => new Decimal(v);
+const bigOrNull = (v: string | null | undefined) => (v === null || v === undefined ? null : new Decimal(v));
+/** Texto decimal para el núcleo (los `Decimal` se serializan solos con `toJSON`). */
+const str = (v: Dec | Decimal) => (typeof v === 'string' ? v : v.toString());
 
-export function markupPct(price: Dec | Big, cost: Dec | Big): Big | null {
+export function markupPct(price: Dec | Decimal, cost: Dec | Decimal): Decimal | null {
   return bigOrNull(callCore(core.markupPct, str(price), str(cost)));
 }
 
-export function marginPct(price: Dec | Big, cost: Dec | Big): Big | null {
+export function marginPct(price: Dec | Decimal, cost: Dec | Decimal): Decimal | null {
   return bigOrNull(callCore(core.marginPct, str(price), str(cost)));
 }
 
-export type PriceSolveResult = { ok: true; price: Big } | { ok: false; reason: 'denominator' | 'negative-cost' | 'invalid-margin' };
+export type PriceSolveResult = { ok: true; price: Decimal } | { ok: false; reason: 'denominator' | 'negative-cost' | 'invalid-margin' };
 
 /**
  * Resuelve el precio que logra `targetMarginPct` sobre el precio final, considerando cargos
  * porcentuales que se cobran sobre el precio (comisiones de pago, marketplace, etc.).
  */
-export function solvePrice(params: { unitCost: Dec | Big; fixedPerUnit?: Dec | Big; pctCharges?: Dec | Big; targetMarginPct?: Dec | Big }): PriceSolveResult {
+export function solvePrice(params: { unitCost: Dec | Decimal; fixedPerUnit?: Dec | Decimal; pctCharges?: Dec | Decimal; targetMarginPct?: Dec | Decimal }): PriceSolveResult {
   return toSolveResult(callJson<RawSolve>(core.solvePriceJson, params));
 }
 
 type RawSolve = { ok: true; price: string } | { ok: false; reason: 'denominator' | 'negative-cost' | 'invalid-margin' };
 const toSolveResult = (r: RawSolve): PriceSolveResult => (r.ok ? { ok: true, price: big(r.price) } : r);
 
-export const priceForSimpleMargin = (unitCost: Dec | Big, targetMarginPct: Dec | Big) => solvePrice({ unitCost, targetMarginPct });
+export const priceForSimpleMargin = (unitCost: Dec | Decimal, targetMarginPct: Dec | Decimal) => solvePrice({ unitCost, targetMarginPct });
 
-export const breakEvenPrice = (unitCost: Dec | Big, fixedPerUnit: Dec | Big = '0', pctCharges: Dec | Big = '0') =>
+export const breakEvenPrice = (unitCost: Dec | Decimal, fixedPerUnit: Dec | Decimal = '0', pctCharges: Dec | Decimal = '0') =>
   solvePrice({ unitCost, fixedPerUnit, pctCharges, targetMarginPct: '0' });
 
 export type RoundingRule = 'none' | 'cent10' | 'unit' | 'ten' | 'hundred' | 'thousand' | 'end99';
@@ -61,7 +61,7 @@ export const ROUNDING_LABELS: Record<RoundingRule, string> = {
 };
 
 /** Redondeo comercial de precios: siempre hacia arriba para no perder margen. */
-export function applyRounding(price: Dec | Big, rule: RoundingRule): Big {
+export function applyRounding(price: Dec | Decimal, rule: RoundingRule): Decimal {
   return big(callJson<string>(core.applyRoundingJson, { price, rule }));
 }
 
@@ -76,14 +76,14 @@ export interface PriceAnalysisInput {
 }
 
 export interface PriceAnalysis {
-  netPrice: Big; // precio luego del descuento
-  priceWithTax: Big;
-  variableCostsPerUnit: Big; // cargos % + fijos
-  unitProfit: Big;
-  totalProfit: Big;
-  grossMarginPct: Big | null; // (precio − costo) / precio
-  netMarginPct: Big | null; // después de costos variables
-  markupPct: Big | null;
+  netPrice: Decimal; // precio luego del descuento
+  priceWithTax: Decimal;
+  variableCostsPerUnit: Decimal; // cargos % + fijos
+  unitProfit: Decimal;
+  totalProfit: Decimal;
+  grossMarginPct: Decimal | null; // (precio − costo) / precio
+  netMarginPct: Decimal | null; // después de costos variables
+  markupPct: Decimal | null;
   breakEven: PriceSolveResult;
   isLoss: boolean;
 }
@@ -113,7 +113,7 @@ export interface Scenario {
   label: string;
   targetMarginPct: Dec;
   result: PriceSolveResult;
-  rounded: Big | null;
+  rounded: Decimal | null;
   analysis: PriceAnalysis | null;
 }
 
@@ -141,4 +141,4 @@ export function buildScenarios(params: {
   }));
 }
 
-export const moneyStr = (b: Big) => toDec(roundMoney(b));
+export const moneyStr = (b: Decimal) => toDec(roundMoney(b));

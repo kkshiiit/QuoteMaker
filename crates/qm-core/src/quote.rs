@@ -16,24 +16,28 @@
 //! Los textos del renglón (id, descripción, unidad) no cruzan la frontera: los agrega el TS.
 //! `quote.frozen` no se modifica: sólo se lee lo que el TS manda.
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::js;
 use crate::money::{Dec, MONEY_SCALE, ParseDecError, d, pct_of, round_money, sum, to_dec};
 use crate::pricing::{margin_pct, markup_pct};
 
 /// Renglón con sólo los números (vacío o ausente = 0, como `D()`).
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct LineIn {
     pub quantity: Dec,
     pub unit_price: Dec,
     pub discount_pct: Dec,
     pub unit_cost: Dec,
 }
+crate::from_json!(LineIn {
+    quantity: "quantity",
+    unit_price: "unitPrice",
+    discount_pct: "discountPct",
+    unit_cost: "unitCost"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct QuoteIn {
     pub items: Vec<LineIn>,
     pub global_discount_pct: Dec,
@@ -41,6 +45,13 @@ pub struct QuoteIn {
     pub shipping_charged: Dec,
     pub shipping_cost: Dec,
 }
+crate::from_json!(QuoteIn {
+    items: "items",
+    global_discount_pct: "globalDiscountPct",
+    tax_pct: "taxPct",
+    shipping_charged: "shippingCharged",
+    shipping_cost: "shippingCost"
+});
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -65,13 +76,17 @@ pub struct CommercialTotals {
 }
 
 /// Lo que `computeInternal` usa de los totales comerciales.
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct TotalsRef {
     pub nets: Vec<Dec>,
     pub taxable_base: Dec,
     pub shipping: Dec,
 }
+crate::from_json!(TotalsRef {
+    nets: "nets",
+    taxable_base: "taxableBase",
+    shipping: "shipping"
+});
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -198,17 +213,21 @@ pub fn quote_totals(q: &QuoteIn) -> QuoteTotals {
 
 // ---------------- Validación (texto crudo: "" y "0" no siempre significan lo mismo) ----------------
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct ItemCheck {
     pub description: String,
     pub quantity: Option<String>,
     pub unit_price: Option<String>,
     pub discount_pct: Option<String>,
 }
+crate::from_json!(ItemCheck {
+    description: "description",
+    quantity: "quantity",
+    unit_price: "unitPrice",
+    discount_pct: "discountPct"
+});
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+#[derive(Clone, Debug, Default)]
 pub struct QuoteCheck {
     pub items: Vec<ItemCheck>,
     pub global_discount_pct: Option<String>,
@@ -217,6 +236,14 @@ pub struct QuoteCheck {
     pub issue_date: Option<String>,
     pub valid_until: Option<String>,
 }
+crate::from_json!(QuoteCheck {
+    items: "items",
+    global_discount_pct: "globalDiscountPct",
+    tax_pct: "taxPct",
+    shipping_charged: "shippingCharged",
+    issue_date: "issueDate",
+    valid_until: "validUntil"
+});
 
 pub(crate) fn dec(v: &Option<String>) -> Result<Dec, ParseDecError> {
     d(v.as_deref())

@@ -1,17 +1,18 @@
 //! Períodos del panel de gastos (port de `src/domain/periods.ts`). Quincena = del 1 al 15 y del
 //! 16 al último día del mes (períodos calendario, no móviles). Fechas YYYY-MM-DD, sin zonas horarias.
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PeriodKind {
     Dia,
     Quincena,
     Mes,
 }
+crate::from_json_enum!(PeriodKind { Dia = "dia", Quincena = "quincena", Mes = "mes" });
 
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Period {
     pub kind: PeriodKind,
     pub from: String,
@@ -19,6 +20,13 @@ pub struct Period {
     pub days: i64,
     pub label: String,
 }
+crate::from_json!(Period {
+    kind: "kind",
+    from: "from",
+    to: "to",
+    days: "days",
+    label: "label"
+});
 
 const MONTHS: [&str; 12] = [
     "enero",

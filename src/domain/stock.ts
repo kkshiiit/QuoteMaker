@@ -8,7 +8,7 @@
  *
  * Las sumas corren en Rust (crates/qm-core/src/stock.rs); etiquetas, colores y talles siguen acá.
  */
-import type Big from 'big.js';
+import type { Decimal } from './decimal';
 import { callCore, callJson, core } from '../wasm/core';
 import type { Dec } from './money';
 import type { Product, ProductVariant, Sale, StockMove } from './types';
@@ -17,7 +17,7 @@ import { saleCounts } from './sales';
 export const stockKey = (productId: string, variantId = '') => `${productId}|${variantId}`;
 
 /** Cantidades enteras (unidades) con signo. */
-export const toQty = (v: Dec | number | Big): Dec => callCore(core.toQty, typeof v === 'string' ? v : String(v));
+export const toQty = (v: Dec | number | Decimal): Dec => callCore(core.toQty, typeof v === 'string' ? v : String(v));
 
 type MoveLike = Pick<StockMove, 'productId' | 'variantId' | 'qty'>;
 const moveIn = (mv: MoveLike) => ({ productId: mv.productId, variantId: mv.variantId, qty: mv.qty });

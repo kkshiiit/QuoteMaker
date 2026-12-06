@@ -19,7 +19,7 @@
  * La aritmética corre en Rust (crates/qm-core/src/costing.rs). Acá quedan la API para la interfaz,
  * la elección de registros y el calendario de los gastos generales.
  */
-import Big from 'big.js';
+import { Decimal } from './decimal';
 import { callCore, callJson, core } from '../wasm/core';
 import { allocate, type AllocationTarget } from './allocation';
 import { type Dec, toDec, UNIT_COST_SCALE } from './money';
@@ -69,12 +69,12 @@ const toLot = (r: RawLot): Lot => ({
   productId: r.productId,
   date: r.date,
   createdAt: r.createdAt,
-  quantity: new Big(r.quantity),
-  net: new Big(r.net),
-  value: new Big(r.value),
-  weight: new Big(r.weight),
-  volume: new Big(r.volume),
-  invoiceAdjustment: new Big(r.invoiceAdjustment),
+  quantity: new Decimal(r.quantity),
+  net: new Decimal(r.net),
+  value: new Decimal(r.value),
+  weight: new Decimal(r.weight),
+  volume: new Decimal(r.volume),
+  invoiceAdjustment: new Decimal(r.invoiceAdjustment),
 });
 
 export interface Lot {
@@ -84,23 +84,23 @@ export interface Lot {
   productId: string;
   date: string;
   createdAt: string;
-  quantity: Big;
-  net: Big; // neto del renglón
-  value: Big; // base "valor de compra"
-  weight: Big;
-  volume: Big;
-  invoiceAdjustment: Big; // cargos − descuento general prorrateados
+  quantity: Decimal;
+  net: Decimal; // neto del renglón
+  value: Decimal; // base "valor de compra"
+  weight: Decimal;
+  volume: Decimal;
+  invoiceAdjustment: Decimal; // cargos − descuento general prorrateados
 }
 
 export const lotKeyOf = (purchaseId: string, itemId: string) => `${purchaseId}:${itemId}`;
 
-export function itemNet(item: PurchaseItem): Big {
+export function itemNet(item: PurchaseItem): Decimal {
   return purchaseTotals({ items: [item], discount: '0', extraCharges: '0' }).itemsNet;
 }
 
 export function purchaseTotals(p: Pick<Purchase, 'items' | 'discount' | 'extraCharges'>) {
   const r = callJson<{ itemsNet: string; total: string }>(core.purchaseTotalsJson, purchaseIn(p));
-  return { itemsNet: new Big(r.itemsNet), total: new Big(r.total) };
+  return { itemsNet: new Decimal(r.itemsNet), total: new Decimal(r.total) };
 }
 
 export function validatePurchase(
@@ -114,8 +114,8 @@ export function validatePurchase(
 }
 
 /** Tipo de cambio de la compra a la moneda del negocio (1 si es la misma moneda). */
-export function purchaseRate(p: Pick<Purchase, 'exchangeRate'>): Big {
-  return new Big(callCore(core.purchaseRate, p.exchangeRate ?? undefined));
+export function purchaseRate(p: Pick<Purchase, 'exchangeRate'>): Decimal {
+  return new Decimal(callCore(core.purchaseRate, p.exchangeRate ?? undefined));
 }
 
 export function lotsOfPurchase(p: Purchase): Lot[] {
@@ -204,10 +204,10 @@ export function computeExpenseAllocations(
 
 export interface LotCost {
   lot: Lot;
-  expenses: Array<{ expenseId: string; category: string; amount: Big }>;
-  expensesTotal: Big;
-  total: Big;
-  unitCost: Big;
+  expenses: Array<{ expenseId: string; category: string; amount: Decimal }>;
+  expensesTotal: Decimal;
+  total: Decimal;
+  unitCost: Decimal;
   /** Costo unitario de compra sin gastos (escala 4); vacío si la cantidad no es positiva. */
   purchaseUnitCost: Dec;
   /** Gastos asignados por unidad (escala 4); vacío si la cantidad no es positiva. */
@@ -232,10 +232,10 @@ export function lotCosts(purchases: Purchase[], expenses: Expense[]): Map<string
   for (const r of raw) {
     res.set(r.lot.lotKey, {
       lot: toLot(r.lot),
-      expenses: r.expenses.map((e) => ({ ...e, amount: new Big(e.amount) })),
-      expensesTotal: new Big(r.expensesTotal),
-      total: new Big(r.total),
-      unitCost: new Big(r.unitCost),
+      expenses: r.expenses.map((e) => ({ ...e, amount: new Decimal(e.amount) })),
+      expensesTotal: new Decimal(r.expensesTotal),
+      total: new Decimal(r.total),
+      unitCost: new Decimal(r.unitCost),
       purchaseUnitCost: r.purchaseUnitCost,
       allocatedPerUnit: r.allocatedPerUnit,
     });
@@ -296,8 +296,8 @@ export function productCost(product: Pick<Product, 'id' | 'manualCost'>, costs: 
 
 // ---------------- Gastos generales ----------------
 
-export function overheadMonthlyEquivalent(o: Pick<Overhead, 'amount' | 'frequency'>): Big {
-  return new Big(callCore(core.overheadMonthlyEquivalentJson, JSON.stringify({ amount: o.amount, frequency: o.frequency })));
+export function overheadMonthlyEquivalent(o: Pick<Overhead, 'amount' | 'frequency'>): Decimal {
+  return new Decimal(callCore(core.overheadMonthlyEquivalentJson, JSON.stringify({ amount: o.amount, frequency: o.frequency })));
 }
 
 const MONTH_STEP: Partial<Record<OverheadFrequency, number>> = {
@@ -336,7 +336,7 @@ export function overheadOccurrences(o: Pick<Overhead, 'frequency' | 'startDate' 
   return count;
 }
 
-export function overheadPerUnit(overheads: Overhead[], estimatedMonthlyUnits: Dec): Big | null {
+export function overheadPerUnit(overheads: Overhead[], estimatedMonthlyUnits: Dec): Decimal | null {
   const r = callCore(
     core.overheadPerUnitJson,
     JSON.stringify({
@@ -349,15 +349,15 @@ export function overheadPerUnit(overheads: Overhead[], estimatedMonthlyUnits: De
       estimatedMonthlyUnits: estimatedMonthlyUnits ?? null,
     }),
   );
-  return r === undefined || r === null ? null : new Big(r);
+  return r === undefined || r === null ? null : new Decimal(r);
 }
 
 export interface ExpenseLedger {
-  allocatedToCost: Big; // ya incluido en el costo de productos
-  unassigned: Big; // pendiente de decidir
-  overhead: Big; // gastos generales del período
-  total: Big; // cada gasto contado UNA sola vez
-  voided: Big; // informativo, no suma
+  allocatedToCost: Decimal; // ya incluido en el costo de productos
+  unassigned: Decimal; // pendiente de decidir
+  overhead: Decimal; // gastos generales del período
+  total: Decimal; // cada gasto contado UNA sola vez
+  voided: Decimal; // informativo, no suma
 }
 
 export function expenseLedger(expenses: Expense[], overheads: Overhead[], from: string, to: string): ExpenseLedger {
@@ -372,10 +372,10 @@ export function expenseLedger(expenses: Expense[], overheads: Overhead[], from: 
     to,
   });
   return {
-    allocatedToCost: new Big(r.allocatedToCost),
-    unassigned: new Big(r.unassigned),
-    overhead: new Big(r.overhead),
-    voided: new Big(r.voided),
-    total: new Big(r.total),
+    allocatedToCost: new Decimal(r.allocatedToCost),
+    unassigned: new Decimal(r.unassigned),
+    overhead: new Decimal(r.overhead),
+    voided: new Decimal(r.voided),
+    total: new Decimal(r.total),
   };
 }

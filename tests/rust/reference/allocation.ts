@@ -9,7 +9,7 @@
  * partes es SIEMPRE exactamente igual al importe del gasto.
  */
 import Big from "big.js";
-import { D, type Dec, MONEY_SCALE, sum } from "../../../src/domain/money";
+import { D, type Dec, MONEY_SCALE, sum } from './money';
 
 export type AllocationMethod =
   | "units"

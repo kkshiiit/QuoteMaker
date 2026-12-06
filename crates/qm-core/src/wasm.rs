@@ -42,6 +42,37 @@ pub fn dec_round(value: &str, scale: u32) -> Result<String, JsError> {
     Ok(parse(value)?.round(scale).to_string())
 }
 
+/// Texto normalizado (igual que `new Big(x).toString()`); lanza si no es un número válido.
+#[wasm_bindgen(js_name = decNormalize)]
+pub fn dec_normalize(value: &str) -> Result<String, JsError> {
+    Ok(value
+        .parse::<Dec>()
+        .map_err(|e| JsError::new(&format!("{e}: {value:?}")))?
+        .to_string())
+}
+
+/// `Big#round(dp, rm)` con los modos de big.js: 0 = hacia el cero, 1 = mitad hacia arriba, 3 = hacia arriba.
+#[wasm_bindgen(js_name = decRoundMode)]
+pub fn dec_round_mode(value: &str, scale: u32, mode: u8) -> Result<String, JsError> {
+    let rounding = match mode {
+        0 => money::Rounding::Down,
+        1 => money::Rounding::HalfUp,
+        3 => money::Rounding::Up,
+        _ => return Err(JsError::new("Modo de redondeo no soportado")),
+    };
+    Ok(parse(value)?.round_with(scale, rounding).to_string())
+}
+
+/// `Big#toFixed(dp)` (mitad hacia arriba) o `toFixed()` sin decimales fijos.
+#[wasm_bindgen(js_name = decToFixed)]
+pub fn dec_to_fixed(value: &str, scale: Option<u32>) -> Result<String, JsError> {
+    let v = parse(value)?;
+    Ok(match scale {
+        Some(s) => v.round(s).to_fixed(s),
+        None => v.to_plain(),
+    })
+}
+
 #[wasm_bindgen(js_name = toDec)]
 pub fn to_dec(value: &str, scale: u32) -> Result<String, JsError> {
     Ok(money::to_dec(&parse(value)?, scale))
@@ -74,12 +105,11 @@ pub fn parse_decimal_input(raw: &str) -> Option<String> {
 // y convierte los importes de la salida a `Big`. Un JSON inválido lanza un `Error`.
 
 use serde::Serialize;
-use serde::de::DeserializeOwned;
 
 use crate::{allocation, costing, pricing};
 
-fn input<T: DeserializeOwned>(json: &str) -> Result<T, JsError> {
-    serde_json::from_str(json).map_err(|e| JsError::new(&format!("Entrada inválida para el núcleo: {e}")))
+fn input<T: crate::json::FromJson>(json: &str) -> Result<T, JsError> {
+    crate::json::from_str(json).map_err(|e| JsError::new(&format!("Entrada inválida para el núcleo: {e}")))
 }
 
 fn output<T: Serialize>(value: &T) -> Result<String, JsError> {
@@ -100,12 +130,16 @@ fn outcome<T: Serialize>(r: Result<T, String>) -> Outcome<T> {
     }
 }
 
-#[derive(serde::Deserialize)]
 struct AllocateIn {
     total: String,
     method: allocation::AllocationMethod,
     targets: Vec<allocation::AllocationTarget>,
 }
+crate::from_json!(AllocateIn {
+    total: "total",
+    method: "method",
+    targets: "targets"
+});
 
 /// `{ ok: true, value: [{ key, amount }] }` o `{ ok: false, error }`.
 #[wasm_bindgen(js_name = allocateJson)]
@@ -114,11 +148,14 @@ pub fn allocate_json(json: &str) -> Result<String, JsError> {
     output(&outcome(allocation::allocate(&i.total, i.method, &i.targets)))
 }
 
-#[derive(serde::Deserialize)]
 struct LargestRemainderIn {
     total: Dec,
     weights: Vec<Dec>,
 }
+crate::from_json!(LargestRemainderIn {
+    total: "total",
+    weights: "weights"
+});
 
 #[wasm_bindgen(js_name = largestRemainderJson)]
 pub fn largest_remainder_json(json: &str) -> Result<String, JsError> {
@@ -142,11 +179,14 @@ pub fn solve_price_json(json: &str) -> Result<String, JsError> {
     output(&pricing::solve_price(&input(json)?))
 }
 
-#[derive(serde::Deserialize)]
 struct RoundingIn {
     price: Dec,
     rule: pricing::RoundingRule,
 }
+crate::from_json!(RoundingIn {
+    price: "price",
+    rule: "rule"
+});
 
 #[wasm_bindgen(js_name = applyRoundingJson)]
 pub fn apply_rounding_json(json: &str) -> Result<String, JsError> {
@@ -170,12 +210,14 @@ pub fn purchase_totals_json(json: &str) -> Result<String, JsError> {
     output(&costing::purchase_totals(&input(json)?))
 }
 
-#[derive(serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
 struct ValidatePurchaseIn {
     purchase: costing::Purchase,
     base_currency: Option<String>,
 }
+crate::from_json!(ValidatePurchaseIn {
+    purchase: "purchase",
+    base_currency: "baseCurrency"
+});
 
 #[wasm_bindgen(js_name = validatePurchaseJson)]
 pub fn validate_purchase_json(json: &str) -> Result<String, JsError> {
@@ -188,11 +230,14 @@ pub fn lots_of_purchase_json(json: &str) -> Result<String, JsError> {
     output(&costing::lots_of_purchase(&input(json)?).map_err(|e| JsError::new(&e))?)
 }
 
-#[derive(serde::Deserialize)]
 struct LotCostsIn {
     purchases: Vec<costing::Purchase>,
     expenses: Vec<costing::Expense>,
 }
+crate::from_json!(LotCostsIn {
+    purchases: "purchases",
+    expenses: "expenses"
+});
 
 #[wasm_bindgen(js_name = lotCostsJson)]
 pub fn lot_costs_json(json: &str) -> Result<String, JsError> {
@@ -200,12 +245,14 @@ pub fn lot_costs_json(json: &str) -> Result<String, JsError> {
     output(&costing::lot_costs(&i.purchases, &i.expenses).map_err(|e| JsError::new(&e))?)
 }
 
-#[derive(serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
 struct OverheadPerUnitIn {
     overheads: Vec<costing::Overhead>,
     estimated_monthly_units: Option<String>,
 }
+crate::from_json!(OverheadPerUnitIn {
+    overheads: "overheads",
+    estimated_monthly_units: "estimatedMonthlyUnits"
+});
 
 #[wasm_bindgen(js_name = overheadPerUnitJson)]
 pub fn overhead_per_unit_json(json: &str) -> Result<Option<String>, JsError> {
@@ -215,11 +262,14 @@ pub fn overhead_per_unit_json(json: &str) -> Result<Option<String>, JsError> {
         .map(|v| v.to_string()))
 }
 
-#[derive(serde::Deserialize)]
 struct OverheadMonthlyIn {
     amount: Dec,
     frequency: costing::OverheadFrequency,
 }
+crate::from_json!(OverheadMonthlyIn {
+    amount: "amount",
+    frequency: "frequency"
+});
 
 #[wasm_bindgen(js_name = overheadMonthlyEquivalentJson)]
 pub fn overhead_monthly_equivalent_json(json: &str) -> Result<String, JsError> {
@@ -227,13 +277,18 @@ pub fn overhead_monthly_equivalent_json(json: &str) -> Result<String, JsError> {
     Ok(costing::overhead_monthly_equivalent(&i.amount, i.frequency).to_string())
 }
 
-#[derive(serde::Deserialize)]
 struct LedgerIn {
     expenses: Vec<costing::Expense>,
     overheads: Vec<costing::Overhead>,
     from: String,
     to: String,
 }
+crate::from_json!(LedgerIn {
+    expenses: "expenses",
+    overheads: "overheads",
+    from: "from",
+    to: "to"
+});
 
 #[wasm_bindgen(js_name = expenseLedgerJson)]
 pub fn expense_ledger_json(json: &str) -> Result<String, JsError> {
@@ -264,11 +319,14 @@ pub fn commercial_totals_json(json: &str) -> Result<String, JsError> {
     output(&quote::commercial_totals(&input(json)?))
 }
 
-#[derive(serde::Deserialize)]
 struct InternalIn {
     quote: quote::QuoteIn,
     totals: quote::TotalsRef,
 }
+crate::from_json!(InternalIn {
+    quote: "quote",
+    totals: "totals"
+});
 
 #[wasm_bindgen(js_name = quoteInternalJson)]
 pub fn quote_internal_json(json: &str) -> Result<String, JsError> {
@@ -291,11 +349,14 @@ pub fn sale_totals_json(json: &str) -> Result<String, JsError> {
     output(&sales::sale_totals(&input(json)?))
 }
 
-#[derive(serde::Deserialize)]
 struct PaymentsIn {
     payments: Option<Vec<sales::PaymentIn>>,
     total: Dec,
 }
+crate::from_json!(PaymentsIn {
+    payments: "payments",
+    total: "total"
+});
 
 #[wasm_bindgen(js_name = salePaymentsJson)]
 pub fn sale_payments_json(json: &str) -> Result<String, JsError> {
@@ -345,11 +406,14 @@ pub fn stock_shortages_json(json: &str) -> Result<String, JsError> {
     output(&stock::stock_shortages(&input(json)?).map_err(js_err)?)
 }
 
-#[derive(serde::Deserialize)]
 struct ShippingIn {
     input: shipping::ShippingInput,
     defaults: shipping::ShippingDefaults,
 }
+crate::from_json!(ShippingIn {
+    input: "input",
+    defaults: "defaults"
+});
 
 #[wasm_bindgen(js_name = estimateShippingJson)]
 pub fn estimate_shipping_json(json: &str) -> Result<String, JsError> {
@@ -357,11 +421,14 @@ pub fn estimate_shipping_json(json: &str) -> Result<String, JsError> {
     output(&shipping::estimate_shipping(&i.input, &i.defaults))
 }
 
-#[derive(serde::Deserialize)]
 struct PeriodOfIn {
     kind: periods::PeriodKind,
     date: String,
 }
+crate::from_json!(PeriodOfIn {
+    kind: "kind",
+    date: "date"
+});
 
 #[wasm_bindgen(js_name = periodOfJson)]
 pub fn period_of_json(json: &str) -> Result<String, JsError> {
@@ -369,11 +436,14 @@ pub fn period_of_json(json: &str) -> Result<String, JsError> {
     output(&periods::period_of(i.kind, &i.date).map_err(js_err)?)
 }
 
-#[derive(serde::Deserialize)]
 struct ShiftIn {
     period: periods::Period,
     dir: i32,
 }
+crate::from_json!(ShiftIn {
+    period: "period",
+    dir: "dir"
+});
 
 #[wasm_bindgen(js_name = shiftPeriodJson)]
 pub fn shift_period_json(json: &str) -> Result<String, JsError> {
@@ -381,11 +451,14 @@ pub fn shift_period_json(json: &str) -> Result<String, JsError> {
     output(&periods::shift_period(&i.period, i.dir).map_err(js_err)?)
 }
 
-#[derive(serde::Deserialize)]
 struct ElapsedIn {
     period: periods::Period,
     today: String,
 }
+crate::from_json!(ElapsedIn {
+    period: "period",
+    today: "today"
+});
 
 #[wasm_bindgen(js_name = elapsedDaysJson)]
 pub fn elapsed_days_json(json: &str) -> Result<i32, JsError> {
@@ -400,13 +473,13 @@ use crate::privacy;
 
 /// Arma el documento público y verifica de nuevo sus claves antes de devolverlo.
 fn public_output<T: Serialize>(doc: &T, allowlist: privacy::Allowlist) -> Result<String, JsError> {
-    let value = serde_json::to_value(doc).map_err(js_err)?;
+    let text = output(doc)?;
+    let value = crate::json::parse(&text).map_err(|e| JsError::new(&e))?;
     let extra = privacy::violations(&value, allowlist);
     if let Some(first) = extra.first() {
         return Err(JsError::new(&format!("Campo no permitido en documento público: {first}")));
     }
-    // se devuelve serializado directo, con los campos en el orden en que están declarados
-    output(doc)
+    Ok(text)
 }
 
 #[wasm_bindgen(js_name = publicQuoteJson)]

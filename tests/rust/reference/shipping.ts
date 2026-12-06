@@ -14,7 +14,7 @@
  *
  * El costo es INTERNO; al cliente sólo le llega el precio de envío que se decida cobrar.
  */
-import { D, type Dec, roundMoney, toDec } from '../../../src/domain/money';
+import { D, type Dec, roundMoney, toDec } from './money';
 
 export type TransportMode = 'auto' | 'moto' | 'bici' | 'transporte' | 'pie';
 

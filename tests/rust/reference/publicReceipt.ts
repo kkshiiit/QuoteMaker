@@ -7,7 +7,7 @@
  * costos, ganancia, costo real del envío, notas internas, stock ni proveedores. El generador
  * de PDF sólo acepta `PublicReceipt`, y `assertPublicReceipt` verifica las claves en ejecución.
  */
-import type { Dec } from '../../../src/domain/money';
+import type { Dec } from './money';
 import { computeSaleTotals, salePayments, saleStatus } from './sales';
 import { ORDER_STATUS_LABELS, type BusinessSettings, type Sale } from '../../../src/domain/types';
 import { PrivacyViolationError, type PublicBusiness, type PublicLine, type PublicTotals } from './publicQuote';

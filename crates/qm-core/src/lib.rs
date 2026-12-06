@@ -7,6 +7,7 @@
 pub mod allocation;
 pub mod costing;
 pub mod js;
+pub mod json;
 pub mod money;
 pub mod periods;
 pub mod pricing;
