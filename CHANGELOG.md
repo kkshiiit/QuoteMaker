@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [1.3.0] — 2026-12-06
+
+### Cambiado
+- **Interfaz rehecha desde cero según el mockup:** barra inferior con 4 accesos grandes (Inicio, Productos, Pedidos, Clientes); Gastos y Calculadora en el menú; escala tipográfica más legible (base 16 px); bienvenida ilustrada con tres pantallas deslizables (quieta con «reducir movimiento»).
+- **Núcleo de cálculo en Rust (WebAssembly):** todas las cuentas de dinero (prorrateo, costeo, precios, presupuestos, ventas, stock, envíos y períodos) y el armado de los documentos públicos (presupuesto, recibo y producto compartido) corren en `crates/qm-core`. Los resultados son idénticos a la versión anterior (comparados en decenas de miles de casos). Los documentos públicos se arman con tipos que no tienen campos internos y se verifican dos veces (Rust y TypeScript).
+- La interfaz se dibuja sin esperar al núcleo; los importes del inicio muestran «…» hasta que carga.
+- Se quitó `big.js` de la app; el núcleo pesa 355 KB (111 KB comprimido).
+
+### Agregado
+- **Datos protegidos:** almacenamiento persistente, aviso de respaldo cada 14 días cuando no hay nube y estado del último respaldo.
+- Guía para actualizar el APK con firma fija sin perder datos.
+
+### Corregido
+- Textos que no entraban: listas con «…», buscadores con ayuda corta, filtros en fila pareja, plurales, montos y códigos sin partir.
+- Casillas de los filtros a todo el ancho.
+
+### Seguridad
+- Dependencias sin vulnerabilidades conocidas (`npm audit`: 0; crates de Rust revisadas con RustSec): DOMPurify 3.5.1 (lo usa jsPDF), cross-spawn 7.1.2, terser 5.51.4, tar 8.1.3 y glob 15.0.0.
+
 ## [1.2.0] — 2026-11-18
 
 ### Agregado
