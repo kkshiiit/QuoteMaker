@@ -34,8 +34,8 @@ export default function Dashboard() {
       db.sales.toArray(),
     ]);
     const categories = await db.categories.toArray();
-    const balances = stockBalances(await db.stockMoves.toArray());
-    return { products, quotes, purchases, expenses, customers, sales, balances, categories };
+    const moves = await db.stockMoves.toArray();
+    return { products, quotes, purchases, expenses, customers, sales, moves, categories };
   }, []);
 
   const view = useMemo(() => {
@@ -55,24 +55,25 @@ export default function Dashboard() {
       .flatMap((q) => q.events.map((e) => ({ ...e, quote: q })))
       .sort((a, b) => b.at.localeCompare(a.at))
       .slice(0, 6);
-    const salesMonth = summarizeSales(data.sales.filter((x) => x.date >= monthStart));
     const toDeliver = data.sales.filter((x) => saleStatus(x) === 'confirmado');
-    const lowStock = activeProducts.filter((p) => p.trackStock && productStock(p, data.balances).low);
     const firstDataAt = [...data.products, ...data.sales, ...data.quotes].map((x) => x.createdAt).sort()[0] ?? null;
     const favs = activeProducts.filter((p) => p.favorite);
     const favorites = (favs.length ? favs : [...activeProducts].sort((a, b) => Number(!!b.image) - Number(!!a.image) || b.updatedAt.localeCompare(a.updatedAt))).slice(0, 6);
-    return { firstDataAt, toDeliver, lowStock, favorites, salesMonth, noCost, stale, sent, pastValidity, acceptedMonth, unassigned, monthPurchases, activity, activeProducts };
+    return { firstDataAt, toDeliver, favorites, monthStart, noCost, stale, sent, pastValidity, acceptedMonth, unassigned, monthPurchases, activity, activeProducts };
   }, [data, settings.costStaleDays]);
 
-  // Importes de presupuestos: los calcula el núcleo (WebAssembly). Hasta que carga se muestra «…».
+  // Importes, ventas y stock: los calcula el núcleo (WebAssembly). Hasta que carga se muestra «…».
   const coreReady = useCoreReady();
   const totals = useMemo(() => {
-    if (!view || !coreReady) return null;
+    if (!data || !view || !coreReady) return null;
     const accTotals = view.acceptedMonth.map((q) => quoteTotals(q));
     const accRevenue = sum(accTotals.map((t) => t.internal.revenueNet));
     const accProfit = sum(accTotals.map((t) => t.internal.profit));
-    return { sentTotal: sum(view.sent.map((q) => quoteTotals(q).totals.total)), accRevenue, accProfit };
-  }, [view, coreReady]);
+    const salesMonth = summarizeSales(data.sales.filter((x) => x.date >= view.monthStart));
+    const balances = stockBalances(data.moves);
+    const lowStock = view.activeProducts.filter((p) => p.trackStock && productStock(p, balances).low);
+    return { sentTotal: sum(view.sent.map((q) => quoteTotals(q).totals.total)), accRevenue, accProfit, salesMonth, lowStock };
+  }, [data, view, coreReady]);
   const pending = <span aria-busy="true">…</span>;
 
   if (!data || !view) return <p role="status">Cargando…</p>;
@@ -243,9 +244,15 @@ export default function Dashboard() {
         <div className="kpis">
           <Link className="kpi" to="/ventas?periodo=mes">
             <div className="label">Ventas del mes</div>
-            <div className="value">{money(view.salesMonth.total)}</div>
+            <div className="value">{totals ? money(totals.salesMonth.total) : pending}</div>
             <div className="context">
-              {plural(view.salesMonth.count, 'venta', 'ventas')} · local {view.salesMonth.byChannel.presencial.count} · online {view.salesMonth.byChannel.online.count}
+              {totals ? (
+                <>
+                  {plural(totals.salesMonth.count, 'venta', 'ventas')} · local {totals.salesMonth.byChannel.presencial.count} · online {totals.salesMonth.byChannel.online.count}
+                </>
+              ) : (
+                pending
+              )}
             </div>
           </Link>
           <Link className="kpi" to="/ventas?estado=pendientes">
@@ -253,11 +260,11 @@ export default function Dashboard() {
             <div className="value">{view.toDeliver.length}</div>
             <div className="context">{view.toDeliver.length ? 'Confirmados, esperando entrega' : 'Nada pendiente de entrega'}</div>
           </Link>
-          {view.lowStock.length > 0 && (
+          {!!totals?.lowStock.length && (
             <Link className="kpi" to="/stock?filtro=bajo">
               <div className="label">Stock bajo</div>
-              <div className="value warn-text">{view.lowStock.length}</div>
-              <div className="context">{view.lowStock.slice(0, 3).map((p) => p.name).join(' · ')}</div>
+              <div className="value warn-text">{totals.lowStock.length}</div>
+              <div className="context">{totals.lowStock.slice(0, 3).map((p) => p.name).join(' · ')}</div>
             </Link>
           )}
           <Link className="kpi" to="/presupuestos?estado=sent">

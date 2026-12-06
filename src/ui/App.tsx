@@ -9,7 +9,7 @@ import { APP_NAME, Icon, Wordmark, type IconName } from './components/Icon';
 import { requestRouteFocus, ToastProvider } from './components/ui';
 import { Welcome } from './components/Welcome';
 import { ModeSwitch, PaletteSwatches } from './components/QuickTheme';
-import { usePrefs } from './hooks';
+import { useCoreReady, usePrefs } from './hooks';
 import { applyTheme, resolveTheme } from './theme/theme';
 import { initCore } from '../wasm/core';
 
@@ -245,11 +245,14 @@ function SyncDot() {
 
 /** Avisos (stock bajo) y pedidos por entregar, con contador. */
 function TopActions() {
+  // Los saldos los suma el núcleo (WebAssembly): hasta que carga, los contadores no se muestran.
+  const coreReady = useCoreReady();
   const counts = useLiveQuery(async () => {
+    if (!coreReady) return undefined;
     const [products, moves, sales] = await Promise.all([db.products.filter((p) => !p.archived && !!p.trackStock).toArray(), db.stockMoves.toArray(), db.sales.toArray()]);
     const b = stockBalances(moves);
     return { low: products.filter((p) => productStock(p, b).low).length, orders: sales.filter((x) => saleStatus(x) === 'confirmado').length };
-  }, []);
+  }, [coreReady]);
   return (
     <div className="topbar-actions">
       <Link to="/stock?filtro=bajo" className="btn btn-icon btn-ghost icon-badge" aria-label={`Avisos de stock bajo: ${counts?.low ?? 0}`}>

@@ -6,8 +6,14 @@
 
 pub mod allocation;
 pub mod costing;
+pub mod js;
 pub mod money;
+pub mod periods;
 pub mod pricing;
+pub mod quote;
+pub mod sales;
+pub mod shipping;
+pub mod stock;
 
 #[cfg(feature = "wasm")]
 mod wasm;

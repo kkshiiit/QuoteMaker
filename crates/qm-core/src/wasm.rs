@@ -250,3 +250,146 @@ pub fn purchase_rate(exchange_rate: Option<String>) -> Result<String, JsError> {
     };
     Ok(costing::purchase_rate(&p).map_err(|e| JsError::new(&e.to_string()))?.to_string())
 }
+
+// ---------------- Paso 4: presupuestos, ventas, stock, envíos y períodos ----------------
+
+use crate::{periods, quote, sales, shipping, stock};
+
+fn js_err(e: impl std::fmt::Display) -> JsError {
+    JsError::new(&e.to_string())
+}
+
+#[wasm_bindgen(js_name = commercialTotalsJson)]
+pub fn commercial_totals_json(json: &str) -> Result<String, JsError> {
+    output(&quote::commercial_totals(&input(json)?))
+}
+
+#[derive(serde::Deserialize)]
+struct InternalIn {
+    quote: quote::QuoteIn,
+    totals: quote::TotalsRef,
+}
+
+#[wasm_bindgen(js_name = quoteInternalJson)]
+pub fn quote_internal_json(json: &str) -> Result<String, JsError> {
+    let i: InternalIn = input(json)?;
+    output(&quote::internal(&i.quote, &i.totals).map_err(js_err)?)
+}
+
+#[wasm_bindgen(js_name = quoteTotalsJson)]
+pub fn quote_totals_json(json: &str) -> Result<String, JsError> {
+    output(&quote::quote_totals(&input(json)?))
+}
+
+#[wasm_bindgen(js_name = validateQuoteJson)]
+pub fn validate_quote_json(json: &str) -> Result<String, JsError> {
+    output(&quote::validate_quote(&input(json)?).map_err(js_err)?)
+}
+
+#[wasm_bindgen(js_name = saleTotalsJson)]
+pub fn sale_totals_json(json: &str) -> Result<String, JsError> {
+    output(&sales::sale_totals(&input(json)?))
+}
+
+#[derive(serde::Deserialize)]
+struct PaymentsIn {
+    payments: Option<Vec<sales::PaymentIn>>,
+    total: Dec,
+}
+
+#[wasm_bindgen(js_name = salePaymentsJson)]
+pub fn sale_payments_json(json: &str) -> Result<String, JsError> {
+    let i: PaymentsIn = input(json)?;
+    output(&sales::sale_payments(i.payments.as_deref(), &i.total))
+}
+
+#[wasm_bindgen(js_name = validateSaleJson)]
+pub fn validate_sale_json(json: &str) -> Result<String, JsError> {
+    output(&sales::validate_sale(&input(json)?).map_err(js_err)?)
+}
+
+#[wasm_bindgen(js_name = summarizeSalesJson)]
+pub fn summarize_sales_json(json: &str) -> Result<String, JsError> {
+    let list: Vec<sales::SaleIn> = input(json)?;
+    output(&sales::summarize_sales(&list).map_err(js_err)?)
+}
+
+#[wasm_bindgen(js_name = toQty)]
+pub fn to_qty(value: &str) -> Result<String, JsError> {
+    Ok(stock::to_qty(&parse(value)?))
+}
+
+#[wasm_bindgen(js_name = adjustmentDelta)]
+pub fn adjustment_delta(current: &str, target: &str) -> Result<String, JsError> {
+    Ok(stock::adjustment_delta(&parse(current)?, &parse(target)?))
+}
+
+#[wasm_bindgen(js_name = stockBalancesJson)]
+pub fn stock_balances_json(json: &str) -> Result<String, JsError> {
+    let moves: Vec<stock::MoveIn> = input(json)?;
+    output(&stock::stock_balances(&moves))
+}
+
+#[wasm_bindgen(js_name = productStockJson)]
+pub fn product_stock_json(json: &str) -> Result<String, JsError> {
+    output(&stock::product_stock(&input(json)?).map_err(js_err)?)
+}
+
+#[wasm_bindgen(js_name = saleStockDeltasJson)]
+pub fn sale_stock_deltas_json(json: &str) -> Result<String, JsError> {
+    output(&stock::sale_stock_deltas(&input(json)?).map_err(js_err)?)
+}
+
+#[wasm_bindgen(js_name = stockShortagesJson)]
+pub fn stock_shortages_json(json: &str) -> Result<String, JsError> {
+    output(&stock::stock_shortages(&input(json)?).map_err(js_err)?)
+}
+
+#[derive(serde::Deserialize)]
+struct ShippingIn {
+    input: shipping::ShippingInput,
+    defaults: shipping::ShippingDefaults,
+}
+
+#[wasm_bindgen(js_name = estimateShippingJson)]
+pub fn estimate_shipping_json(json: &str) -> Result<String, JsError> {
+    let i: ShippingIn = input(json)?;
+    output(&shipping::estimate_shipping(&i.input, &i.defaults))
+}
+
+#[derive(serde::Deserialize)]
+struct PeriodOfIn {
+    kind: periods::PeriodKind,
+    date: String,
+}
+
+#[wasm_bindgen(js_name = periodOfJson)]
+pub fn period_of_json(json: &str) -> Result<String, JsError> {
+    let i: PeriodOfIn = input(json)?;
+    output(&periods::period_of(i.kind, &i.date).map_err(js_err)?)
+}
+
+#[derive(serde::Deserialize)]
+struct ShiftIn {
+    period: periods::Period,
+    dir: i32,
+}
+
+#[wasm_bindgen(js_name = shiftPeriodJson)]
+pub fn shift_period_json(json: &str) -> Result<String, JsError> {
+    let i: ShiftIn = input(json)?;
+    output(&periods::shift_period(&i.period, i.dir).map_err(js_err)?)
+}
+
+#[derive(serde::Deserialize)]
+struct ElapsedIn {
+    period: periods::Period,
+    today: String,
+}
+
+#[wasm_bindgen(js_name = elapsedDaysJson)]
+pub fn elapsed_days_json(json: &str) -> Result<i32, JsError> {
+    let i: ElapsedIn = input(json)?;
+    let days = periods::elapsed_days(&i.period, &i.today).map_err(js_err)?;
+    i32::try_from(days).map_err(js_err)
+}

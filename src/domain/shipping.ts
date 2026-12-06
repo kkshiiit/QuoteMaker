@@ -11,8 +11,11 @@
  *   precio sugerido  = costo × (1 + recargo %), redondeado hacia arriba al múltiplo elegido
  *
  * El costo es INTERNO; al cliente sólo le llega el precio de envío que se decida cobrar.
+ *
+ * El cálculo corre en Rust (crates/qm-core/src/shipping.rs).
  */
-import { D, type Dec, roundMoney, toDec } from './money';
+import { callJson, core } from '../wasm/core';
+import type { Dec } from './money';
 
 export type TransportMode = 'auto' | 'moto' | 'bici' | 'transporte' | 'pie';
 
@@ -71,31 +74,28 @@ export interface ShippingEstimate {
 }
 
 export function estimateShipping(input: ShippingInput, d: ShippingDefaults): ShippingEstimate {
-  const trips = input.roundTrip ? 2 : 1;
-  const km = D(input.distanceKm || '0').times(trips);
-  const consumption = input.mode === 'auto' ? D(d.carConsumption || '0') : input.mode === 'moto' ? D(d.motoConsumption || '0') : D(0);
-  const liters = km.times(consumption).div(100);
-  const fuel = roundMoney(liters.times(D(d.fuelPrice || '0')));
-  const fares = input.mode === 'transporte' ? roundMoney(D(input.tickets || '0').times(D(d.fare || '0')).times(trips)) : D(0);
-  const speed = D(input.speedKmh || DEFAULT_SPEED[input.mode]);
-  const minutes = speed.gt(0) ? km.div(speed).times(60).plus(D(input.waitMinutes || '0')) : D(input.waitMinutes || '0');
-  const time = roundMoney(minutes.div(60).times(D(d.hourValue || '0')));
-  const extras = roundMoney(D(input.extras || '0'));
-  const cost = fuel.plus(fares).plus(time).plus(extras);
-  const raw = cost.times(D(1).plus(D(d.markupPct || '0').div(100)));
-  const step = D(d.roundTo || '0');
-  const suggested = step.gt(0) ? raw.div(step).round(0, 3).times(step) : roundMoney(raw);
-  return {
-    km: km.round(2).toString(),
-    minutes: Number(minutes.round(0, 1).toString()),
-    fuelLiters: liters.round(2).toString(),
-    fuel: toDec(fuel),
-    fares: toDec(fares),
-    time: toDec(time),
-    extras: toDec(extras),
-    cost: toDec(cost),
-    suggested: toDec(suggested),
-  };
+  const raw = callJson<Omit<ShippingEstimate, 'minutes'> & { minutes: string }>(core.estimateShippingJson, {
+    input: {
+      mode: input.mode,
+      distanceKm: input.distanceKm,
+      roundTrip: input.roundTrip,
+      tickets: input.tickets,
+      waitMinutes: input.waitMinutes,
+      extras: input.extras,
+      // vacío = la velocidad por defecto del medio
+      speedKmh: input.speedKmh || DEFAULT_SPEED[input.mode],
+    },
+    defaults: {
+      fuelPrice: d.fuelPrice,
+      carConsumption: d.carConsumption,
+      motoConsumption: d.motoConsumption,
+      fare: d.fare,
+      hourValue: d.hourValue,
+      markupPct: d.markupPct,
+      roundTo: d.roundTo,
+    },
+  });
+  return { ...raw, minutes: Number(raw.minutes) };
 }
 
 /** Resumen interno legible: «8,5 km ida y vuelta en Auto · 41 min». */

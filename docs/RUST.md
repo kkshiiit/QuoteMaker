@@ -1,6 +1,6 @@
 # Plan: llevar QuoteMaker a Rust
 
-Estado: **opción A elegida (diciembre 2026)**. Pasos 1 a 3 hechos; ver § 5. Desde el paso 3 la app carga el WASM antes de dibujar la interfaz.
+Estado: **opción A elegida (diciembre 2026)**. Pasos 1 a 4 hechos; ver § 5. La interfaz se dibuja sin esperar al WASM y cada pantalla lo espera (§ 6).
 
 Fecha de relevamiento: diciembre 2026, sobre la rama `releases` (PR #11).
 
@@ -93,12 +93,13 @@ Se eligió **A**: Rust con riesgo bajo y la app usable durante toda la migració
 
 ## 5. Avance
 
-| Paso                                   | Estado                                              | Verificación                                                                                                                                                                                                                                                                                                  |
-| -------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Andamiaje                           | Hecho                                               | `crates/qm-core`, `scripts/build-wasm.sh`, job `rust` en CI (los releases dependen de él)                                                                                                                                                                                                                     |
-| 2. `money`                             | Hecho                                               | 11 pruebas en Rust (incluye `proptest`) y 100.000 operaciones idénticas a `big.js` en `tests/rust/money.parity.test.ts`. Una mutación a propósito (dividir a 29 decimales) hace fallar la prueba.                                                                                                             |
-| 3. `costing`, `allocation` y `pricing` | Hecho (rendimiento resuelto con la opción 1 de § 6) | 20 pruebas en Rust; 193 unitarias, 48 e2e y la prueba en el emulador Android pasan sin cambiar expectativas; paridad con la versión TS anterior (`tests/rust/reference`) en 10.000 casos de precios y prorrateo y 400 negocios aleatorios; tres mutaciones a propósito la hacen fallar. Rendimiento: ver § 6. |
-| 4–6                                    | Pendiente                                           | —                                                                                                                                                                                                                                                                                                             |
+| Paso                                                 | Estado                                              | Verificación                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Andamiaje                                         | Hecho                                               | `crates/qm-core`, `scripts/build-wasm.sh`, job `rust` en CI (los releases dependen de él)                                                                                                                                                                                                                                                                                                       |
+| 2. `money`                                           | Hecho                                               | 11 pruebas en Rust (incluye `proptest`) y 100.000 operaciones idénticas a `big.js` en `tests/rust/money.parity.test.ts`. Una mutación a propósito (dividir a 29 decimales) hace fallar la prueba.                                                                                                                                                                                               |
+| 3. `costing`, `allocation` y `pricing`               | Hecho (rendimiento resuelto con la opción 1 de § 6) | 20 pruebas en Rust; 193 unitarias, 48 e2e y la prueba en el emulador Android pasan sin cambiar expectativas; paridad con la versión TS anterior (`tests/rust/reference`) en 10.000 casos de precios y prorrateo y 400 negocios aleatorios; tres mutaciones a propósito la hacen fallar. Rendimiento: ver § 6.                                                                                   |
+| 4. `quote`, `sales`, `stock`, `shipping` y `periods` | Hecho                                               | 33 pruebas en Rust; 193 unitarias, 8 de integración y 48 e2e pasan sin cambiar expectativas; paridad con la versión TS anterior en 4.000 presupuestos, 3.000 ventas (más 600 resúmenes), 3.000 casos de stock, 5.000 envíos y 5.000 períodos (`tests/rust/domain4.parity.test.ts`); seis mutaciones a propósito (redondeo, truncado, minúsculas, años bisiestos, `trim` de JS) la hacen fallar. |
+| 5–6                                                  | Pendiente                                           | —                                                                                                                                                                                                                                                                                                                                                                                               |
 
 Para correrlo localmente:
 
@@ -107,6 +108,19 @@ rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
 npm run test:rust   # fmt, clippy, cargo test, build WASM y paridad con big.js
 ```
+
+### Qué quedó en TypeScript en el paso 4
+
+Sólo lo que no hace cuentas con decimales:
+
+- `quote.ts`: versión efectiva (`effectiveQuote`), transiciones de estado (`ALLOWED_TRANSITIONS`), numeración y fechas (`addDays`, `isPastValidity`). `quote.frozen` sólo se lee.
+- `sales.ts`: `saleStatus`/`saleCounts` (la barra superior los usa antes de que cargue el núcleo) y la numeración. Rust tiene su propia copia de la regla, cubierta por la paridad.
+- `stock.ts`: claves, etiquetas de variantes, colores y talles, `validateVariants`.
+- `shipping.ts`: etiquetas, velocidades por defecto, la nota legible y el link a Google Maps.
+
+Al núcleo sólo viajan los números y los campos que cada cálculo necesita: nunca descripciones de renglones, notas ni adjuntos. Las comparaciones de texto imitan a JavaScript (`trim` con U+FEFF, minúsculas, fechas `AAAA-MM-DD`) en `crates/qm-core/src/js.rs`.
+
+En el inicio, también las ventas del mes y el stock bajo muestran «…» hasta que el núcleo carga; los contadores de la barra superior aparecen en ese momento.
 
 ## 6. Rendimiento medido en el paso 3
 
@@ -132,3 +146,19 @@ Medido con `npm run perf` en la misma máquina, contra la versión anterior al p
 - Se descartó precargar el `.wasm` desde el HTML: competía con el JS y atrasaba la primera pintura.
 
 El criterio de éxito (≤ 10 % en la carga móvil) **se cumple**. Achicar el `.wasm` (reemplazar `serde_json`, `wasm-opt`) queda como mejora opcional: adelantaría `calculosListos`.
+
+## 7. Rendimiento medido en el paso 4
+
+Mismo método que § 6 (dos corridas de `npm run perf`; se muestra el rango). El `.wasm` pasó de 277 KB (99 KB con gzip) a 451 KB (143 KB con gzip) por los nuevos tipos que cruzan la frontera como JSON.
+
+| Métrica (móvil: CPU 4×, 3G rápido) | Antes del paso 3 |   Paso 3 |                Paso 4 |
+| ---------------------------------- | ---------------: | -------: | --------------------: |
+| DOMContentLoaded                   |         1.282 ms | 1.293 ms |        1.296–1.326 ms |
+| Primera pintura (FCP)              |         1.444 ms | 1.428 ms | 1.484–1.520 ms (+5 %) |
+| Inicio visible                     |         2.350 ms | 2.346 ms | 2.416–2.462 ms (+5 %) |
+| Cálculos listos (`calculosListos`) |                — | 2.892 ms |        3.725–3.747 ms |
+| Transferido hasta ver el inicio    |           184 KB |   185 KB |                184 KB |
+| Lista de 2.000 productos           |           796 ms |   789 ms |                794 ms |
+| 1.000 presupuestos                 |           793 ms |   787 ms |                815 ms |
+
+El criterio de éxito (≤ 10 % en la carga móvil) **se sigue cumpliendo**. Lo que más se atrasó es el momento en que aparecen los importes del inicio (unos 0,85 s más en un teléfono lento con 3G). Achicar el `.wasm` (reemplazar `serde_json` por un formato propio, `wasm-opt`) pasa a ser la primera mejora del paso 6; ya se comprobó que `opt-level = "z"` es el que menos pesa con gzip.

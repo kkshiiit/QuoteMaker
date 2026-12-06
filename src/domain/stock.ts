@@ -5,25 +5,26 @@
  *  - dos dispositivos pueden ingresar o vender a la vez sin pisarse (no hay conflicto de sync),
  *  - queda un historial completo de entradas, ventas, ajustes y pérdidas,
  *  - corregir un error es agregar otro movimiento, nunca borrar.
+ *
+ * Las sumas corren en Rust (crates/qm-core/src/stock.rs); etiquetas, colores y talles siguen acá.
  */
 import type Big from 'big.js';
-import { D, type Dec, toDec } from './money';
+import { callCore, callJson, core } from '../wasm/core';
+import type { Dec } from './money';
 import type { Product, ProductVariant, Sale, StockMove } from './types';
 import { saleCounts } from './sales';
 
 export const stockKey = (productId: string, variantId = '') => `${productId}|${variantId}`;
 
 /** Cantidades enteras (unidades) con signo. */
-export const toQty = (v: Dec | number | Big): Dec => D(v).round(0, 0).toFixed(0);
+export const toQty = (v: Dec | number | Big): Dec => callCore(core.toQty, typeof v === 'string' ? v : String(v));
+
+type MoveLike = Pick<StockMove, 'productId' | 'variantId' | 'qty'>;
+const moveIn = (mv: MoveLike) => ({ productId: mv.productId, variantId: mv.variantId, qty: mv.qty });
 
 /** Saldos por `stockKey`. */
-export function stockBalances(moves: Pick<StockMove, 'productId' | 'variantId' | 'qty'>[]): Map<string, Dec> {
-  const m = new Map<string, Dec>();
-  for (const mv of moves) {
-    const k = stockKey(mv.productId, mv.variantId);
-    m.set(k, toQty(D(m.get(k) ?? '0').plus(D(mv.qty || '0'))));
-  }
-  return m;
+export function stockBalances(moves: MoveLike[]): Map<string, Dec> {
+  return new Map(callJson<Array<[string, Dec]>>(core.stockBalancesJson, moves.map(moveIn)));
 }
 
 export function variantLabel(v: Pick<ProductVariant, 'color' | 'size'> | undefined | null): string {
@@ -40,25 +41,24 @@ export interface StockLine {
 
 /** Stock de un producto: una línea por variante (o una sola si no tiene) + total. */
 export function productStock(p: Pick<Product, 'id' | 'variants' | 'lowStockAt'>, balances: Map<string, Dec>): { lines: StockLine[]; total: Dec; low: boolean } {
-  const threshold = p.lowStockAt ? D(p.lowStockAt) : null;
   const vs = p.variants ?? [];
-  const lines: StockLine[] = vs.length
-    ? vs.map((v) => {
-        const qty = balances.get(stockKey(p.id, v.id)) ?? '0';
-        return { variantId: v.id, label: variantLabel(v) || 'Variante', qty, low: threshold !== null && D(qty).lte(threshold) };
-      })
-    : [{ variantId: '', label: 'Stock', qty: balances.get(stockKey(p.id)) ?? '0', low: false }];
-  // Movimientos de variantes ya borradas: se suman al total para no "perder" unidades.
-  let total = D(0);
-  for (const [k, q] of balances) if (k.startsWith(`${p.id}|`)) total = total.plus(D(q));
-  const t = toQty(total);
-  if (!vs.length && lines[0]) lines[0].low = threshold !== null && D(t).lte(threshold);
-  return { lines, total: t, low: lines.some((l) => l.low) };
+  // Al núcleo sólo van los saldos de este producto (incluye variantes ya borradas, que suman al total).
+  const prefix = `${p.id}|`;
+  const own: Array<[string, Dec]> = [];
+  for (const [k, q] of balances) if (k.startsWith(prefix)) own.push([k, q]);
+  const raw = callJson<{ lines: Array<Omit<StockLine, 'label'>>; total: Dec; low: boolean }>(core.productStockJson, {
+    productId: p.id,
+    lowStockAt: p.lowStockAt,
+    variantIds: vs.map((v) => v.id),
+    balances: own,
+  });
+  const lines = raw.lines.map((l, i) => ({ variantId: l.variantId, label: vs.length ? variantLabel(vs[i]) || 'Variante' : 'Stock', qty: l.qty, low: l.low }));
+  return { lines, total: raw.total, low: raw.low };
 }
 
 /** Cantidad a registrar para que el saldo pase de `current` a `target` (ajuste por conteo). */
 export function adjustmentDelta(current: Dec, target: Dec): Dec {
-  return toQty(D(target).minus(D(current)));
+  return callCore(core.adjustmentDelta, current, target);
 }
 
 /** ¿Este estado de pedido descuenta stock? Borrador y cancelado no; confirmado y entregado sí. */
@@ -70,47 +70,30 @@ export interface StockDelta {
   qty: Dec;
 }
 
+type Tracked = (productId: string) => boolean;
+const trackedItems = (sale: Sale, tracked: Tracked) =>
+  sale.items.filter((it) => it.productId && tracked(it.productId)).map((it) => ({ productId: it.productId, variantId: it.variantId, quantity: it.quantity }));
+
 /**
  * Movimientos compensatorios para que el stock refleje la venta tal como está ahora.
  * Idempotente: si ya se descontó lo correcto, no devuelve nada. Sirve para registrar, editar
  * cantidades, cambiar de variante, cancelar o restaurar.
  */
-export function saleStockDeltas(sale: Sale, existing: Pick<StockMove, 'productId' | 'variantId' | 'qty'>[], tracked: (productId: string) => boolean): StockDelta[] {
-  const want = new Map<string, Dec>();
-  if (saleConsumesStock(sale)) {
-    for (const it of sale.items) {
-      if (!it.productId || !tracked(it.productId)) continue;
-      const k = stockKey(it.productId, it.variantId ?? '');
-      want.set(k, toQty(D(want.get(k) ?? '0').minus(D(it.quantity || '0'))));
-    }
-  }
-  const have = stockBalances(existing);
-  const keys = new Set([...want.keys(), ...have.keys()]);
-  const out: StockDelta[] = [];
-  for (const k of keys) {
-    const d = D(want.get(k) ?? '0').minus(D(have.get(k) ?? '0'));
-    if (d.eq(0)) continue;
-    const [productId, variantId = ''] = k.split('|');
-    out.push({ productId: productId!, variantId, qty: toQty(d) });
-  }
-  return out;
+export function saleStockDeltas(sale: Sale, existing: MoveLike[], tracked: Tracked): StockDelta[] {
+  return callJson<StockDelta[]>(core.saleStockDeltasJson, {
+    status: sale.status,
+    cancelled: sale.cancelled,
+    items: saleConsumesStock(sale) ? trackedItems(sale, tracked) : [],
+    existing: existing.map(moveIn),
+  });
 }
 
 /** Renglones de la venta que piden más unidades de las disponibles (aviso, no bloqueo). */
-export function stockShortages(sale: Sale, balances: Map<string, Dec>, alreadyTaken: Map<string, Dec>, tracked: (productId: string) => boolean): string[] {
-  const need = new Map<string, Dec>();
-  for (const it of sale.items) {
-    if (!it.productId || !tracked(it.productId)) continue;
-    const k = stockKey(it.productId, it.variantId ?? '');
-    need.set(k, toDec(D(need.get(k) ?? '0').plus(D(it.quantity || '0'))));
-  }
-  const out: string[] = [];
-  for (const [k, q] of need) {
-    // lo que esta misma venta ya descontó vuelve a estar disponible para ella
-    const available = D(balances.get(k) ?? '0').minus(D(alreadyTaken.get(k) ?? '0'));
-    if (D(q).gt(available)) out.push(k);
-  }
-  return out;
+export function stockShortages(sale: Sale, balances: Map<string, Dec>, alreadyTaken: Map<string, Dec>, tracked: Tracked): string[] {
+  const items = trackedItems(sale, tracked);
+  const keys = new Set(items.map((it) => stockKey(it.productId!, it.variantId ?? '')));
+  const pick = (m: Map<string, Dec>) => [...keys].filter((k) => m.has(k)).map((k) => [k, m.get(k)!] as const);
+  return callJson<string[]>(core.stockShortagesJson, { items, balances: pick(balances), alreadyTaken: pick(alreadyTaken) });
 }
 
 export function validateVariants(vs: ProductVariant[]): string[] {
