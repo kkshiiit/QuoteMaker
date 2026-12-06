@@ -5,7 +5,7 @@
  * Entradas aleatorias reproducibles (semilla fija); se compara el resultado completo, texto por texto.
  */
 import Big from 'big.js';
-import { describe, expect, it } from 'vitest';
+import { describe, it } from 'vitest';
 import * as rsAlloc from '../../src/domain/allocation';
 import * as rsCost from '../../src/domain/costing';
 import * as rsPrice from '../../src/domain/pricing';
