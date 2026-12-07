@@ -15,7 +15,7 @@
 └───────────────┬──────────────┘  └────────────────────────────────┘           │ HTTPS (anon key + sesión)
 ┌───────────────▼──────────────────────────────────────────────┐   ┌───────────▼──────────────────┐
 │ src/domain/* — lógica pura, sin I/O                           │   │ Supabase Free: Postgres + RLS │
-│ money (big.js) · pricing · allocation · costing · quote       │   │ supabase/migrations/*.sql     │
+│ money (Decimal → núcleo Rust) · pricing · costing · quote     │   │ supabase/migrations/*.sql     │
 └───────────────────────────────────────────────────────────────┘   └──────────────────────────────┘
 Plataformas: Web/PWA (vite-plugin-pwa)  ·  Android (Capacitor 7: WebView + Filesystem + Share)
 ```
@@ -24,7 +24,8 @@ Capas:
 
 | Capa | Carpeta | Responsabilidad | Depende de |
 |---|---|---|---|
-| Dominio | `src/domain` | Reglas financieras puras y tipos. 100 % testeables. | big.js |
+| Núcleo | `crates/qm-core` | Aritmética decimal y todos los cálculos financieros (prorrateo, costeo, precios, presupuestos, ventas, stock, envíos, períodos) y el armado de los documentos públicos, en Rust compilado a WebAssembly (`src/wasm`). Ver [RUST.md](RUST.md). | num-bigint, serde (sólo salida) |
+| Dominio | `src/domain` | Tipos y reglas sin cuentas (estados, fechas, etiquetas); cada cálculo se le pide al núcleo. 100 % testeables. | núcleo |
 | Privacidad | `src/privacy` | Única frontera hacia documentos de clientes. ESLint prohíbe que importe `data/`, `sync/` o `ui/`. | dominio |
 | Datos | `src/data` | IndexedDB, cola de sincronización, servicios de negocio, backups, datos de ejemplo. | dominio, Dexie |
 | Sync | `src/sync` | Motor offline-first, adaptador Supabase, estado para la UI. | datos |
@@ -33,7 +34,7 @@ Capas:
 
 ## Precisión decimal
 
-- Todo importe se guarda como **string decimal** y se opera con **big.js** (`src/domain/money.ts`). `number` sólo se usa para mostrar ya redondeado (Intl) y para cantidades enteras de UI.
+- Todo importe se guarda como **string decimal**. Las cuentas se hacen en Rust (`crates/qm-core`, tipo `Dec` exacto, división a 30 decimales, el mismo resultado que daba big.js). En TypeScript, `Decimal` (`src/domain/decimal.ts`) es un valor inmutable que le pide cada operación al núcleo; `D()`, `toDec()` y `roundMoney()` (`src/domain/money.ts`) lo devuelven. big.js ya no es dependencia de la app (ESLint prohíbe importarlo); sólo queda en las pruebas, como referencia congelada en `tests/rust/reference`. `number` sólo se usa para mostrar ya redondeado (Intl) y para cantidades enteras de UI.
 - Escalas: dinero 2 decimales; costo unitario 4 decimales; redondeo **half-up**.
 - Distribuciones: método del **mayor resto** al centavo → la suma de partes es exactamente el total.
 - Redondeo comercial de precios: siempre **hacia arriba** (no perder margen).
@@ -49,7 +50,7 @@ Capas:
 
 ## Privacidad por diseño
 
-- `buildPublicQuoteDocument(quote, settings)` copia campo por campo una allowlist; `assertPublicDocument` rechaza en tiempo de ejecución cualquier clave extra.
+- `buildPublicQuoteDocument(quote, settings)` le pide el documento al núcleo en Rust (`crates/qm-core/src/privacy.rs`), que lo arma con structs sin campos internos y verifica la allowlist; `assertPublicDocument` vuelve a rechazar en TS cualquier clave extra. Lo mismo para recibos (`buildPublicReceipt`) y productos compartidos (`buildPublicProduct`).
 - `generateQuotePdf` y `buildWhatsAppMessage` sólo aceptan `PublicQuoteDocument`.
 - Modelos internos (`QuoteInternalCalculation`, `LotCost`, `ProductCost`) jamás se pasan a los generadores.
 - Pruebas: `tests/unit/privacy.leak.test.ts` (texto, metadatos y streams descomprimidos del PDF; WhatsApp; nombres de archivo) y `tests/e2e/main-flow.spec.ts` (PDF descargado desde la UI real).

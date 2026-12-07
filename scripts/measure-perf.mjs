@@ -28,7 +28,10 @@ async function measureLoad(label, ctxOpts, throttle) {
       const bytes = performance.getEntriesByType('resource').reduce((a, r) => a + (r.transferSize || 0), 0) + (nav.transferSize || 0);
       return { domContentLoaded: Math.round(nav.domContentLoadedEventEnd), load: Math.round(nav.loadEventEnd), fcp: Math.round(fcp?.startTime ?? -1), transferKB: Math.round(bytes / 1024) };
     });
-    runs.push({ ...m, dashboardVisible: interactive });
+    // Cuándo terminó de cargar el núcleo de cálculo (Rust → WebAssembly): desde ahí hay importes.
+    await page.waitForFunction(() => performance.getEntriesByName('qm-core-ready').length > 0);
+    const calculosListos = await page.evaluate(() => Math.round(performance.getEntriesByName('qm-core-ready')[0].startTime));
+    runs.push({ ...m, dashboardVisible: interactive, calculosListos });
     await ctx.close();
   }
   const median = (k) => runs.map((r) => r[k]).sort((a, b) => a - b)[1];
@@ -65,7 +68,7 @@ await page.evaluate(async () => {
 await page.reload();
 await page.locator('#page-title').waitFor();
 for (const [label, hash, sel] of [
-  ['lista_2000_productos_ms', '#/productos', 'ul.list > li'],
+  ['lista_2000_productos_ms', '#/productos', 'ul.catalog-grid > li'],
   ['lista_1000_presupuestos_ms', '#/presupuestos', 'ul.list > li'],
   ['inicio_con_1000_presupuestos_ms', '#/', '.kpi'],
 ]) {

@@ -14,10 +14,14 @@
  * Interno (QuoteInternalCalculation, NUNCA sale del dispositivo hacia documentos):
  *   costo mercadería = Σ round2(cantidad × costo unitario congelado)
  *   ganancia = base imponible + envío cobrado − costo mercadería − costo de envío
+ *
+ * El cálculo corre en Rust (crates/qm-core/src/quote.rs). Al núcleo sólo viajan los números de
+ * cada renglón; descripciones y textos se completan acá. Lo que no es aritmética (versión
+ * efectiva, transiciones de estado, fechas) sigue en TypeScript.
  */
-import Big from 'big.js';
-import { D, type Dec, pctOf, roundMoney, sum, toDec } from './money';
-import { markupPct, marginPct } from './pricing';
+import { Decimal } from './decimal';
+import { callJson, core } from '../wasm/core';
+import type { Dec } from './money';
 import type { Quote, QuoteItem, QuoteStatus } from './types';
 
 export interface CommercialLine {
@@ -48,13 +52,46 @@ export interface QuoteInternalCalculation {
   shippingCost: Dec;
   revenueNet: Dec; // base imponible + envío cobrado (sin impuesto)
   profit: Dec;
-  marginPct: Big | null;
-  markupPct: Big | null;
-  lines: Array<{ id: string; cost: Dec; revenue: Dec; profit: Dec; marginPct: Big | null; belowCost: boolean }>;
+  marginPct: Decimal | null;
+  markupPct: Decimal | null;
+  lines: Array<{ id: string; cost: Dec; revenue: Dec; profit: Dec; marginPct: Decimal | null; belowCost: boolean }>;
   hasMissingCosts: boolean;
 }
 
 type ItemLike = Pick<QuoteItem, 'id' | 'description' | 'unit' | 'quantity' | 'unitPrice' | 'discountPct'>;
+
+type Numbers = { quantity: Dec; unitPrice?: Dec; discountPct?: Dec; unitCost?: Dec };
+/** Sólo los números del renglón cruzan al núcleo (nunca descripciones ni notas). */
+const numbers = (it: Numbers) => ({ quantity: it.quantity, unitPrice: it.unitPrice, discountPct: it.discountPct, unitCost: it.unitCost });
+
+export type RawCommercial = Omit<QuoteCommercialTotals, 'lines'> & { lines: Array<Pick<CommercialLine, 'unitPrice' | 'gross' | 'discount' | 'net'>> };
+type RawInternal = Omit<QuoteInternalCalculation, 'marginPct' | 'markupPct' | 'lines'> & {
+  marginPct: string | null;
+  markupPct: string | null;
+  lines: Array<{ cost: Dec; revenue: Dec; profit: Dec; marginPct: string | null; belowCost: boolean }>;
+};
+
+const bigOrNull = (v: string | null) => (v === null ? null : new Decimal(v));
+
+/** Completa los totales del núcleo con los textos de cada renglón (también lo usan las ventas). */
+export function commercialFromCore(items: ItemLike[], raw: RawCommercial): QuoteCommercialTotals {
+  return {
+    ...raw,
+    lines: raw.lines.map((l, i) => {
+      const it = items[i]!;
+      return { id: it.id, description: it.description, unit: it.unit, quantity: it.quantity, unitPrice: l.unitPrice, discountPct: it.discountPct || '0', gross: l.gross, discount: l.discount, net: l.net };
+    }),
+  };
+}
+
+function internalFromCore(items: Pick<QuoteItem, 'id'>[], raw: RawInternal): QuoteInternalCalculation {
+  return {
+    ...raw,
+    marginPct: bigOrNull(raw.marginPct),
+    markupPct: bigOrNull(raw.markupPct),
+    lines: raw.lines.map((l, i) => ({ id: items[i]!.id, ...l, marginPct: bigOrNull(l.marginPct) })),
+  };
+}
 
 export function computeCommercialTotals(input: {
   items: ItemLike[];
@@ -62,71 +99,24 @@ export function computeCommercialTotals(input: {
   taxPct: Dec;
   shippingCharged: Dec;
 }): QuoteCommercialTotals {
-  const lines: CommercialLine[] = input.items.map((it) => {
-    const gross = roundMoney(D(it.quantity).times(D(it.unitPrice)));
-    const discount = roundMoney(pctOf(gross, it.discountPct || '0'));
-    return {
-      id: it.id,
-      description: it.description,
-      unit: it.unit,
-      quantity: it.quantity,
-      unitPrice: toDec(it.unitPrice),
-      discountPct: it.discountPct || '0',
-      gross: toDec(gross),
-      discount: toDec(discount),
-      net: toDec(gross.minus(discount)),
-    };
+  const raw = callJson<RawCommercial>(core.commercialTotalsJson, {
+    items: input.items.map(numbers),
+    globalDiscountPct: input.globalDiscountPct,
+    taxPct: input.taxPct,
+    shippingCharged: input.shippingCharged,
   });
-  const subtotal = sum(lines.map((l) => l.net));
-  const lineDiscounts = sum(lines.map((l) => l.discount));
-  const globalDiscount = roundMoney(pctOf(subtotal, input.globalDiscountPct || '0'));
-  const taxableBase = subtotal.minus(globalDiscount);
-  const tax = roundMoney(pctOf(taxableBase, input.taxPct || '0'));
-  const shipping = roundMoney(D(input.shippingCharged || '0'));
-  return {
-    lines,
-    subtotal: toDec(subtotal),
-    lineDiscounts: toDec(lineDiscounts),
-    globalDiscount: toDec(globalDiscount),
-    taxableBase: toDec(taxableBase),
-    tax: toDec(tax),
-    shipping: toDec(shipping),
-    total: toDec(taxableBase.plus(tax).plus(shipping)),
-  };
+  return commercialFromCore(input.items, raw);
 }
 
 export function computeInternal(
   input: { items: QuoteItem[]; shippingCost: Dec; globalDiscountPct: Dec },
   totals: QuoteCommercialTotals,
 ): QuoteInternalCalculation {
-  const gFactor = new Big(1).minus(D(input.globalDiscountPct || '0').div(100));
-  const lines = input.items.map((it, i) => {
-    const cost = roundMoney(D(it.quantity).times(D(it.unitCost || '0')));
-    // ingreso de la línea después del descuento general prorrateado
-    const revenue = roundMoney(D(totals.lines[i]!.net).times(gFactor));
-    return {
-      id: it.id,
-      cost: toDec(cost),
-      revenue: toDec(revenue),
-      profit: toDec(revenue.minus(cost)),
-      marginPct: marginPct(revenue, cost),
-      belowCost: revenue.lt(cost),
-    };
+  const raw = callJson<RawInternal>(core.quoteInternalJson, {
+    quote: { items: input.items.map(numbers), shippingCost: input.shippingCost, globalDiscountPct: input.globalDiscountPct },
+    totals: { nets: totals.lines.map((l) => l.net), taxableBase: totals.taxableBase, shipping: totals.shipping },
   });
-  const goodsCost = sum(lines.map((l) => l.cost));
-  const shippingCost = roundMoney(D(input.shippingCost || '0'));
-  const revenueNet = D(totals.taxableBase).plus(D(totals.shipping));
-  const totalCost = goodsCost.plus(shippingCost);
-  return {
-    goodsCost: toDec(goodsCost),
-    shippingCost: toDec(shippingCost),
-    revenueNet: toDec(revenueNet),
-    profit: toDec(revenueNet.minus(totalCost)),
-    marginPct: marginPct(revenueNet, totalCost),
-    markupPct: markupPct(revenueNet, totalCost),
-    lines,
-    hasMissingCosts: input.items.some((it) => !it.unitCost || D(it.unitCost).lte(0)),
-  };
+  return internalFromCore(input.items, raw);
 }
 
 /** Devuelve la versión efectiva del presupuesto: la congelada si existe, si no la editable. */
@@ -161,27 +151,25 @@ export function effectiveQuote(q: Quote) {
 
 export function quoteTotals(q: Quote) {
   const e = effectiveQuote(q);
-  const totals = computeCommercialTotals(e);
-  return { totals, internal: computeInternal(e, totals) };
+  const raw = callJson<{ totals: RawCommercial; internal: RawInternal }>(core.quoteTotalsJson, {
+    items: e.items.map(numbers),
+    globalDiscountPct: e.globalDiscountPct,
+    taxPct: e.taxPct,
+    shippingCharged: e.shippingCharged,
+    shippingCost: e.shippingCost,
+  });
+  return { totals: commercialFromCore(e.items, raw.totals), internal: internalFromCore(e.items, raw.internal) };
 }
 
 export function validateQuote(q: Pick<Quote, 'items' | 'globalDiscountPct' | 'taxPct' | 'shippingCharged' | 'issueDate' | 'validUntil'>): string[] {
-  const errors: string[] = [];
-  if (q.items.length === 0) errors.push('Agregá al menos un producto o concepto.');
-  q.items.forEach((it, i) => {
-    const n = i + 1;
-    if (!it.description.trim()) errors.push(`Ítem ${n}: escribí una descripción.`);
-    if (D(it.quantity || '0').lte(0)) errors.push(`Ítem ${n}: la cantidad debe ser mayor que cero.`);
-    if (D(it.unitPrice || '0').lt(0)) errors.push(`Ítem ${n}: el precio no puede ser negativo.`);
-    const dp = D(it.discountPct || '0');
-    if (dp.lt(0) || dp.gt(100)) errors.push(`Ítem ${n}: el descuento debe estar entre 0 y 100 %.`);
+  return callJson<string[]>(core.validateQuoteJson, {
+    items: q.items.map((it) => ({ description: it.description, quantity: it.quantity, unitPrice: it.unitPrice, discountPct: it.discountPct })),
+    globalDiscountPct: q.globalDiscountPct,
+    taxPct: q.taxPct,
+    shippingCharged: q.shippingCharged,
+    issueDate: q.issueDate,
+    validUntil: q.validUntil,
   });
-  const g = D(q.globalDiscountPct || '0');
-  if (g.lt(0) || g.gt(100)) errors.push('El descuento general debe estar entre 0 y 100 %.');
-  if (D(q.taxPct || '0').lt(0)) errors.push('El impuesto no puede ser negativo.');
-  if (D(q.shippingCharged || '0').lt(0)) errors.push('El envío no puede ser negativo.');
-  if (q.validUntil && q.issueDate && q.validUntil < q.issueDate) errors.push('La validez no puede ser anterior a la fecha del presupuesto.');
-  return errors;
 }
 
 /** Transiciones manuales permitidas. Ningún estado cambia automáticamente. */

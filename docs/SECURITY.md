@@ -11,7 +11,7 @@
 
 | Amenaza | Control | Evidencia |
 |---|---|---|
-| Filtrar costos/márgenes/proveedores en el PDF | `PublicQuoteDocument` con allowlist + `assertPublicDocument`; generadores tipados para aceptar sólo ese modelo; ESLint impide que `src/privacy` importe datos o UI | `tests/unit/privacy.leak.test.ts` extrae texto, metadatos y **streams descomprimidos** del PDF con datos «trampa»; `tests/e2e/main-flow.spec.ts` analiza el PDF descargado desde la UI |
+| Filtrar costos/márgenes/proveedores en el PDF | `PublicQuoteDocument` armado en Rust (`crates/qm-core/src/privacy.rs`) con structs **sin** campos internos (serde descarta todo lo demás), allowlist verificada en Rust y de nuevo con `assertPublicDocument`; generadores tipados para aceptar sólo ese modelo; ESLint impide que `src/privacy` importe datos o UI | `tests/unit/privacy.leak.test.ts` extrae texto, metadatos y **streams descomprimidos** del PDF con datos «trampa»; `tests/e2e/main-flow.spec.ts` analiza el PDF descargado desde la UI; `tests/rust/privacy.parity.test.ts` y las pruebas de `privacy.rs` buscan valores «canario» en miles de documentos |
 | Filtrar en WhatsApp o en la URL `wa.me` | Mensaje construido desde el documento público | Pruebas unitarias y e2e sobre el texto y la URL decodificada |
 | Nombre de archivo revelador | `Presupuesto-<número>.pdf`, caracteres saneados (sin path traversal) | Prueba unitaria |
 | Metadatos del PDF | Sólo título (número), asunto genérico, autor (nombre comercial) y creador «QuoteMaker» | Prueba unitaria sobre `getMetadata()` |
@@ -30,7 +30,7 @@
 
 ## Compartir productos y redes sociales
 
-- Lo que se comparte de un producto sale de `buildPublicProduct` (`src/privacy/publicProduct.ts`), una **allowlist**: nombre, descripción, unidad, precio de venta (opcional), nombre del negocio y links a redes (opcional). `assertPublicProduct` rechaza cualquier clave extra. Pruebas en `tests/unit/sales-share.test.ts` y e2e verifican que costo, margen, proveedor, SKU y notas no aparecen.
+- Lo que se comparte de un producto sale de `buildPublicProduct` (`src/privacy/publicProduct.ts`, armado en Rust), una **allowlist**: nombre, descripción, unidad, precio de venta (opcional), nombre del negocio y links a redes (opcional). `assertPublicProduct` rechaza cualquier clave extra. Pruebas en `tests/unit/sales-share.test.ts` y e2e verifican que costo, margen, proveedor, SKU y notas no aparecen.
 - Los links a Instagram, Facebook y TikTok se normalizan y **sólo** se aceptan dominios de cada red (`src/privacy/social.ts`).
 - Las fotos se re-codifican en el dispositivo (WebP, máx. 1280 px), lo que descarta metadatos EXIF (ubicación, cámara). Los videos se comparten tal cual: si tienen metadatos de ubicación, los conserva el archivo original.
 - Videos: tabla local `productVideos`, no se sincronizan ni se incluyen en el respaldo.

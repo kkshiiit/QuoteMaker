@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { SyncProvider, useSync } from '../sync/controller';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -9,34 +9,61 @@ import { APP_NAME, Icon, Wordmark, type IconName } from './components/Icon';
 import { requestRouteFocus, ToastProvider } from './components/ui';
 import { Welcome } from './components/Welcome';
 import { ModeSwitch, PaletteSwatches } from './components/QuickTheme';
-import { usePrefs } from './hooks';
+import { useCoreReady, usePrefs } from './hooks';
 import { applyTheme, resolveTheme } from './theme/theme';
+import { initCore } from '../wasm/core';
 
+/** Aviso si el núcleo de cálculo no pudo cargarse (navegador sin WebAssembly, archivo dañado…). */
+function CoreUnavailable() {
+  return (
+    <div role="alert" className="card">
+      <h1>No se pudo cargar el motor de cálculo</h1>
+      <p>Esta pantalla necesita el motor de costos y precios. Recargá la página; si sigue pasando, actualizá el navegador.</p>
+      <button type="button" className="btn btn-primary" onClick={() => location.reload()}>
+        Recargar
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Pantalla con carga diferida que además espera al núcleo de cálculo (Rust → WebAssembly).
+ * El chunk de la pantalla y el .wasm se descargan en paralelo; mientras tanto se ve el armazón.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function page(load: () => Promise<{ default: ComponentType<any> }>) {
+  return lazy(async () => {
+    const [mod, ok] = await Promise.all([load(), initCore().then(() => true, () => false)]);
+    return ok ? mod : { default: CoreUnavailable };
+  });
+}
+
+// El inicio se dibuja sin esperar al núcleo: los importes que dependen de él aparecen al cargarlo.
 const Dashboard = lazy(() => import('./pages/Dashboard'));
-const Products = lazy(() => import('./pages/Products'));
-const ProductDetail = lazy(() => import('./pages/ProductDetail'));
-const Costs = lazy(() => import('./pages/Costs'));
-const PurchaseEdit = lazy(() => import('./pages/PurchaseEdit'));
-const ExpenseEdit = lazy(() => import('./pages/ExpenseEdit'));
-const Quotes = lazy(() => import('./pages/Quotes'));
-const QuoteEdit = lazy(() => import('./pages/QuoteEdit'));
-const QuoteDocument = lazy(() => import('./pages/QuoteDocument'));
-const Sales = lazy(() => import('./pages/Sales'));
-const SaleEdit = lazy(() => import('./pages/SaleEdit'));
-const More = lazy(() => import('./pages/More'));
-const Customers = lazy(() => import('./pages/Customers'));
-const Suppliers = lazy(() => import('./pages/Suppliers'));
-const Overheads = lazy(() => import('./pages/Overheads'));
-const Categories = lazy(() => import('./pages/Categories'));
-const Stats = lazy(() => import('./pages/Stats'));
-const Personalize = lazy(() => import('./pages/Personalize'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage'));
-const BackupPage = lazy(() => import('./pages/BackupPage'));
-const CloudPage = lazy(() => import('./pages/CloudPage'));
-const About = lazy(() => import('./pages/About'));
-const Stock = lazy(() => import('./pages/Stock'));
-const ExpensesPanel = lazy(() => import('./pages/ExpensesPanel'));
-const ShippingPage = lazy(() => import('./pages/ShippingPage'));
+const Products = page(() => import('./pages/Products'));
+const ProductDetail = page(() => import('./pages/ProductDetail'));
+const Costs = page(() => import('./pages/Costs'));
+const PurchaseEdit = page(() => import('./pages/PurchaseEdit'));
+const ExpenseEdit = page(() => import('./pages/ExpenseEdit'));
+const Quotes = page(() => import('./pages/Quotes'));
+const QuoteEdit = page(() => import('./pages/QuoteEdit'));
+const QuoteDocument = page(() => import('./pages/QuoteDocument'));
+const Sales = page(() => import('./pages/Sales'));
+const SaleEdit = page(() => import('./pages/SaleEdit'));
+const More = page(() => import('./pages/More'));
+const Customers = page(() => import('./pages/Customers'));
+const Suppliers = page(() => import('./pages/Suppliers'));
+const Overheads = page(() => import('./pages/Overheads'));
+const Categories = page(() => import('./pages/Categories'));
+const Stats = page(() => import('./pages/Stats'));
+const Personalize = page(() => import('./pages/Personalize'));
+const SettingsPage = page(() => import('./pages/SettingsPage'));
+const BackupPage = page(() => import('./pages/BackupPage'));
+const CloudPage = page(() => import('./pages/CloudPage'));
+const About = page(() => import('./pages/About'));
+const Stock = page(() => import('./pages/Stock'));
+const ExpensesPanel = page(() => import('./pages/ExpensesPanel'));
+const ShippingPage = page(() => import('./pages/ShippingPage'));
 
 function ThemeApplier() {
   const [prefs] = usePrefs();
@@ -60,19 +87,15 @@ const PRIMARY: Array<{ to: string; label: string; icon: IconName; end?: boolean 
   { to: '/clientes', label: 'Clientes', icon: 'users' },
 ];
 
-/** Barra inferior (móvil), como en el diseño de referencia. */
-const BOTTOM: Array<{ to: string; label: string; icon: IconName; end?: boolean }> = [
-  ...PRIMARY,
-  { to: '/gastos', label: 'Gastos', icon: 'wallet' },
-  { to: '/costos/calculadora', label: 'Calc.', icon: 'calculator' },
-];
+/** Barra inferior (móvil): sólo los 4 destinos más usados. El resto está en el menú ☰. */
+const BOTTOM = PRIMARY;
 
 /** Herramientas del día a día (menú lateral). */
 const TOOLS: Array<{ to: string; label: string; icon: IconName }> = [
-  { to: '/presupuestos', label: 'Presupuestos', icon: 'file' },
-  { to: '/stock', label: 'Stock', icon: 'layers' },
   { to: '/gastos', label: 'Panel de gastos', icon: 'wallet' },
   { to: '/costos/calculadora', label: 'Calculadora de precios', icon: 'calculator' },
+  { to: '/presupuestos', label: 'Presupuestos', icon: 'file' },
+  { to: '/stock', label: 'Stock', icon: 'layers' },
   { to: '/envios', label: 'Envíos', icon: 'route' },
 ];
 
@@ -222,11 +245,14 @@ function SyncDot() {
 
 /** Avisos (stock bajo) y pedidos por entregar, con contador. */
 function TopActions() {
+  // Los saldos los suma el núcleo (WebAssembly): hasta que carga, los contadores no se muestran.
+  const coreReady = useCoreReady();
   const counts = useLiveQuery(async () => {
+    if (!coreReady) return undefined;
     const [products, moves, sales] = await Promise.all([db.products.filter((p) => !p.archived && !!p.trackStock).toArray(), db.stockMoves.toArray(), db.sales.toArray()]);
     const b = stockBalances(moves);
     return { low: products.filter((p) => productStock(p, b).low).length, orders: sales.filter((x) => saleStatus(x) === 'confirmado').length };
-  }, []);
+  }, [coreReady]);
   return (
     <div className="topbar-actions">
       <Link to="/stock?filtro=bajo" className="btn btn-icon btn-ghost icon-badge" aria-label={`Avisos de stock bajo: ${counts?.low ?? 0}`}>

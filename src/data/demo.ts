@@ -3,6 +3,7 @@
  * Se cargan con las mismas funciones de negocio que usa la UI.
  */
 import { addDays } from '../domain/quote';
+import { initCore } from '../wasm/core';
 import type { Customer, Product, Sale, Supplier } from '../domain/types';
 import { db } from './db';
 import { newId, todayIso } from './defaults';
@@ -34,6 +35,7 @@ export async function isDatabaseEmpty(): Promise<boolean> {
 }
 
 export async function loadDemoData(): Promise<void> {
+  await initCore(); // los costos y precios de ejemplo se calculan con el núcleo
   const today = todayIso();
   const d = (n: number) => addDays(today, -n);
   const s = await getSettings();

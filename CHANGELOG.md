@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [1.3.0] — 2026-12-06
+
+### Cambiado
+- **Interfaz rehecha desde cero según el mockup:** barra inferior con 4 accesos grandes (Inicio, Productos, Pedidos, Clientes); Gastos y Calculadora en el menú; escala tipográfica más legible (base 16 px); bienvenida ilustrada con tres pantallas deslizables (quieta con «reducir movimiento»).
+- **Núcleo de cálculo en Rust (WebAssembly):** todas las cuentas de dinero (prorrateo, costeo, precios, presupuestos, ventas, stock, envíos y períodos) y el armado de los documentos públicos (presupuesto, recibo y producto compartido) corren en `crates/qm-core`. Los resultados son idénticos a la versión anterior (comparados en decenas de miles de casos). Los documentos públicos se arman con tipos que no tienen campos internos y se verifican dos veces (Rust y TypeScript).
+- La interfaz se dibuja sin esperar al núcleo; los importes del inicio muestran «…» hasta que carga.
+- Se quitó `big.js` de la app; el núcleo pesa 355 KB (111 KB comprimido).
+
+### Agregado
+- **Datos protegidos:** almacenamiento persistente, aviso de respaldo cada 14 días cuando no hay nube y estado del último respaldo.
+- Guía para actualizar el APK con firma fija sin perder datos.
+
+### Corregido
+- Textos que no entraban: listas con «…», buscadores con ayuda corta, filtros en fila pareja, plurales, montos y códigos sin partir.
+- Casillas de los filtros a todo el ancho.
+
+### Seguridad
+- Dependencias sin vulnerabilidades conocidas (`npm audit`: 0; crates de Rust revisadas con RustSec): DOMPurify 3.5.1 (lo usa jsPDF), cross-spawn 7.1.2, terser 5.51.4, tar 8.1.3 y glob 15.0.0.
+
 ## [1.2.0] — 2026-11-18
 
 ### Agregado
@@ -18,7 +37,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 - **Eliminar con confirmación** clientes, productos, proveedores, categorías, gastos generales, ventas y pedidos (devuelve el stock), presupuestos en borrador y compras/gastos anulados. El foco inicial queda en «Cancelar»; los históricos se conservan.
 - **Tema al instante:** tocar un modo o paleta cambia toda la app (con Deshacer); cambio rápido en el menú; paletas de firma Rosé, Arena y cacao, Salvia y Glicina en claro y oscuro.
-- **Skin del mockup:** compacto, vidrio translúcido, grilla de 3 columnas, botón flotante «+» único por pantalla, animaciones suaves (respetan «reducir movimiento»), el foco nunca queda tapado por barras fijas.
+- **Interfaz rehecha desde cero según el mockup:** fondo liso, tarjetas blancas con borde fino (sin vidrio ni desenfoque), títulos serif, barra inferior pegada al borde con la sección activa en rosa, grilla de 3 columnas, botón «+» único en listas, «Agregar gasto» al final de la lista, botones de guardar al final del contenido (nunca tapan campos), controles de 24 px o más y animaciones suaves que respetan «reducir movimiento».
+
+- **Datos protegidos:** se pide almacenamiento persistente al navegador; aviso en el Inicio para hacer un respaldo (sin nube, cada 14 días, posponible); estado y fecha del último respaldo en Respaldo.
+- **APK con firma fija** (secretos de GitHub): las versiones nuevas se instalan encima sin perder datos.
 
 ### Corregido
 - Los diálogos dentro de un formulario ya no envían el formulario de fondo.

@@ -38,6 +38,8 @@ const ROUTES = [
 ];
 
 async function axe(page: import('@playwright/test').Page, where: string) {
+  // Medir con la pantalla quieta: sin transiciones de tema ni animaciones de entrada en curso.
+  await page.waitForFunction(() => !document.documentElement.classList.contains('theme-anim') && document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity), null, { timeout: 5000 }).catch(() => undefined);
   const r = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'] }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   const summary = r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`);
   expect(summary, `violaciones axe en ${where}`).toEqual([]);
@@ -279,6 +281,8 @@ test('seguridad: la Content-Security-Policy está activa y no bloquea ninguna fu
   expect(csp).toContain("default-src 'self'");
   expect(csp).toContain("object-src 'none'");
   expect(csp).not.toContain("'unsafe-eval'");
+  // Sólo se habilita compilar WebAssembly (núcleo en Rust), nunca eval() de JavaScript.
+  expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'");
   for (const r of ROUTES) {
     await page.goto(`/#${r}`);
     await expect(page.locator('#page-title')).toBeVisible();
@@ -301,4 +305,29 @@ test('seguridad: la Content-Security-Policy está activa y no bloquea ninguna fu
   expect(blocked).toBe(true);
   const unexpected = violations.filter((v) => !v.includes('example.org'));
   expect(unexpected, 'violaciones de CSP o errores de página').toEqual([]);
+});
+
+test.describe('núcleo de cálculo lento (WebAssembly)', () => {
+  // El service worker podría servir el .wasm desde su caché: se bloquea para poder demorarlo.
+  test.use({ serviceWorkers: 'block' });
+
+  test('el inicio se dibuja sin errores y completa los importes cuando carga el núcleo', async ({ page }) => {
+    await loadDemo(page);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    await page.route('**/*.wasm', async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Hola, Taller Aurora' })).toBeVisible();
+    await expect(page.locator('[aria-busy="true"]').first()).toBeVisible();
+    release();
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.getByText(/\$\s?[\d.]+,\d{2}/).first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

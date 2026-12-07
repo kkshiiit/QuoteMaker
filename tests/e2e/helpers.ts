@@ -30,6 +30,8 @@ export async function loadDemo(page: Page) {
 
 /** Navega usando la UI real: sidebar en escritorio, barra inferior / "Más" en móvil. */
 export async function nav(page: Page, label: string) {
+  // La app se dibuja recién cuando carga el núcleo en WebAssembly: esperar a que haya navegación.
+  await page.locator('nav.sidebar:visible, nav.bottom-nav:visible').first().waitFor();
   const sidebar = page.locator('nav.sidebar');
   if (await sidebar.isVisible()) {
     await sidebar.getByRole('link', { name: label, exact: true }).click();

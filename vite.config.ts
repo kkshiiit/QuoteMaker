@@ -10,7 +10,8 @@ import pkg from './package.json' with { type: 'json' };
  * Content-Security-Policy sólo en el build de producción (el servidor de desarrollo inyecta
  * scripts inline de HMR). Los scripts inline propios se permiten por hash, no con 'unsafe-inline'.
  * connect-src limita la red a la propia app y a Supabase: un script inyectado no podría enviar
- * datos a otro servidor.
+ * datos a otro servidor. 'wasm-unsafe-eval' permite compilar WebAssembly (el núcleo en Rust) sin
+ * habilitar eval() de JavaScript.
  */
 function contentSecurityPolicy(): Plugin {
   return {
@@ -24,7 +25,7 @@ function contentSecurityPolicy(): Plugin {
         );
         const csp = [
           "default-src 'self'",
-          `script-src 'self' ${hashes.join(' ')}`.trim(),
+          `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(' ')}`.trim(),
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: blob:",
           "media-src 'self' blob:",
@@ -70,7 +71,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,wasm}'],
         // Dependencias opcionales de jsPDF que QuoteMaker no usa (html(), SVG, sanitizado HTML)
         globIgnores: ['**/html2canvas*.js', '**/purify*.js', '**/index.es-*.js'],
         navigateFallback: 'index.html',
@@ -93,7 +94,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    include: ['tests/unit/**/*.test.{ts,tsx}', 'tests/integration/**/*.test.ts', 'tests/live/**/*.test.ts'],
+    include: ['tests/unit/**/*.test.{ts,tsx}', 'tests/integration/**/*.test.ts', 'tests/live/**/*.test.ts', 'tests/rust/**/*.test.ts'],
     setupFiles: ['tests/unit/setup.ts'],
     coverage: { provider: 'v8', include: ['src/domain/**', 'src/privacy/**', 'src/sync/**', 'src/data/**'] },
   },

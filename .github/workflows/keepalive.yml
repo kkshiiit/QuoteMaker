@@ -1,0 +1,39 @@
+name: Mantener activa la nube
+
+# El plan gratis de Supabase pausa un proyecto tras ~7 días sin actividad y, mientras está
+# pausado, la sincronización no funciona. Esta tarea hace una consulta mínima dos veces por
+# semana (clave pública; RLS no devuelve datos) para que el proyecto nunca llegue a pausarse.
+# Costo: cero (GitHub Actions gratis + plan gratis de Supabase).
+on:
+  schedule:
+    - cron: '17 13 * * 1,4' # lunes y jueves, 10:17 hora de Argentina
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Consulta mínima a Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configuración de la nube (presencia, nunca el valor)
+        env:
+          QM_CLOUD_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL || 'https://axqciidtmxuqzihhqgbj.supabase.co' }}
+          QM_CLOUD_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+          QM_CLOUD_COMBINED: ${{ secrets.NOMBRESECRETOQUOTEMAKER }}
+        run: bash scripts/cloud-env.sh
+      - name: Consultar (con reintentos)
+        run: |
+          if [ "${QM_CLOUD:-}" != "1" ]; then echo "::warning::Nube no configurada: nada que mantener activo."; exit 0; fi
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$QM_SUPABASE_URL/rest/v1/qm_records?select=record_id&limit=1" \
+              -H "apikey: $QM_SUPABASE_ANON_KEY" -H "Authorization: Bearer $QM_SUPABASE_ANON_KEY")
+            echo "Intento $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::Supabase no respondió (¿proyecto pausado?). Reactivalo en supabase.com/dashboard → proyecto → Restore."
+          exit 1

@@ -40,6 +40,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: ./.github/actions/rust-wasm
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
@@ -58,6 +59,10 @@ jobs:
       - name: Prueba en vivo contra Supabase real (sólo con nube configurada)
         if: env.QM_CLOUD == '1'
         run: npm run test:live
+        env:
+          QM_LIVE_EMAIL_A: ${{ secrets.QM_LIVE_EMAIL_A }}
+          QM_LIVE_EMAIL_B: ${{ secrets.QM_LIVE_EMAIL_B }}
+          QM_LIVE_PASSWORD: ${{ secrets.QM_LIVE_PASSWORD }}
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Pruebas e2e (Playwright + axe; Chromium, Firefox, WebKit)
@@ -82,6 +87,21 @@ jobs:
           path: dist
           retention-days: 14
 
+  rust:
+    name: Rust · núcleo (fmt, clippy, pruebas, WASM y paridad con big.js)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: ./.github/actions/rust-wasm
+      - run: npm ci
+      - name: Formato, clippy, pruebas nativas y paridad WASM ↔ big.js
+        run: npm run test:rust
+
   android:
     name: Android · APK, lint y unit tests
     runs-on: ubuntu-latest
@@ -99,6 +119,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
+      - uses: ./.github/actions/rust-wasm
       - run: npm ci
       - name: Configuración de la nube (presencia, nunca el valor)
         env:
@@ -198,7 +219,7 @@ jobs:
   release:
     name: Publicar APK en GitHub Releases
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
-    needs: [web, android, android-emulator]
+    needs: [web, rust, android, android-emulator]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -239,7 +260,7 @@ jobs:
     name: Publicar la web en GitHub Pages
     # Sólo desde main (push o disparo manual), después de que todas las pruebas pasaron.
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [web, android, android-emulator]
+    needs: [web, rust, android, android-emulator]
     runs-on: ubuntu-latest
     permissions:
       pages: write
