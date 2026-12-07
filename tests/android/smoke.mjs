@@ -189,13 +189,17 @@ if (phase === 'phase1') {
   }
   // Al volver del selector nativo, Android puede recrear la actividad (y el WebView): reconectar.
   await ensurePage();
-  await withPage(() => page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')));
-  await go('#/personalizacion');
-  await page.getByText('Oscuro', { exact: true }).dispatchEvent('click');
-  await sleep(600);
-  shot('14-personalizacion-oscuro');
-  await page.getByText('Claro', { exact: true }).dispatchEvent('click');
-  await go('#/');
+  // Tema como una unidad: Android puede recrear el WebView unos segundos después de volver del
+  // selector, aun con la página ya reconectada; en ese caso se repite entero.
+  await withPage(async () => {
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    await goOnce('#/personalizacion');
+    await page.getByText('Oscuro', { exact: true }).dispatchEvent('click');
+    await sleep(600);
+    shot('14-personalizacion-oscuro');
+    await page.getByText('Claro', { exact: true }).dispatchEvent('click');
+    await goOnce('#/');
+  });
 }
 
 if (phase === 'phase2') {
