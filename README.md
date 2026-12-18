@@ -28,16 +28,14 @@ Compras, gastos, ventas y presupuestos en PDF o WhatsApp, en la compu o en el te
 
 ---
 
-<table><tr><td width="55%"><img src="docs/media/gifs/01-navegacion.gif" alt="Recorrido por la app: inicio, productos, costos, presupuestos y estadísticas" width="100%"></td><td>
-
 ### Uso
+
+<p align="center"><img src="docs/media/gifs/recorrido-android.gif" alt="Recorrido por la app en Android: inicio, productos, costos, presupuestos, documento y estadísticas" width="300"></p>
 
 1. Cargás tus **compras y gastos** (viajes, combustible, envíos, embalaje).
 2. La app calcula el **costo real** de cada producto y te sugiere un **precio con el margen que buscás**.
 3. Armás un **presupuesto** con tus productos y lo mandás en **PDF o WhatsApp**.
 4. El cliente ve solo precios y condiciones: **tus costos nunca salen de la app**.
-
-</td></tr></table>
 
 **QuoteMaker** es una herramienta **privada** para tu negocio. Los clientes no tienen cuentas ni acceso: son contactos tuyos. Nada se manda ni cambia de estado sin que vos lo hagas.
 

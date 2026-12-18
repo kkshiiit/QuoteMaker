@@ -27,16 +27,14 @@ Purchases, expenses, sales and quotes as PDF or WhatsApp, on your computer or ph
 
 ---
 
-<table><tr><td width="55%"><img src="docs/media/gifs/01-navegacion.gif" alt="App tour: home, products, costs, quotes and statistics" width="100%"></td><td>
-
 ### Use
+
+<p align="center"><img src="docs/media/gifs/recorrido-android.gif" alt="App tour on Android: home, products, costs, quotes, document and statistics" width="300"></p>
 
 1. Record your **purchases and expenses** (travel, fuel, shipping, packaging).
 2. The app works out each product's **real cost** and suggests a **price for your target margin**.
 3. Build a **quote** from your products and send it as **PDF or WhatsApp**.
 4. The customer only sees prices and terms: **your costs never leave the app**.
-
-</td></tr></table>
 
 **QuoteMaker** is a **private** tool for your business. Customers have no accounts or access, and nothing is sent or changes status unless you do it.
 
