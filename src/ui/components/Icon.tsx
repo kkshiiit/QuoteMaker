@@ -89,36 +89,41 @@ export function Icon({ name, label, className }: { name: IconName; label?: strin
   );
 }
 
-export const APP_NAME = 'Chediek Home';
+export const APP_NAME = 'QuoteMaker';
 
 /**
- * Marca Chediek Home: una casa de líneas suaves con puerta en arco, sobre una insignia
- * redondeada. Toma el color de acento del tema (funciona en claro, oscuro y pasteles).
- */
-/**
- * Logotipo tipográfico «CH · CHEDIEK HOME» (monograma serif con el nombre en versalitas
- * cruzando las letras), como en el diseño de referencia. Hereda el color del texto.
+ * Logotipo tipográfico «QM · QUOTEMAKER» (monograma serif con el nombre en versalitas
+ * cruzando las letras). Hereda el color del texto.
  */
 export function Wordmark({ size = 34, className = '' }: { size?: number; className?: string }) {
   return (
     <span className={`wordmark ${className}`} style={{ fontSize: size }} role="img" aria-label={APP_NAME}>
       <span className="wm-ch" aria-hidden="true">
-        CH
+        QM
       </span>
       <span className="wm-name" aria-hidden="true">
-        CHEDIEK HOME
+        QUOTEMAKER
       </span>
     </span>
   );
 }
 
+/**
+ * Sello de la familia Shitakoi: un sello hanko rojo, apenas girado, con una etiqueta de
+ * precio dibujada en línea. Es el mismo dibujo del ícono de la app (docs/brand/shitakoi).
+ */
 export function LogoMark({ size = 32, title }: { size?: number; title?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
-      <rect width="64" height="64" rx="18" fill="var(--accent, #1f6f43)" />
-      <path d="M50 27.2 32 13 14 27.2V48a3 3 0 0 0 3 3h30a3 3 0 0 0 3-3z" fill="none" stroke="var(--on-accent, #fff)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M26 51V40a6 6 0 0 1 12 0v11" fill="none" stroke="var(--on-accent, #fff)" strokeWidth="5" strokeLinecap="round" />
-      
+    <svg width={size} height={size} viewBox="12 12 84 84" role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
+      <g transform="rotate(-4 54 54)">
+        <rect x="15" y="15" width="78" height="78" rx="11.7" fill="#d7263d" />
+        <rect x="21.63" y="21.63" width="64.74" height="64.74" rx="6.435" fill="none" stroke="#f7f1e5" strokeWidth="2.028" />
+        <g transform="translate(29.82 29.82) scale(1.0075)" fill="none" stroke="#f7f1e5" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M25.5 7.5 H40.5 V22.5 L23 40 L8 25 Z" />
+          <circle cx="33.6" cy="14.4" r="2.5" />
+          <path d="M17.2 25.4 L22.6 30.8 M20.6 22 L26 27.4" strokeWidth="2.8" />
+        </g>
+      </g>
     </svg>
   );
 }

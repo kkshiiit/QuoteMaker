@@ -52,7 +52,7 @@ export async function generateQuotePdf(doc: PublicQuoteDocument, opts: PdfOption
     title: pdfSafe(`Presupuesto ${doc.number}`),
     subject: 'Presupuesto comercial',
     author: pdfSafe(doc.business.name),
-    creator: 'Chediek Home',
+    creator: 'QuoteMaker',
     keywords: '',
   });
 

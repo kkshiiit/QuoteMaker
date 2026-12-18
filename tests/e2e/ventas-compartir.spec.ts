@@ -1,5 +1,5 @@
 /**
- * Chediek Home: historial de ventas (local / online / por cliente), compartir productos con
+ * QuoteMaker: historial de ventas (local / online / por cliente), compartir productos con
  * fotos y redes sociales sin filtrar datos internos, y temas con paletas pastel.
  */
 import { expect, test, type Page } from '@playwright/test';

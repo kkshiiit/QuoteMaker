@@ -190,7 +190,7 @@ export function Welcome() {
       </div>
       <div className="welcome-body">
         <h1 id="welcome-title" className="sr-only">
-          Chediek Home
+          QuoteMaker
         </h1>
         <Wordmark size={92} className="welcome-mark w-in w-in-1" />
         <hr className="welcome-rule w-in w-in-2" />

@@ -1,4 +1,6 @@
-// Rasteriza los SVG de marca a PNG con Chromium (Playwright). Sin servicios externos.
+// Rasteriza los SVG de marca a PNG. El ícono actual es el sello de la familia Shitakoi
+// (docs/brand/shitakoi); los SVG de Chediek Home quedan como historia.
+// Antes: rasterizaba los SVG de marca a PNG con Chromium (Playwright). Sin servicios externos.
 // Uso: node scripts/render-brand.mjs
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -6,16 +8,16 @@ import { dirname } from 'node:path';
 
 const brand = (f) => readFileSync(new URL(`../docs/brand/${f}`, import.meta.url), 'utf8');
 const jobs = [
-  ['logo-mark.svg', 'public/icons/icon-192.png', 192, 192],
-  ['logo-mark.svg', 'public/icons/icon-512.png', 512, 512],
-  ['icon-maskable.svg', 'public/icons/icon-maskable-512.png', 512, 512],
-  ['logo-mark.svg', 'public/apple-touch-icon.png', 180, 180],
-  ['logo-mark.svg', 'docs/brand/png/favicon-32.png', 32, 32],
-  ['logo-mark.svg', 'docs/brand/png/favicon-16.png', 16, 16],
-  ['logo-mark.svg', 'docs/brand/png/logo-mark-1024.png', 1024, 1024],
+  ['shitakoi/icono-familia-claro.svg', 'public/icons/icon-192.png', 192, 192],
+  ['shitakoi/icono-familia-claro.svg', 'public/icons/icon-512.png', 512, 512],
+  ['shitakoi/icono-maskable.svg', 'public/icons/icon-maskable-512.png', 512, 512],
+  ['shitakoi/icono-familia-claro.svg', 'public/apple-touch-icon.png', 180, 180],
+  ['shitakoi/icono-familia-claro.svg', 'docs/brand/png/favicon-32.png', 32, 32],
+  ['shitakoi/icono-familia-claro.svg', 'docs/brand/png/favicon-16.png', 16, 16],
+  ['shitakoi/icono-familia-claro.svg', 'docs/brand/png/logo-mark-1024.png', 1024, 1024],
   ['logo-horizontal-light.svg', 'docs/brand/png/logo-horizontal-light.png', 1200, 256],
   ['logo-horizontal-dark.svg', 'docs/brand/png/logo-horizontal-dark.png', 1200, 256, '#121314'],
-  ['icon-maskable.svg', 'docs/brand/png/android-foreground-432.png', 432, 432],
+  ['shitakoi/ic_launcher_foreground.svg', 'docs/brand/png/android-foreground-432.png', 432, 432],
 ];
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
@@ -28,10 +30,10 @@ for (const [src, out, w, h, bg] of jobs) {
 }
 // Splash Android (2732×2732, marca centrada sobre fondo de la app)
 await page.setViewportSize({ width: 2732, height: 2732 });
-await page.setContent(`<html><body style="margin:0;background:#f6f5f1;display:grid;place-items:center;height:2732px">${brand('logo-mark.svg').replace('<svg ', '<svg width="560" height="560" ')}</body></html>`);
+await page.setContent(`<html><body style="margin:0;background:#f7f1e5;display:grid;place-items:center;height:2732px">${brand('shitakoi/icono-familia-claro.svg').replace('<svg ', '<svg width="560" height="560" ')}</body></html>`);
 mkdirSync('docs/brand/png', { recursive: true });
 await page.screenshot({ path: 'docs/brand/png/splash-2732.png' });
-await page.setContent(`<html><body style="margin:0;background:#121314;display:grid;place-items:center;height:2732px">${brand('logo-mark-dark.svg').replace('<svg ', '<svg width="560" height="560" ')}</body></html>`);
+await page.setContent(`<html><body style="margin:0;background:#151312;display:grid;place-items:center;height:2732px">${brand('shitakoi/icono-familia-oscuro.svg').replace('<svg ', '<svg width="560" height="560" ')}</body></html>`);
 await page.screenshot({ path: 'docs/brand/png/splash-dark-2732.png' });
 // Concepts board
 await page.setViewportSize({ width: 900, height: 320 });
