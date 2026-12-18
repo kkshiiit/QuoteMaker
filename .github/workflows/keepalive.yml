@@ -1,12 +1,15 @@
 name: Mantener activa la nube
 
 # El plan gratis de Supabase pausa un proyecto tras ~7 días sin actividad y, mientras está
-# pausado, la sincronización no funciona. Esta tarea hace una consulta mínima dos veces por
-# semana (clave pública; RLS no devuelve datos) para que el proyecto nunca llegue a pausarse.
+# pausado, la sincronización no funciona. Esta tarea hace una consulta mínima todos los días
+# con la clave pública para que el proyecto nunca llegue a pausarse.
+# La clave pública (rol anon) no tiene permiso sobre qm_records (la migración se lo quita a
+# propósito), así que la base responde "permission denied" (código 42501). Esa respuesta
+# viene de Postgres, o sea que la base está despierta y la consulta cuenta como actividad.
 # Costo: cero (GitHub Actions gratis + plan gratis de Supabase).
 on:
   schedule:
-    - cron: '17 13 * * 1,4' # lunes y jueves, 10:17 hora de Argentina
+    - cron: '17 13 * * *' # todos los días, 10:17 hora de Argentina (GitHub suele atrasarlo)
   workflow_dispatch:
 
 permissions:
@@ -29,10 +32,16 @@ jobs:
         run: |
           if [ "${QM_CLOUD:-}" != "1" ]; then echo "::warning::Nube no configurada: nada que mantener activo."; exit 0; fi
           for i in 1 2 3; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "$QM_SUPABASE_URL/rest/v1/qm_records?select=record_id&limit=1" \
-              -H "apikey: $QM_SUPABASE_ANON_KEY" -H "Authorization: Bearer $QM_SUPABASE_ANON_KEY")
+            code=$(curl -s -o respuesta.json -w '%{http_code}' "$QM_SUPABASE_URL/rest/v1/qm_records?select=record_id&limit=1" \
+              -H "apikey: $QM_SUPABASE_ANON_KEY" -H "Authorization: Bearer $QM_SUPABASE_ANON_KEY") || code=000
             echo "Intento $i: HTTP $code"
+            # 200: la base devolvió filas (o ninguna). 401/403 con código 42501: Postgres
+            # contestó "permission denied" para el rol anon, o sea que la base está activa.
             [ "$code" = "200" ] && exit 0
+            if { [ "$code" = "401" ] || [ "$code" = "403" ]; } && grep -q '"42501"' respuesta.json; then
+              echo "La base respondió (permiso denegado para la clave pública, como se espera)."
+              exit 0
+            fi
             sleep 20
           done
           echo "::error::Supabase no respondió (¿proyecto pausado?). Reactivalo en supabase.com/dashboard → proyecto → Restore."
