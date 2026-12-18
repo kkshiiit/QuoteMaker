@@ -23,6 +23,11 @@ async function seed(page) {
   });
   await page.goto(BASE);
   await page.reload();
+  // Primera apertura: pasar la presentación de bienvenida («Comenzar»).
+  const start = page.getByRole('button', { name: 'Comenzar' });
+  await start.waitFor({ timeout: 30000 });
+  await start.click();
+  await start.waitFor({ state: 'detached' });
   await page.getByRole('button', { name: 'Probar con datos de ejemplo' }).click();
   await page.getByRole('heading', { name: 'Hola, Taller Aurora' }).waitFor({ timeout: 30000 });
   await page.getByRole('heading', { name: 'Primeros pasos' }).waitFor({ state: 'detached', timeout: 30000 });
