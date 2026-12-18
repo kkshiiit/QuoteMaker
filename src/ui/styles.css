@@ -1,4 +1,4 @@
-/* Chediek Home — base estructural + interfaz según el mockup de referencia (más abajo). */
+/* QuoteMaker — base estructural + interfaz según el mockup de referencia (más abajo). */
 :root {
   --bg: #f6f5f1;
   --surface: #ffffff;
@@ -1565,7 +1565,7 @@ textarea.input {
   font-size: 0.8rem;
 }
 
-/* ---------- Encabezado móvil: ☰ · CH · avisos ---------- */
+/* ---------- Encabezado móvil: ☰ · QM · avisos ---------- */
 .topbar {
   display: grid;
   grid-template-columns: 96px 1fr 96px;
@@ -1626,7 +1626,7 @@ textarea.input {
   }
 }
 
-/* Monograma CH · CHEDIEK HOME */
+/* Monograma QM · QUOTEMAKER */
 .wordmark {
   position: relative;
   display: inline-grid;

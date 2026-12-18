@@ -258,7 +258,7 @@ export default function QuoteDocument() {
               </div>
             </div>
             <p className="small muted" style={{ marginTop: 8 }}>
-              Chediek Home no envía nada por su cuenta: WhatsApp se abre con el texto cargado y vos decidís si enviarlo.
+              QuoteMaker no envía nada por su cuenta: WhatsApp se abre con el texto cargado y vos decidís si enviarlo.
             </p>
           </section>
         </aside>

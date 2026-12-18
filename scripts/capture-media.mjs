@@ -23,6 +23,11 @@ async function seed(page) {
   });
   await page.goto(BASE);
   await page.reload();
+  // Primera apertura: pasar la presentación de bienvenida («Comenzar»).
+  const start = page.getByRole('button', { name: 'Comenzar' });
+  await start.waitFor({ timeout: 30000 });
+  await start.click();
+  await start.waitFor({ state: 'detached' });
   await page.getByRole('button', { name: 'Probar con datos de ejemplo' }).click();
   await page.getByRole('heading', { name: 'Hola, Taller Aurora' }).waitFor({ timeout: 30000 });
   await page.getByRole('heading', { name: 'Primeros pasos' }).waitFor({ state: 'detached', timeout: 30000 });
@@ -104,7 +109,6 @@ for (const [suffix, opts] of [
   await page.getByText('Oscuro', { exact: true }).click();
   await sleep(300);
   await shot('13-personalizacion-vista-previa');
-  await page.getByRole('button', { name: 'Aplicar' }).click();
   await go(page, '/');
   await shot('14-inicio-oscuro-terracota');
   await go(page, '/ventas');
@@ -192,6 +196,8 @@ await record('05-crear-presupuesto', async (p) => {
 });
 await record('06-personalizar-tema', async (p) => {
   await go(p, '/personalizacion');
+  await p.getByRole('tab', { name: 'Clásicos' }).click();
+  await sleep(500);
   for (const t of ['Océano', 'Ciruela']) {
     await p.getByText(t, { exact: true }).click();
     await sleep(700);
@@ -203,9 +209,7 @@ await record('06-personalizar-tema', async (p) => {
     await sleep(700);
   }
   await p.getByText('Oscuro', { exact: true }).click();
-  await sleep(800);
-  await p.getByRole('button', { name: 'Aplicar' }).click();
-  await sleep(1200);
+  await sleep(2000);
 });
 await record('07-registrar-venta', async (p) => {
   await go(p, '/ventas');

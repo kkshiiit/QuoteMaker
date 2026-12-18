@@ -1,4 +1,10 @@
-# Identidad visual de Chediek Home
+# Identidad visual de QuoteMaker
+
+**Ícono actual:** el sello de la familia Shitakoi 下恋, un sello hanko rojo con una etiqueta de precio dibujada en línea. Está en [`shitakoi/`](shitakoi/LEEME.md) y lo usan el ícono de Android, la PWA, el favicon y la pantalla de inicio. Para regenerar los PNG: `node scripts/render-brand.mjs` y `node scripts/render-android.mjs`.
+
+Lo que sigue es la identidad anterior, de cuando la app se llamaba Chediek Home. Queda como historia.
+
+## Identidad anterior: Chediek Home
 
 ![Tres conceptos de logo](png/concepts.png)
 

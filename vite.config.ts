@@ -54,8 +54,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Chediek Home',
-        short_name: 'Chediek Home',
+        name: 'QuoteMaker',
+        short_name: 'QuoteMaker',
         description: 'Costos reales, precios, ventas y presupuestos privados para tu negocio.',
         lang: 'es',
         start_url: './',

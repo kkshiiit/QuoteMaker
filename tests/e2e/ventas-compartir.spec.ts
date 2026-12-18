@@ -1,5 +1,5 @@
 /**
- * Chediek Home: historial de ventas (local / online / por cliente), compartir productos con
+ * QuoteMaker: historial de ventas (local / online / por cliente), compartir productos con
  * fotos y redes sociales sin filtrar datos internos, y temas con paletas pastel.
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -157,8 +157,8 @@ test('personalización: tocar una paleta la aplica al instante a toda la app, en
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-pastel', 'true');
   // Volver a la paleta de la casa y deshacer
-  await page.getByRole('tab', { name: 'Chediek' }).click();
-  await page.getByText('Rosé Chediek', { exact: true }).click();
+  await page.getByRole('tab', { name: 'QuoteMaker' }).click();
+  await page.getByText('Rosé', { exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-pastel', 'false');
   await page.getByRole('button', { name: 'Deshacer' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-pastel', 'true');

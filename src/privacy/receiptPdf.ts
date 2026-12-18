@@ -19,7 +19,7 @@ export async function generateReceiptPdf(doc: PublicReceipt, opts: PdfOptions = 
   const muted: [number, number, number] = [96, 96, 104];
   const pageBottom = 297 - 22;
   let y = M;
-  pdf.setProperties({ title: pdfSafe(`${doc.kind} ${doc.number}`), subject: doc.kind === 'Recibo' ? 'Recibo de venta' : 'Pedido', author: pdfSafe(doc.business.name), creator: 'Chediek Home', keywords: '' });
+  pdf.setProperties({ title: pdfSafe(`${doc.kind} ${doc.number}`), subject: doc.kind === 'Recibo' ? 'Recibo de venta' : 'Pedido', author: pdfSafe(doc.business.name), creator: 'QuoteMaker', keywords: '' });
 
   pdf.setFillColor(...accent);
   pdf.rect(0, 0, W, 4, 'F');
