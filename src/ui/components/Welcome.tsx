@@ -1,6 +1,6 @@
 /**
  * Bienvenida inmersiva (primera apertura, base vacía): escena ilustrada en capas —ventana en
- * arco con luz, toallas tejidas, vela CH encendida y difusor— con movimiento suave, tres
+ * arco con luz, toallas tejidas, vela QM encendida y difusor— con movimiento suave, tres
  * pantallas para deslizar y «Comenzar». Toma los colores del tema (claro / oscuro / paletas) y
  * queda quieta si el sistema pide «reducir movimiento». Sin imágenes externas.
  */
@@ -79,13 +79,13 @@ function Scene() {
         <rect x="52" y="300" width="16" height="14" rx="3" fill="var(--surface)" stroke="var(--line)" strokeWidth="2" />
       </g>
 
-      {/* Vela CH en vaso, con resplandor */}
+      {/* Vela QM en vaso, con resplandor */}
       <g className="w-layer w-front">
         <circle className="w-halo" cx="152" cy="292" r="90" fill="url(#w-glow)" />
         <rect x="112" y="298" width="80" height="76" rx="14" fill="url(#w-glass)" stroke="var(--line)" strokeWidth="2" />
         <rect x="118" y="316" width="68" height="52" rx="10" fill="var(--surface)" />
         <text x="152" y="352" textAnchor="middle" className="w-candle-ch">
-          CH
+          QM
         </text>
         <path d="M152 316v-9" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" />
         <path className="w-flame2" d="M152 284c7 9 9 15 5 21-3 4-7 4-10 0-4-6-2-12 5-21z" fill="url(#w-flame)" />

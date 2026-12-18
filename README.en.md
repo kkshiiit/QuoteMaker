@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/png/logo-horizontal-dark.png">
-  <img src="docs/brand/png/logo-horizontal-light.png" alt="Chediek Home" width="360">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/banner-oscuro.png">
+  <img src="docs/media/banner.png" alt="QuoteMaker: real costs, healthy prices and quotes. An app by Shitakoi" width="100%">
 </picture>
 
 <br>
@@ -17,9 +17,9 @@
 **Work out the real cost of every product, price it with a healthy margin and send quotes that never show your costs.**<br>
 Purchases, expenses, sales and quotes as PDF or WhatsApp, on your computer or phone, even offline. The app UI is in Spanish.
 
-<a href="https://github.com/kkshiiit/QuoteMaker/releases/latest"><img src="https://img.shields.io/badge/Download_APK-Android-d7263d?style=for-the-badge&logo=android&logoColor=white" alt="Download the Chediek Home APK" height="44"></a>
+<a href="https://github.com/kkshiiit/QuoteMaker/releases/latest"><img src="https://img.shields.io/badge/Download_APK-Android-d7263d?style=for-the-badge&logo=android&logoColor=white" alt="Download the QuoteMaker APK" height="44"></a>
 &nbsp;
-<a href="https://kkshiiit.github.io/QuoteMaker/"><img src="https://img.shields.io/badge/Open_in_browser-Web-1b1b1b?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Chediek Home in the browser" height="44"></a>
+<a href="https://kkshiiit.github.io/QuoteMaker/"><img src="https://img.shields.io/badge/Open_in_browser-Web-1b1b1b?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open QuoteMaker in the browser" height="44"></a>
 &nbsp;
 <a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Buy_me_a_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Buy me a cafecito" height="44"></a>
 
@@ -38,7 +38,7 @@ Purchases, expenses, sales and quotes as PDF or WhatsApp, on your computer or ph
 
 </td></tr></table>
 
-**Chediek Home** (formerly QuoteMaker) is a **private** tool for your business. Customers have no accounts or access, and nothing is sent or changes status unless you do it.
+**QuoteMaker** is a **private** tool for your business. Customers have no accounts or access, and nothing is sent or changes status unless you do it.
 
 ## What it does
 
@@ -89,7 +89,7 @@ Docs (Spanish): [User guide](docs/USER_GUIDE.md) · [Installation](docs/INSTALLA
 
 ## Support
 
-Chediek Home is **free and open source**. If it helps you, you can buy me a cafecito:
+QuoteMaker is **free and open source**. If it helps you, you can buy me a cafecito:
 
 <a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Buy_me_a_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Buy me a cafecito" height="40"></a>
 
