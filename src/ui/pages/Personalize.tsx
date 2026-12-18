@@ -147,7 +147,7 @@ export default function Personalize() {
             <Icon name="refresh" />
             Deshacer
           </button>
-          <button className="btn btn-ghost" onClick={() => apply({ themeMode: 'system', paletteId: 'chediek', customAccent: null }, 'Rosé Chediek automático')}>
+          <button className="btn btn-ghost" onClick={() => apply({ themeMode: 'system', paletteId: 'chediek', customAccent: null }, 'Rosé automático')}>
             Restablecer
           </button>
         </div>

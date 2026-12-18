@@ -15,7 +15,7 @@ export interface Palette {
   /** Segundo tono para los brillos de fondo (estilo Spatial). */
   glow: string;
   /**
-   * Paleta de firma (Rosé Chediek): fondos y superficies propios y botones principales de
+   * Paleta de firma (Rosé): fondos y superficies propios y botones principales de
    * otro tono (marrón cacao en claro, rosa empolvado en oscuro), como en el diseño de referencia.
    */
   signature?: {
@@ -32,7 +32,7 @@ export interface Palette {
 export const PALETTES: Palette[] = [
   {
     id: 'chediek',
-    name: 'Rosé Chediek',
+    name: 'Rosé',
     accent: '#9a5b55',
     glow: '#e7b9b1',
     group: 'firma',
@@ -92,7 +92,7 @@ export const PALETTES: Palette[] = [
 ];
 
 export const PALETTE_GROUP_LABELS: Record<PaletteGroup, string> = {
-  firma: 'Chediek',
+  firma: 'QuoteMaker',
   clasicos: 'Clásicos',
   pasteles: '(+) Pasteles',
 };
