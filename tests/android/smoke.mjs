@@ -1,6 +1,7 @@
-// Conecta Playwright (API _android, vía adb) al WebView real de la app Android y verifica los flujos principales.
+// Conecta Playwright por CDP (socket de depuración del WebView, reenviado con adb) al WebView real de la
+// app Android y verifica los flujos principales.
 // Las capturas se toman con `adb screencap` (pantalla real del emulador, incluida la UI nativa).
-import { _android as android } from 'playwright';
+import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
@@ -15,8 +16,7 @@ const assert = (c, m) => {
 };
 
 const PKG = 'app.quotemaker.mobile';
-const [device] = await android.devices();
-if (!device) throw new Error('No hay dispositivo Android conectado por adb');
+const adb = (...args) => execFileSync('adb', args).toString().trim();
 /** Promesa con tope: una espera sin respuesta se vuelve un error con nombre, nunca una traba. */
 const within = (promise, ms, what) =>
   Promise.race([promise, sleep(ms).then(() => Promise.reject(new Error(`sin respuesta en ${ms / 1000} s: ${what}`)))]);
@@ -28,13 +28,45 @@ const within = (promise, ms, what) =>
  * la barra de navegación, apps que se actualizan). Si la app abre en ese momento, Android RELANZA la
  * actividad: se crea un WebView nuevo y el viejo queda vivo un rato, separado de la pantalla (mide
  * 0×0 px) hasta que se destruye. Los dos WebView comparten el mismo socket de depuración, y
- * `webView.page()` de Playwright devuelve siempre la primera página del contexto: la vieja.
+ * `webView.page()` de la API _android de Playwright devuelve siempre la primera página: la vieja.
  * Así la prueba manejaba una página invisible que (1) mide 0 px de ancho y «desborda», o (2) se
  * cierra sola más tarde, en cualquier paso. Por eso se toma el contexto del socket y se elige la
  * página que de verdad está en pantalla (visible y con ancho), y se vuelve a elegir si deja de estarlo.
+ *
+ * La conexión se hace a mano (pid de la app → socket → `adb forward` → CDP) en lugar de con
+ * `device.webView()`: esa API descubre los WebView sondeando `ps` y, si un sondeo falla una vez o lee
+ * el proceso antes de que tenga nombre, deja de verlo para siempre (así se colgaba la fase 2).
  */
+let browser = null;
 let context = null;
 let page = null;
+let forwarded = null;
+/** Conecta por CDP al socket de depuración del proceso actual de la app. Cada paso falla con su motivo. */
+async function connect() {
+  const pid = adb('shell', 'pidof', PKG).split(/\s+/)[0];
+  if (!pid) throw new Error('la app no está corriendo');
+  const socket = `webview_devtools_remote_${pid}`;
+  if (!adb('shell', 'cat', '/proc/net/unix').includes(`@${socket}`)) throw new Error(`el WebView (pid ${pid}) todavía no abrió su socket de depuración`);
+  if (forwarded) execFileSync('adb', ['forward', '--remove', `tcp:${forwarded}`], { stdio: 'ignore' });
+  forwarded = adb('forward', 'tcp:0', `localabstract:${socket}`);
+  let ws = `ws://127.0.0.1:${forwarded}/devtools/browser`;
+  try {
+    const version = await within(fetch(`http://127.0.0.1:${forwarded}/json/version`).then((r) => r.json()), 10_000, '/json/version');
+    if (version.webSocketDebuggerUrl) ws = version.webSocketDebuggerUrl.replace(/^ws:\/\/[^/]+/, `ws://127.0.0.1:${forwarded}`);
+  } catch {
+    // Sin /json/version: el WebView igual atiende el CDP del navegador en /devtools/browser.
+  }
+  const b = await within(chromium.connectOverCDP(ws, { isWebView: true, noDefaults: true }), 30_000, 'conectar por CDP');
+  b.on('disconnected', () => {
+    if (browser === b) {
+      browser = null;
+      context = null;
+    }
+  });
+  browser = b;
+  context = b.contexts()[0];
+  if (!context) throw new Error('el WebView no expuso ningún contexto');
+}
 /** En pantalla = visible y con ancho. El WebView viejo de una actividad relanzada mide 0×0 px. */
 const isLive = async (p) => {
   try {
@@ -48,12 +80,7 @@ async function attach() {
   let last = null;
   for (let i = 1; Date.now() < deadline; i++) {
     try {
-      if (!context) {
-        const webview = await device.webView({ pkg: PKG }, { timeout: 30_000 });
-        const first = await within(webview.page(), 30_000, 'conectar al WebView');
-        context = first.context();
-        context.once('close', () => (context = null));
-      }
+      if (!context) await connect();
       const pages = context.pages();
       for (const p of pages) {
         if (await isLive(p)) {
@@ -65,7 +92,11 @@ async function attach() {
       last = new Error(`ninguna de las ${pages.length} páginas del WebView está en pantalla`);
     } catch (e) {
       last = e;
+      // Conexión nueva en el próximo intento (la vieja puede ser de un proceso o socket que ya no está).
+      const b = browser;
+      browser = null;
       context = null;
+      b?.close().catch(() => {});
     }
     if (i % 5 === 0) {
       console.log(`Buscando el WebView en pantalla: ${String(last).split('\n')[0]}`);
@@ -305,4 +336,5 @@ if (phase === 'phase2') {
   assert(/Aceptado/.test(accepted), 'el estado manual "Aceptado" persiste');
   shot('15-presupuestos-tras-reinicio');
 }
-await device.close();
+// La conexión CDP mantiene vivo el proceso de Node: se sale explícitamente (sin cerrar la app).
+process.exit(0);
