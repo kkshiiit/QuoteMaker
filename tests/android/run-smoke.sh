@@ -30,6 +30,21 @@ adb shell settings put global transition_animation_scale 0 || true
 adb shell settings put global animator_duration_scale 0 || true
 adb install -r -g "$APK"
 
+# Esperar a que Android termine lo que hace después del arranque (difusiones de inicio, overlays de
+# la barra de navegación, apps del sistema que se actualizan). Si la app abre en medio de eso, Android
+# relanza su actividad y deja un WebView viejo fuera de pantalla (ver smoke.mjs). Se espera a que las
+# difusiones terminen y a que el registro pase 8 s sin cambios de configuración (tope: 90 s).
+timeout 120 adb shell am wait-for-broadcast-idle >/dev/null 2>&1 || echo "Aviso: wait-for-broadcast-idle no terminó"
+SETTLE='wm_relaunch|configuration_changed|OverlayManager.*(setEnabled|setHighestPriority)|am_kill .*,change '
+last=-1; quiet=0
+for s in $(seq 1 90); do
+  n=$(grep -c -E "$SETTLE" "$OUT/logcat.txt" || true)
+  if [ "$n" = "$last" ]; then quiet=$((quiet + 1)); else quiet=0; last=$n; fi
+  [ "$quiet" -ge 8 ] && break
+  sleep 1
+done
+echo "Sistema estable tras ${s} s (${last} cambios de configuración vistos)"
+
 launch() {
   adb shell am start -W -n "$PKG/.MainActivity"
   sleep 3
