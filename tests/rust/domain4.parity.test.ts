@@ -92,7 +92,9 @@ const moves = (g: G, n: number): StockMove[] =>
     qty: g.signed(3),
   })) as unknown as StockMove[];
 
-describe('paso 4: Rust idéntico a la implementación TS anterior', () => {
+// Miles de casos por prueba: en los runners de GitHub cada una tarda de 2 a 5 s, pegada al tope
+// de 5 s de Vitest, y fallaba sola cuando el runner venía lento. Es trabajo de CPU, no una espera.
+describe('paso 4: Rust idéntico a la implementación TS anterior', { timeout: 30_000 }, () => {
   it('presupuestos (totales comerciales, internos, efectivos y validación): 4.000 casos', () => {
     const g = gen(41);
     for (let i = 0; i < 4000; i++) {

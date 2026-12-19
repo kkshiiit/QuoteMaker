@@ -1,6 +1,7 @@
-// Conecta Playwright (API _android, vía adb) al WebView real de la app Android y verifica los flujos principales.
+// Conecta Playwright por CDP (socket de depuración del WebView, reenviado con adb) al WebView real de la
+// app Android y verifica los flujos principales.
 // Las capturas se toman con `adb screencap` (pantalla real del emulador, incluida la UI nativa).
-import { _android as android } from 'playwright';
+import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
@@ -14,37 +15,169 @@ const assert = (c, m) => {
   console.log(`✓ ${m}`);
 };
 
-const [device] = await android.devices();
-if (!device) throw new Error('No hay dispositivo Android conectado por adb');
-// Tras un arranque en frío el sistema puede recrear el WebView: siempre se toma el actual.
-// El socket de depuración del WebView puede tardar en publicarse tras un arranque en frío:
-// hasta 3 intentos, trayendo la actividad al frente entre uno y otro.
+const PKG = 'app.quotemaker.mobile';
+const adb = (...args) => execFileSync('adb', args).toString().trim();
+/** Promesa con tope: una espera sin respuesta se vuelve un error con nombre, nunca una traba. */
+const within = (promise, ms, what) =>
+  Promise.race([promise, sleep(ms).then(() => Promise.reject(new Error(`sin respuesta en ${ms / 1000} s: ${what}`)))]);
+
+/*
+ * Por qué hace falta elegir la página.
+ *
+ * Justo después del arranque del emulador, Android sigue aplicando cambios del sistema (overlays de
+ * la barra de navegación, apps que se actualizan). Si la app abre en ese momento, Android RELANZA la
+ * actividad: se crea un WebView nuevo y el viejo queda vivo un rato, separado de la pantalla (mide
+ * 0×0 px) hasta que se destruye. Los dos WebView comparten el mismo socket de depuración, y
+ * `webView.page()` de la API _android de Playwright devuelve siempre la primera página: la vieja.
+ * Así la prueba manejaba una página invisible que (1) mide 0 px de ancho y «desborda», o (2) se
+ * cierra sola más tarde, en cualquier paso. Por eso se toma el contexto del socket y se elige la
+ * página que de verdad está en pantalla (visible y con ancho), y se vuelve a elegir si deja de estarlo.
+ *
+ * La conexión se hace a mano (pid de la app → socket → `adb forward` → CDP) en lugar de con
+ * `device.webView()`: esa API descubre los WebView sondeando `ps` y, si un sondeo falla una vez o lee
+ * el proceso antes de que tenga nombre, deja de verlo para siempre (así se colgaba la fase 2).
+ */
+/**
+ * Android también puede cerrar el proceso entero de la app en medio de la prueba: en el emulador recién
+ * arrancado, Google Play Services se reinicia y Android cierra las apps que usan su proveedor de
+ * fuentes (el WebView lo usa). Se ve en el registro como «depends on provider …FontsProvider in dying
+ * proc com.google.android.gms.persistent». En ese caso se vuelve a abrir la app enseguida.
+ */
+class AppNotRunning extends Error {}
+let browser = null;
+let context = null;
+let page = null;
+let forwarded = null;
+/** Conecta por CDP al socket de depuración del proceso actual de la app. Cada paso falla con su motivo. */
+async function connect() {
+  let pid = '';
+  try {
+    pid = adb('shell', 'pidof', PKG).split(/\s+/)[0];
+  } catch {
+    // pidof sale con error si no hay proceso.
+  }
+  if (!pid) throw new AppNotRunning('la app no está abierta');
+  const socket = `webview_devtools_remote_${pid}`;
+  if (!adb('shell', 'cat', '/proc/net/unix').includes(`@${socket}`)) throw new Error(`el WebView (pid ${pid}) todavía no abrió su socket de depuración`);
+  if (forwarded) execFileSync('adb', ['forward', '--remove', `tcp:${forwarded}`], { stdio: 'ignore' });
+  forwarded = adb('forward', 'tcp:0', `localabstract:${socket}`);
+  let ws = `ws://127.0.0.1:${forwarded}/devtools/browser`;
+  try {
+    const version = await within(fetch(`http://127.0.0.1:${forwarded}/json/version`).then((r) => r.json()), 10_000, '/json/version');
+    if (version.webSocketDebuggerUrl) ws = version.webSocketDebuggerUrl.replace(/^ws:\/\/[^/]+/, `ws://127.0.0.1:${forwarded}`);
+  } catch {
+    // Sin /json/version: el WebView igual atiende el CDP del navegador en /devtools/browser.
+  }
+  const b = await within(chromium.connectOverCDP(ws, { isWebView: true, noDefaults: true }), 30_000, 'conectar por CDP');
+  b.on('disconnected', () => {
+    if (browser === b) {
+      browser = null;
+      context = null;
+    }
+  });
+  browser = b;
+  context = b.contexts()[0];
+  if (!context) throw new Error('el WebView no expuso ningún contexto');
+}
+/** En pantalla = visible y con ancho. El WebView viejo de una actividad relanzada mide 0×0 px. */
+const isLive = async (p) => {
+  try {
+    return await within(p.evaluate(() => document.visibilityState === 'visible' && innerWidth > 0), 5_000, 'evaluate');
+  } catch {
+    return false;
+  }
+};
 async function attach() {
-  let last;
-  for (let i = 1; i <= 3; i++) {
+  const deadline = Date.now() + 90_000;
+  let last = null;
+  for (let i = 1; Date.now() < deadline; i++) {
     try {
-      const webview = await device.webView({ pkg: 'app.quotemaker.mobile' }, { timeout: 30_000 });
-      const p = await webview.page();
-      await p.waitForSelector('#page-title', { timeout: 30_000 });
-      return p;
+      if (!context) await connect();
+      const pages = context.pages();
+      for (const p of pages) {
+        if (await isLive(p)) {
+          if (pages.length > 1) console.log(`El WebView tiene ${pages.length} páginas (Android relanzó la actividad): se usa la que está en pantalla.`);
+          await p.waitForSelector('#page-title', { timeout: 30_000 });
+          return p;
+        }
+      }
+      last = new Error(`ninguna de las ${pages.length} páginas del WebView está en pantalla`);
     } catch (e) {
       last = e;
-      console.log(`No se encontró el WebView (intento ${i}/3): ${String(e).split('\n')[0]}`);
-      execFileSync('adb', ['shell', 'am', 'start', '-n', 'app.quotemaker.mobile/.MainActivity']);
-      await new Promise((r) => setTimeout(r, 3000));
+      // Conexión nueva en el próximo intento (la vieja puede ser de un proceso o socket que ya no está).
+      const b = browser;
+      browser = null;
+      context = null;
+      b?.close().catch(() => {});
     }
+    if (last instanceof AppNotRunning) {
+      console.log('La app no estaba abierta (Android la cerró): se vuelve a abrir.');
+      execFileSync('adb', ['shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`], { stdio: 'ignore' });
+    } else if (i % 5 === 0) {
+      console.log(`Buscando el WebView en pantalla: ${String(last).split('\n')[0]}`);
+      execFileSync('adb', ['shell', 'am', 'start', '-n', `${PKG}/.MainActivity`]);
+    }
+    await sleep(2000);
   }
   throw last;
 }
-let page = await attach();
-/** Ejecuta fn; si el WebView fue recreado («has been closed»), se reconecta y reintenta una vez. */
+page = await attach();
+/** Datos para entender un fallo: tamaño real del WebView, foco de ventanas y sockets de depuración. */
+async function diag(where) {
+  const sh = (args) => {
+    try {
+      return execFileSync('adb', ['shell', ...args]).toString().trim();
+    } catch (e) {
+      return `(error: ${String(e).split('\n')[0]})`;
+    }
+  };
+  let metrics = '(sin página)';
+  try {
+    metrics = JSON.stringify(
+      await Promise.race([
+        page.evaluate(() => ({
+          url: location.href,
+          visible: document.visibilityState,
+          inner: [innerWidth, innerHeight],
+          client: [document.documentElement.clientWidth, document.documentElement.clientHeight],
+          scrollW: document.documentElement.scrollWidth,
+          vv: visualViewport ? [visualViewport.width, visualViewport.height, visualViewport.scale] : null,
+          dpr: devicePixelRatio,
+          screen: [screen.width, screen.height],
+          focus: document.activeElement?.tagName,
+        })),
+        sleep(5000).then(() => '(evaluate sin respuesta en 5 s)'),
+      ]),
+    );
+  } catch (e) {
+    metrics = `(error: ${String(e).split('\n')[0]})`;
+  }
+  console.log(`[diag ${new Date().toISOString()}] ${where}: ${metrics}`);
+  console.log(`[diag] ventana: ${sh(['dumpsys', 'window']).split('\n').filter((l) => /mCurrentFocus|mFocusedApp/.test(l)).join(' | ')}`);
+  console.log(`[diag] sockets: ${sh(['cat', '/proc/net/unix']).split('\n').filter((l) => /devtools_remote/.test(l)).map((l) => l.trim().split(/\s+/).pop()).join(' ')}`);
+}
+class StalePage extends Error {}
+const isStale = (e) => e instanceof StalePage || /has been closed|Target page, context or browser has been closed/.test(String(e));
+/** Si la página dejó de estar en pantalla (Android relanzó la actividad), toma la nueva. */
+const ensurePage = async () => {
+  if (await isLive(page)) return;
+  console.log('La página ya no está en pantalla (Android relanzó la actividad): se toma la nueva.');
+  await diag('página fuera de pantalla');
+  page = await attach();
+};
+/**
+ * Ejecuta fn como una unidad sobre la página en pantalla. Si en el medio Android relanza la actividad
+ * (la página se cierra o queda fuera de pantalla), se toma la página nueva y se repite la unidad una vez.
+ * Un error de la app (un desborde real, un texto que falta) no se repite: falla.
+ */
 async function withPage(fn) {
+  await ensurePage();
   try {
     return await fn();
   } catch (e) {
-    if (!/has been closed|Target page, context or browser has been closed/.test(String(e))) throw e;
-    console.log('El WebView fue recreado por el sistema: reconectando…');
-    await sleep(1500);
+    if (!isStale(e)) throw e;
+    console.log(`La página dejó de estar en pantalla durante el paso: ${String(e).split('\n')[0]}`);
+    await diag('página cerrada');
     page = await attach();
     return fn();
   }
@@ -68,17 +201,6 @@ const settle = async (title) => {
   await sleep(700);
 };
 const go = (hash) => withPage(() => goOnce(hash));
-/** Comprueba que la página siga viva; si el sistema recreó el WebView, se reconecta. */
-const ensurePage = async () => {
-  try {
-    await page.evaluate(() => 1);
-  } catch (e) {
-    if (!/closed/.test(String(e))) throw e;
-    console.log('El WebView fue recreado por el sistema: reconectando…');
-    await sleep(1500);
-    page = await attach();
-  }
-};
 const goOnce = async (hash) => {
   const prev = await page.evaluate(() => document.querySelector('#page-title')?.textContent ?? '');
   await page.evaluate((h) => (location.hash = h), hash);
@@ -91,6 +213,8 @@ const goOnce = async (hash) => {
 };
 /** Desborde horizontal persistente: se mide hasta 3 veces; uno transitorio (reflow) no cuenta, uno real sí. */
 const noOverflow = async (where) => {
+  // Un WebView de 0 px de ancho no es la app desbordando: es la página vieja, fuera de pantalla.
+  if (!(await isLive(page))) throw new StalePage(`la página quedó fuera de pantalla en ${where}`);
   let o = 0;
   for (let i = 0; i < 3; i++) {
     o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -106,6 +230,7 @@ const noOverflow = async (where) => {
         .map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} (${Math.round(e.getBoundingClientRect().right)}px)`);
     });
     console.log(`Elementos que desbordan en ${where}: ${culprits.join(' | ')}`);
+    await diag(`desborde en ${where}`);
   }
   assert(o <= 1, `sin scroll horizontal en ${where} (${o}px)`);
 };
@@ -113,16 +238,27 @@ const noOverflow = async (where) => {
 if (phase === 'phase1') {
   assert((await page.evaluate(() => navigator.userAgent)).includes('Android'), 'se ejecuta dentro del WebView de Android');
   assert(await page.evaluate(() => !!window.Capacitor?.isNativePlatform?.()), 'Capacitor reporta plataforma nativa');
-  await page.getByRole('button', { name: 'Comenzar' }).waitFor({ timeout: 30_000 });
-  shot('00-bienvenida');
-  await page.getByRole('button', { name: 'Comenzar' }).dispatchEvent('click');
-  await page.getByRole('button', { name: 'Probar con datos de ejemplo' }).waitFor({ timeout: 30_000 });
-  shot('01-inicio-vacio');
-  await page.getByRole('button', { name: 'Probar con datos de ejemplo' }).dispatchEvent('click');
-  await page.getByRole('heading', { name: 'Hola, Taller Aurora' }).waitFor({ timeout: 30_000 });
-  await page.getByRole('heading', { name: 'Primeros pasos' }).waitFor({ state: 'detached', timeout: 60_000 });
-  await sleep(800);
-  shot('02-inicio');
+  // Bienvenida → datos de ejemplo. Retomable: si Android relanza la actividad en el medio, la app
+  // vuelve a abrir y este paso sigue desde donde haya quedado (los datos ya guardados se conservan).
+  await withPage(async () => {
+    const comenzar = page.getByRole('button', { name: 'Comenzar' });
+    const ejemplo = page.getByRole('button', { name: 'Probar con datos de ejemplo' });
+    const hola = page.getByRole('heading', { name: 'Hola, Taller Aurora' });
+    await comenzar.or(ejemplo).or(hola).first().waitFor({ timeout: 30_000 });
+    if (await comenzar.isVisible()) {
+      shot('00-bienvenida');
+      await comenzar.dispatchEvent('click');
+      await ejemplo.or(hola).first().waitFor({ timeout: 30_000 });
+    }
+    if (await ejemplo.isVisible()) {
+      shot('01-inicio-vacio');
+      await ejemplo.dispatchEvent('click');
+    }
+    await hola.waitFor({ timeout: 30_000 });
+    await page.getByRole('heading', { name: 'Primeros pasos' }).waitFor({ state: 'detached', timeout: 60_000 });
+    await sleep(800);
+    shot('02-inicio');
+  });
   for (const [hash, name] of [
     ['#/productos', '03-productos'],
     ['#/costos/compras', '04-compras'],
@@ -215,4 +351,5 @@ if (phase === 'phase2') {
   assert(/Aceptado/.test(accepted), 'el estado manual "Aceptado" persiste');
   shot('15-presupuestos-tras-reinicio');
 }
-await device.close();
+// La conexión CDP mantiene vivo el proceso de Node: se sale explícitamente (sin cerrar la app).
+process.exit(0);

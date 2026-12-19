@@ -1,0 +1,100 @@
+name: Android · estabilidad del emulador
+
+# Corre la prueba de humo de Android muchas veces en paralelo, cada una en un emulador nuevo,
+# para medir si es estable. Corre a mano (Actions → este flujo → Run workflow) o cuando cambia
+# este archivo. No publica nada ni guarda capturas en el repositorio.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'Cuántas corridas en paralelo (1 a 20)'
+        required: false
+        default: '10'
+  push:
+    branches: [releases]
+    paths: ['.github/workflows/android-stress.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-stress-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: APK de prueba
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: ./.github/actions/rust-wasm
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stress-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 3
+      - id: m
+        env:
+          RUNS: ${{ inputs.runs || '10' }}
+        run: |
+          n=$(( RUNS < 1 ? 1 : (RUNS > 20 ? 20 : RUNS) ))
+          echo "matrix=$(seq -s, 1 "$n" | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
+
+  emulator:
+    name: Corrida ${{ matrix.n }}
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        n: ${{ fromJSON(needs.apk.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: stress-apk
+          path: apk
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulador (API 34) + prueba de humo
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash tests/android/run-smoke.sh apk/app-debug.apk android-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stress-evidence-${{ matrix.n }}
+          path: android-evidence
+          retention-days: 3
