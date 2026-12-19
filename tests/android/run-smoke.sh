@@ -8,6 +8,23 @@ OUT=${2:-android-evidence}
 mkdir -p "$OUT"
 
 adb wait-for-device
+
+# Registro del sistema durante toda la prueba: si algo falla, se muestran las líneas útiles.
+adb logcat -c || true
+adb logcat -v threadtime -b main,system,events > "$OUT/logcat.txt" 2>/dev/null &
+LOGCAT_PID=$!
+report() {
+  code=$?
+  kill "$LOGCAT_PID" 2>/dev/null || true
+  if [ "$code" -ne 0 ]; then
+    echo "::group::Diagnóstico: registro del sistema (filtrado)"
+    grep -E -i "wm_relaunch|relaunch|config changes|wm_on_(create|destroy|restart)_called|am_proc_died|am_kill|lowmemorykiller|lmkd|render process|renderer|FATAL|ANR in|overlaymanager|navbar|Capacitor" "$OUT/logcat.txt" \
+      | grep -v -E "Capacitor/Console" | tail -250 || true
+    echo "::endgroup::"
+  fi
+}
+trap report EXIT
+
 adb shell settings put global window_animation_scale 0 || true
 adb shell settings put global transition_animation_scale 0 || true
 adb shell settings put global animator_duration_scale 0 || true
@@ -18,14 +35,15 @@ launch() {
   sleep 3
 }
 
+# Tope por fase: si algo se traba (sin error), la prueba falla con su diagnóstico en vez de colgarse.
 launch
-node tests/android/smoke.mjs phase1 "$OUT"
+timeout 420 node tests/android/smoke.mjs phase1 "$OUT"
 
 # Persistencia: cerrar la app por completo y volver a abrir
 adb shell am force-stop "$PKG"
 sleep 2
 launch
-node tests/android/smoke.mjs phase2 "$OUT"
+timeout 300 node tests/android/smoke.mjs phase2 "$OUT"
 
 { echo "APK: $(stat -c%s "$APK") bytes"; adb shell dumpsys package "$PKG" | grep -E "versionName|targetSdk|minSdk"; } | tee "$OUT/package-info.txt"
 echo "Prueba de humo Android OK"

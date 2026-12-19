@@ -37,6 +37,40 @@ async function attach() {
   throw last;
 }
 let page = await attach();
+/** Datos para entender un fallo: tamaño real del WebView, foco de ventanas y sockets de depuración. */
+async function diag(where) {
+  const sh = (args) => {
+    try {
+      return execFileSync('adb', ['shell', ...args]).toString().trim();
+    } catch (e) {
+      return `(error: ${String(e).split('\n')[0]})`;
+    }
+  };
+  let metrics = '(sin página)';
+  try {
+    metrics = JSON.stringify(
+      await Promise.race([
+        page.evaluate(() => ({
+          url: location.href,
+          visible: document.visibilityState,
+          inner: [innerWidth, innerHeight],
+          client: [document.documentElement.clientWidth, document.documentElement.clientHeight],
+          scrollW: document.documentElement.scrollWidth,
+          vv: visualViewport ? [visualViewport.width, visualViewport.height, visualViewport.scale] : null,
+          dpr: devicePixelRatio,
+          screen: [screen.width, screen.height],
+          focus: document.activeElement?.tagName,
+        })),
+        sleep(5000).then(() => '(evaluate sin respuesta en 5 s)'),
+      ]),
+    );
+  } catch (e) {
+    metrics = `(error: ${String(e).split('\n')[0]})`;
+  }
+  console.log(`[diag ${new Date().toISOString()}] ${where}: ${metrics}`);
+  console.log(`[diag] ventana: ${sh(['dumpsys', 'window']).split('\n').filter((l) => /mCurrentFocus|mFocusedApp/.test(l)).join(' | ')}`);
+  console.log(`[diag] sockets: ${sh(['cat', '/proc/net/unix']).split('\n').filter((l) => /devtools_remote/.test(l)).map((l) => l.trim().split(/\s+/).pop()).join(' ')}`);
+}
 /** Ejecuta fn; si el WebView fue recreado («has been closed»), se reconecta y reintenta una vez. */
 async function withPage(fn) {
   try {
@@ -44,6 +78,7 @@ async function withPage(fn) {
   } catch (e) {
     if (!/has been closed|Target page, context or browser has been closed/.test(String(e))) throw e;
     console.log('El WebView fue recreado por el sistema: reconectando…');
+    await diag('página cerrada');
     await sleep(1500);
     page = await attach();
     return fn();
@@ -75,6 +110,7 @@ const ensurePage = async () => {
   } catch (e) {
     if (!/closed/.test(String(e))) throw e;
     console.log('El WebView fue recreado por el sistema: reconectando…');
+    await diag('página cerrada');
     await sleep(1500);
     page = await attach();
   }
@@ -106,6 +142,7 @@ const noOverflow = async (where) => {
         .map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} (${Math.round(e.getBoundingClientRect().right)}px)`);
     });
     console.log(`Elementos que desbordan en ${where}: ${culprits.join(' | ')}`);
+    await diag(`desborde en ${where}`);
   }
   assert(o <= 1, `sin scroll horizontal en ${where} (${o}px)`);
 };
