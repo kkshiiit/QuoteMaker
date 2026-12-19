@@ -37,14 +37,26 @@ const within = (promise, ms, what) =>
  * `device.webView()`: esa API descubre los WebView sondeando `ps` y, si un sondeo falla una vez o lee
  * el proceso antes de que tenga nombre, deja de verlo para siempre (así se colgaba la fase 2).
  */
+/**
+ * Android también puede cerrar el proceso entero de la app en medio de la prueba: en el emulador recién
+ * arrancado, Google Play Services se reinicia y Android cierra las apps que usan su proveedor de
+ * fuentes (el WebView lo usa). Se ve en el registro como «depends on provider …FontsProvider in dying
+ * proc com.google.android.gms.persistent». En ese caso se vuelve a abrir la app enseguida.
+ */
+class AppNotRunning extends Error {}
 let browser = null;
 let context = null;
 let page = null;
 let forwarded = null;
 /** Conecta por CDP al socket de depuración del proceso actual de la app. Cada paso falla con su motivo. */
 async function connect() {
-  const pid = adb('shell', 'pidof', PKG).split(/\s+/)[0];
-  if (!pid) throw new Error('la app no está corriendo');
+  let pid = '';
+  try {
+    pid = adb('shell', 'pidof', PKG).split(/\s+/)[0];
+  } catch {
+    // pidof sale con error si no hay proceso.
+  }
+  if (!pid) throw new AppNotRunning('la app no está abierta');
   const socket = `webview_devtools_remote_${pid}`;
   if (!adb('shell', 'cat', '/proc/net/unix').includes(`@${socket}`)) throw new Error(`el WebView (pid ${pid}) todavía no abrió su socket de depuración`);
   if (forwarded) execFileSync('adb', ['forward', '--remove', `tcp:${forwarded}`], { stdio: 'ignore' });
@@ -98,7 +110,10 @@ async function attach() {
       context = null;
       b?.close().catch(() => {});
     }
-    if (i % 5 === 0) {
+    if (last instanceof AppNotRunning) {
+      console.log('La app no estaba abierta (Android la cerró): se vuelve a abrir.');
+      execFileSync('adb', ['shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`], { stdio: 'ignore' });
+    } else if (i % 5 === 0) {
       console.log(`Buscando el WebView en pantalla: ${String(last).split('\n')[0]}`);
       execFileSync('adb', ['shell', 'am', 'start', '-n', `${PKG}/.MainActivity`]);
     }
