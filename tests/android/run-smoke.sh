@@ -16,6 +16,10 @@ LOGCAT_PID=$!
 report() {
   code=$?
   kill "$LOGCAT_PID" 2>/dev/null || true
+  # Siempre: qué le pasó al proceso de la app (relanzamientos, cierres, fallos), aunque la prueba pase.
+  echo "::group::Eventos del proceso de la app"
+  grep -E "(wm_relaunch|am_proc_died|am_proc_start|am_kill|am_crash|am_anr|FATAL|AndroidRuntime).*$PKG|$PKG.*(died|crash|Killing)" "$OUT/logcat.txt" | tail -40 || true
+  echo "::endgroup::"
   if [ "$code" -ne 0 ]; then
     echo "::group::Diagnóstico: registro del sistema (filtrado)"
     grep -E -i "wm_relaunch|relaunch|config changes|wm_on_(create|destroy|restart)_called|am_proc_died|am_kill|lowmemorykiller|lmkd|render process|renderer|FATAL|ANR in|overlaymanager|navbar|Capacitor" "$OUT/logcat.txt" \
