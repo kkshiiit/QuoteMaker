@@ -6,7 +6,15 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
 const [phase, out] = process.argv.slice(2);
-const shot = (name) => writeFileSync(`${out}/android-${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 }));
+const closeSystemDialogs = () => {
+  try {
+    execFileSync('adb', ['shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS'], { stdio: 'ignore' });
+  } catch {
+    // sin permiso o sin cartel: se sigue igual
+  }
+};
+// (No en la foto del selector para compartir: ese selector también es un cartel del sistema.)
+const shot = (name) => (name.includes('sharesheet') || closeSystemDialogs(), writeFileSync(`${out}/android-${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 })));
 // Clics como eventos DOM: el cálculo de viewport de Playwright sobre el WebView de Android es
 // inestable justo tras el arranque ("element is outside of the viewport"); se prueba la app, no el hit-testing.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
