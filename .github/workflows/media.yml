@@ -41,6 +41,14 @@ jobs:
         run: |
           curl -sf http://localhost:4173 >/dev/null || { npm run preview > preview2.log 2>&1 & for i in $(seq 1 60); do curl -sf http://localhost:4173 >/dev/null && break; sleep 1; done; }
           node scripts/capture-audit.mjs
+      - name: Publicar el recorrido de revisión en refs/auditoria/ultima (no es una rama; no entra en main)
+        if: always() && hashFiles('docs/media/auditoria/informe.json') != ''
+        continue-on-error: true
+        run: |
+          tmp=$(mktemp -d); cp -r docs/media/auditoria/. "$tmp"/
+          cd "$tmp" && git init -q && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Recorrido de revisión ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/auditoria/ultima
       - uses: actions/upload-artifact@v4
         if: always()
         with:

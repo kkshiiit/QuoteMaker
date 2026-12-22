@@ -102,7 +102,9 @@ async function inspect(page) {
     const wide = [];
     for (const el of document.querySelectorAll('main *')) {
       const r = el.getBoundingClientRect();
-      if (r.width && r.right > vw + 1 && getComputedStyle(el).position !== 'fixed') {
+      // Dentro de una tira con desplazamiento horizontal (pestañas, categorías) está bien que se salga.
+      const scroller = el.parentElement && ['auto', 'scroll'].includes(getComputedStyle(el.parentElement).overflowX);
+      if (r.width && r.right > vw + 1 && !scroller && getComputedStyle(el).position !== 'fixed') {
         // sólo el elemento más externo que se sale
         if (!el.parentElement || el.parentElement.getBoundingClientRect().right <= vw + 1) wide.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')} «${(el.textContent || '').trim().slice(0, 40)}»`);
       }
@@ -120,6 +122,7 @@ async function inspect(page) {
     const clipped = [];
     for (const el of document.querySelectorAll('main h1, main h2, main h3, main .title, main .btn, main label, main .badge')) {
       const cs = getComputedStyle(el);
+      if (el.closest('.sr-only') || el.getBoundingClientRect().width <= 2) continue;
       if (el.scrollWidth > el.clientWidth + 2 && cs.overflow !== 'visible' && cs.textOverflow !== 'ellipsis') clipped.push(`«${(el.textContent || '').trim().slice(0, 40)}»`);
     }
     if (clipped.length) out.push(`textos cortados: ${clipped.slice(0, 5).join(' | ')}`);
@@ -144,8 +147,44 @@ async function inspect(page) {
   });
 }
 
+/** Partes principales de la pantalla con su posición en % de la foto completa (para el mapa de pantallas). */
+async function parts(page) {
+  return page.evaluate(() => {
+    const W = document.documentElement.scrollWidth;
+    const H = Math.max(document.documentElement.scrollHeight, window.innerHeight);
+    const sx = window.scrollX;
+    const sy = window.scrollY;
+    const seen = [];
+    const out = [];
+    const txt = (el) => (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+    const add = (el, label) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none') return;
+      const x = +(((r.left + sx + Math.min(14, r.width / 2)) / W) * 100).toFixed(1);
+      const y = +(((r.top + sy + Math.min(r.height / 2, 18)) / H) * 100).toFixed(1);
+      if (seen.some(([a, b]) => Math.abs(a - x) < 4 && Math.abs(b - y) < 1.6)) return;
+      seen.push([x, y]);
+      out.push([x, y, label]);
+    };
+    const m = document.querySelector('main') || document.body;
+    const h1 = m.querySelector('#page-title');
+    if (h1) add(h1, `Título «${txt(h1)}»`);
+    m.querySelectorAll('.page-header .actions .btn, .page-header .actions a').forEach((b) => add(b, `Botón «${txt(b)}»`));
+    m.querySelectorAll('[role=tablist], nav.tabs').forEach((t) => add(t, 'Pestañas'));
+    m.querySelectorAll('h2, h3, legend, summary').forEach((h) => txt(h) && add(h, `«${txt(h)}»`));
+    m.querySelectorAll('label').forEach((l) => txt(l) && l.closest('form, .card, section, fieldset') && add(l, `Campo «${txt(l)}»`));
+    m.querySelectorAll('.btn').forEach((b) => !b.closest('.page-header') && txt(b) && add(b, `Botón «${txt(b)}»`));
+    const li = m.querySelector('a.list-item, .catalog-link');
+    if (li) add(li, 'Fila de la lista');
+    return out.slice(0, 26).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  });
+}
+
 const browser = await chromium.launch();
 const report = {};
+const partsReport = {};
 for (const [suffix, opts] of [
   ['escritorio', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }],
   ['movil', { ...devices['Pixel 7'], deviceScaleFactor: 1.5 }],
@@ -170,6 +209,15 @@ for (const [suffix, opts] of [
   await fresh(page);
   await page.getByRole('button', { name: 'Comenzar' }).waitFor({ timeout: 30000 });
   await sleep(500);
+  partsReport[`${suffix}/00-bienvenida`] = await page.evaluate(() => {
+    const H = window.innerHeight, W = window.innerWidth, out = [];
+    document.querySelectorAll('h1, h2, p, button').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const t = (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (r.height && t && out.length < 12) out.push([+(((r.left + 14) / W) * 100).toFixed(1), +(((r.top + r.height / 2) / H) * 100).toFixed(1), t]);
+    });
+    return out;
+  });
   await snap('00-bienvenida', false);
   await seed(page);
   await sleep(500);
@@ -182,6 +230,7 @@ for (const [suffix, opts] of [
     try {
       await step(page);
       const issues = await inspect(page);
+      partsReport[`${suffix}/${n}`] = await parts(page).catch(() => []);
       if (errors.length) issues.push(`errores de consola: ${[...new Set(errors)].slice(0, 3).join(' | ')}`);
       await snap(n);
       record(n, issues);
@@ -195,6 +244,14 @@ for (const [suffix, opts] of [
       await page.locator('.topbar-menu').click();
       await page.locator('dialog.drawer[open]').waitFor();
       await sleep(400);
+      partsReport[`${suffix}/90-menu-lateral`] = await page.evaluate(() => {
+        const H = window.innerHeight, W = window.innerWidth, out = [];
+        document.querySelectorAll('dialog.drawer h2, dialog.drawer .drawer-theme, dialog.drawer [aria-label="Cerrar menú"], dialog.drawer .brand').forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.height) out.push([+(((r.left + 14) / W) * 100).toFixed(1), +(((r.top + r.height / 2) / H) * 100).toFixed(1), (el.getAttribute('aria-label') || el.textContent || 'Logo').trim().slice(0, 40)]);
+        });
+        return out;
+      });
       await snap('90-menu-lateral', false);
       record('90-menu-lateral', []);
       await page.keyboard.press('Escape');
@@ -225,5 +282,6 @@ for (const [suffix, opts] of [
 }
 await browser.close();
 writeFileSync(`${OUT}/informe.json`, JSON.stringify(report, null, 2));
+writeFileSync(`${OUT}/partes.json`, JSON.stringify(partsReport, null, 2));
 const bad = Object.entries(report).filter(([, v]) => v.length);
 console.log(`\n${bad.length} pantallas con algo para mirar de ${Object.keys(report).length}`);
