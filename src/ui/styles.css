@@ -3610,6 +3610,15 @@ textarea.input {
   overflow-wrap: break-word;
   hyphens: manual;
 }
+/* El título recibe el foco al cambiar de pantalla (para lectores de pantalla), pero no se
+   puede tabular (tabindex=-1): no debe mostrar el recuadro de foco, que en Android y en
+   iPhone aparecía como un marco alrededor del título. */
+#page-title:focus,
+#page-title:focus-visible,
+#main:focus,
+#main:focus-visible {
+  outline: none;
+}
 /* Tarjetas del catálogo: nombres en 2 líneas como máximo, con altura pareja */
 .catalog-body .title {
   min-height: calc(2 * 1.25em);

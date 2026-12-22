@@ -36,6 +36,11 @@ jobs:
           npm run preview > preview.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://localhost:4173 >/dev/null && break; sleep 1; done
           npm run media
+      - name: Recorrido de revisión (foto de cada pantalla en compu y celular, con informe)
+        continue-on-error: true
+        run: |
+          curl -sf http://localhost:4173 >/dev/null || { npm run preview > preview2.log 2>&1 & for i in $(seq 1 60); do curl -sf http://localhost:4173 >/dev/null && break; sleep 1; done; }
+          node scripts/capture-audit.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
