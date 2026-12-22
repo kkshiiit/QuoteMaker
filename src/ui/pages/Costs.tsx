@@ -35,7 +35,10 @@ export default function Costs() {
         <NavLink to="/costos/compras">Compras</NavLink>
         <NavLink to="/costos/gastos">Gastos</NavLink>
         <NavLink to="/costos/calculadora">
-          Calculadora<span className="tab-long"> de precios</span>
+          {/* Un solo elemento: dentro del flex de la pestaña, el espacio antes de «de» se perdía. */}
+          <span>
+            Calculadora<span className="tab-long"> de precios</span>
+          </span>
         </NavLink>
       </nav>
       {tab === 'compras' && <PurchasesList />}
