@@ -130,7 +130,7 @@ export default function Quotes() {
             />
           </div>
           <p className="small muted" aria-live="polite">
-            {rows.length} presupuesto{rows.length === 1 ? '' : 's'}
+            {quotes === undefined ? 'Cargando…' : `${rows.length} presupuesto${rows.length === 1 ? '' : 's'}`}
           </p>
           <ul className="list" style={{ marginTop: 8 }}>
             {rows.slice(0, limit).map(({ q: x, total }) => (

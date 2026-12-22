@@ -145,7 +145,7 @@ export default function Products() {
           <CategoryTiles categories={categories ?? []} value={cat} onChange={(id) => set('categoria', id)} />
           <div className="row-between">
             <p className="small muted" aria-live="polite">
-              {list.length} producto{list.length === 1 ? '' : 's'}
+              {products === undefined ? 'Cargando…' : `${list.length} producto${list.length === 1 ? '' : 's'}`}
             </p>
             <div className="seg-mini" role="group" aria-label="Vista">
               <button type="button" className="btn btn-sm btn-icon" aria-pressed={view === 'grilla'} aria-label="Ver en grilla" onClick={() => set('vista', '')}>

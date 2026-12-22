@@ -224,7 +224,7 @@ export default function Sales() {
           )}
 
           <p className="small muted" aria-live="polite">
-            {rows.length} venta{rows.length === 1 ? '' : 's'}
+            {sales === undefined ? 'Cargando…' : `${rows.length} venta${rows.length === 1 ? '' : 's'}`}
           </p>
           <ul className="list" style={{ marginTop: 8 }}>
             {rows.slice(0, limit).map(({ s, total, balance }) => (

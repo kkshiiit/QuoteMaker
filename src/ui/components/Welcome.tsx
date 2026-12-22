@@ -204,7 +204,7 @@ export function Welcome() {
               <button key={i} type="button" aria-label={`Pantalla ${i + 1} de ${SLIDES.length}`} aria-pressed={slide === i} onClick={() => go(i)} />
             ))}
           </div>
-          <button className="btn btn-primary welcome-cta" onClick={() => void setPrefs({ onboardingDone: true })} autoFocus>
+          <button className="btn btn-primary welcome-cta" onClick={() => void setPrefs({ onboardingDone: true })}>
             Comenzar
             <Icon name="back" className="flip" />
           </button>

@@ -164,6 +164,8 @@ export default function Dashboard() {
                   setLoadingDemo(true);
                   try {
                     await loadDemoData();
+                    // El botón quedaba abajo: se vuelve arriba para ver el inicio con los datos cargados.
+                    window.scrollTo({ top: 0 });
                   } finally {
                     setLoadingDemo(false);
                   }

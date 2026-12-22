@@ -298,6 +298,12 @@ textarea {
   margin-bottom: 8px;
   min-height: 32px;
 }
+/* La flechita de «volver» tenía tamaño libre: en algunas pantallas no se veía y en otras salía enorme. */
+.back-link svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
 
 /* ---------- Surfaces ---------- */
 .card {
@@ -2612,6 +2618,12 @@ dialog::backdrop {
   align-items: center;
   gap: 8px;
 }
+/* Sin tamaño, el ícono de la etiqueta ocupaba media tarjeta en el celular. */
+.price-card h2 svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
 .price-card .muted,
 .price-card .internal-label {
   color: inherit;
@@ -3624,6 +3636,21 @@ textarea.input {
   min-height: calc(2 * 1.25em);
   overflow-wrap: anywhere;
 }
+/* Precio de las tarjetas: en el celular (3 columnas) un precio largo como «$ 294.643,00» se cortaba.
+   La letra se achica según el ancho de la tarjeta y, si igual no entra, el «$» pasa a otra línea;
+   el número nunca se parte. */
+.catalog-body {
+  container-type: inline-size;
+}
+.catalog-price {
+  white-space: normal;
+  font-size: clamp(0.74rem, 12.5cqi, 0.98rem);
+}
+@media (min-width: 560px) {
+  .catalog-price {
+    font-size: clamp(0.8rem, 12.5cqi, 1.08rem);
+  }
+}
 /* Campos de búsqueda: el texto de ayuda nunca se corta en el medio */
 .input::placeholder {
   text-overflow: ellipsis;
@@ -3680,4 +3707,77 @@ textarea.input {
 }
 .check span {
   white-space: normal;
+}
+
+/* ---------- Ajustes para pantallas angostas (revisión de diciembre 2026) ---------- */
+/* Barras «Por categoría»: un nombre largo («Estacionamiento») se metía encima de la barra. */
+.bars li > .grow {
+  overflow-wrap: anywhere;
+}
+/* Segmentados que pasan a dos renglones: las opciones ocupan todo el ancho, sin huecos. */
+.segmented label,
+.segmented .seg-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+@media (max-width: 559px) {
+  .bars li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+  }
+  .bars li > .bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  /* Colores (QuoteMaker, Clásicos, Pasteles, Personalizado): en 4 columnas no entraban los nombres. */
+  .tabs-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Costos: la pestaña «Calculadora de precios» quedaba cortada contra el borde. */
+  .tabs .tab-long {
+    display: none;
+  }
+  .tabs a {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+/* Listas de datos (p. ej. Respaldo): una etiqueta larga dejaba el valor apretado en 4 renglones. */
+.dl {
+  grid-template-columns: fit-content(55%) minmax(0, 1fr);
+}
+/* Tablas apiladas también cuando la tarjeta es angosta (p. ej. «Historial de costos» en la columna
+   lateral de la ficha de producto en la compu, donde el origen quedaba partido letra por letra). */
+.card:has(> .stack-table) {
+  container-type: inline-size;
+}
+@container (max-width: 420px) {
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+    width: 100%;
+  }
+  .stack-table tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .stack-table td {
+    border: 0;
+    padding: 3px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: right;
+  }
+  .stack-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-align: left;
+  }
 }

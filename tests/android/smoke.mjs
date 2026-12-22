@@ -207,7 +207,15 @@ const goOnce = async (hash) => {
   await page.waitForFunction((h) => location.hash === h, hash);
   // Espera a que se monte la pantalla NUEVA (el título anterior sigue en el DOM durante la transición).
   await page
-    .waitForFunction((p) => (document.querySelector('#page-title')?.textContent ?? '') !== p, prev, { timeout: 5_000 })
+    // (y no la pantalla «Cargando…» mientras baja el código de la pantalla, que no tiene título).
+    .waitForFunction(
+      (p) => {
+        const t = document.querySelector('#page-title')?.textContent ?? '';
+        return t !== '' && t !== p;
+      },
+      prev,
+      { timeout: 8_000 },
+    )
     .catch(() => {}); // misma pantalla (mismo título): no hay cambio que esperar
   await settle();
 };
@@ -349,6 +357,11 @@ if (phase === 'phase2') {
   assert(n === 4, `4 presupuestos persistidos (${n})`);
   const accepted = await withPage(() => page.getByRole('link', { name: /Estudio Norte/ }).innerText());
   assert(/Aceptado/.test(accepted), 'el estado manual "Aceptado" persiste');
+  await withPage(async () => {
+    await page.locator('#page-title').waitFor();
+    await page.locator('ul.list > li').first().waitFor();
+    await settle();
+  });
   shot('15-presupuestos-tras-reinicio');
 }
 // La conexión CDP mantiene vivo el proceso de Node: se sale explícitamente (sin cerrar la app).
