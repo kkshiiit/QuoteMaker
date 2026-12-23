@@ -4371,3 +4371,7 @@ textarea.input {
 .catalog-row .catalog-meta {
   margin-top: 4px;
 }
+.section-title {
+  font-size: 1.05rem;
+  margin: 0 0 8px;
+}

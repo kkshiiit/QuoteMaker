@@ -10,11 +10,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import { suggestedPrice } from '../../data/services';
 import { D } from '../../domain/money';
-import { productStock } from '../../domain/stock';
+import { productStock, stockBalances } from '../../domain/stock';
 import type { Product } from '../../domain/types';
 import { putRecord } from '../../data/repo';
 import { matches } from '../search';
-import { useCoreReady, useMoney, usePrefs, useSettings, useStockBalances } from '../hooks';
+import { useCoreReady, useMoney, usePrefs, useSettings } from '../hooks';
 import { categoryIcon } from './CategoryTiles';
 import { Icon } from './Icon';
 import { Swatch } from './StockPanel';
@@ -114,9 +114,15 @@ export function Catalog({ preview, empty }: { preview?: number; empty?: ReactNod
   const categories = useLiveQuery(() => db.categories.toArray(), []);
   const activeCats = useMemo(() => (categories ?? []).filter((c) => !c.archived).sort((a, b) => a.name.localeCompare(b.name, 'es')), [categories]);
   const catName = useMemo(() => new Map((categories ?? []).map((c) => [c.id, c.name])), [categories]);
-  const balances = useStockBalances();
+  // Los saldos los suma el núcleo (WebAssembly): Inicio se dibuja antes de que cargue.
+  const moves = useLiveQuery(() => db.stockMoves.toArray(), []);
+  const balances = useMemo(() => (coreReady && moves ? stockBalances(moves) : undefined), [coreReady, moves]);
 
   // El buscador vive en la dirección (?q=), así «Buscar» desde otra pantalla llega acá.
+  const urlQ = params.get('q') ?? '';
+  useEffect(() => {
+    setQ((cur) => (cur.trim() === urlQ ? cur : urlQ));
+  }, [urlQ]);
   useEffect(() => {
     const t = setTimeout(() => {
       const cur = params.get('q') ?? '';

@@ -214,9 +214,10 @@ export default function Dashboard() {
       )}
 
 
-      <section aria-labelledby="k" style={{ marginTop: 16 }}>
-        <h2 id="k" className="sr-only">
-          Resumen
+      {/* Miller: los números van en dos bloques chicos con título, no en una fila de siete. */}
+      <section aria-labelledby="k" style={{ marginTop: 20 }}>
+        <h2 id="k" className="section-title">
+          Ventas y pedidos
         </h2>
         <div className="kpis">
           <Link className="kpi" to="/ventas?periodo=mes">
@@ -244,6 +245,14 @@ export default function Dashboard() {
               <div className="context">{totals.lowStock.slice(0, 3).map((p) => p.name).join(' · ')}</div>
             </Link>
           )}
+        </div>
+      </section>
+
+      <section aria-labelledby="k2" style={{ marginTop: 16 }}>
+        <h2 id="k2" className="section-title">
+          Presupuestos y costos
+        </h2>
+        <div className="kpis">
           <Link className="kpi" to="/presupuestos?estado=sent">
             <div className="label">Presupuestos enviados</div>
             <div className="value">{view.sent.length}</div>

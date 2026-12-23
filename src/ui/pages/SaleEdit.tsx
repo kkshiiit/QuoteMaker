@@ -83,6 +83,8 @@ function SaleEditForm() {
           items.push({ ...saleItemFromProduct(p, suggestedPrice(p, st)), quantity: String(l.qty), variantId: v ? v.id : '', description: lbl ? `${p.name} (${lbl})` : p.name });
         }
         base.items = items;
+        // Desde el catálogo casi siempre se vende en el momento: retiro en el local (se cambia a envío en un toque).
+        if (base.delivery) base.delivery = { ...base.delivery, mode: 'retiro' };
       }
       if (customerId) {
         const c = await db.customers.get(customerId);
