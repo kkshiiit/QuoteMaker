@@ -4400,3 +4400,6 @@ textarea.input {
 .variant-pick .grow {
   flex: 1;
 }
+.cat-chips {
+  scroll-padding-inline: 16px;
+}
