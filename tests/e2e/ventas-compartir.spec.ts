@@ -48,7 +48,9 @@ test('ventas: presencial y online, historial con totales por canal y por cliente
   await page.goto('/#/ventas');
   await expect(page.getByTestId('sales-total')).not.toHaveText(before);
   await expect(page.getByRole('link', { name: /V-00006 · Consumidor final/ })).toBeVisible();
-  await page.getByLabel('Canal').selectOption('online');
+  await page.getByRole('button', { name: 'Filtrar' }).click();
+  await page.getByRole('dialog', { name: 'Filtrar ventas' }).getByRole('button', { name: 'Online' }).click();
+  await page.getByRole('dialog', { name: 'Filtrar ventas' }).getByRole('button', { name: /^Ver \d+ venta/ }).click();
   await expect(page.getByRole('link', { name: /V-00007 · Café Las Palmas/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /V-00006/ })).toHaveCount(0);
   await noHorizontalScroll(page);

@@ -6,7 +6,8 @@ import { D } from '../../domain/money';
 import { computeSaleTotals, saleCounts, salePayments, saleStatus, summarizeSales } from '../../domain/sales';
 import { ORDER_STATUS_LABELS, SALE_CHANNEL_LABELS, type Sale, type SaleChannel } from '../../domain/types';
 import { Icon } from '../components/Icon';
-import { EmptyState, InternalLabel, PageHeader, SelectField } from '../components/ui';
+import { Dialog, EmptyState, InternalLabel, PageHeader } from '../components/ui';
+import { ChipChoice, ChipRow } from '../components/Chips';
 import { useMoney, usePrefs, plural } from '../hooks';
 import { matches } from '../search';
 
@@ -89,6 +90,18 @@ export default function Sales() {
     [inPeriod, channel, query, state],
   );
 
+  const [sheet, setSheet] = useState(false);
+  const counts = useMemo(() => {
+    let pendientes = 0;
+    let saldo = 0;
+    for (const s of inPeriod) {
+      const st = saleStatus(s);
+      if (st === 'borrador' || st === 'confirmado') pendientes++;
+      if (st !== 'cancelado' && !!s.payments && !salePayments(s, computeSaleTotals(s).total).fullyPaid) saldo++;
+    }
+    return { pendientes, saldo };
+  }, [inPeriod]);
+
   const setParam = (k: string, v: string) => {
     const n = new URLSearchParams(params);
     if (v) n.set(k, v);
@@ -167,33 +180,73 @@ export default function Sales() {
             )}
           </section>
 
-          <div className="toolbar" role="search">
-            <div className="search field">
-              <label htmlFor="ssearch" className="sr-only">
-                Buscar ventas
-              </label>
-              <input id="ssearch" className="input" type="search" placeholder="Buscar ventas…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="catalog-search" role="search">
+            <label htmlFor="ssearch" className="sr-only">
+              Buscar ventas
+            </label>
+            <input id="ssearch" className="input" type="search" placeholder="Buscar por número, cliente o producto…" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
+          </div>
+          {/* Estados como pestañas de pastillas (Jakob: como «Mis ventas» de Mercado Libre); canal y período en Filtrar (Hick). */}
+          <ChipRow<string>
+            label="Estado"
+            value={state}
+            onChange={(v) => setParam('estado', v)}
+            options={[
+              { value: '', label: 'Todos' },
+              { value: 'pendientes', label: 'Por entregar', count: counts.pendientes },
+              { value: 'saldo', label: 'Con saldo', count: counts.saldo },
+              { value: 'entregado', label: 'Entregados' },
+              { value: 'cancelado', label: 'Cancelados' },
+            ]}
+          />
+          <div className="catalog-bar">
+            <p className="small muted catalog-count" aria-live="polite">
+              {sales === undefined ? 'Cargando…' : `${rows.length} venta${rows.length === 1 ? '' : 's'}`}
+            </p>
+            <div className="catalog-tools">
+              <button type="button" className={`chip ${channel || period !== 'todo' ? 'chip-on' : ''}`} onClick={() => setSheet(true)} aria-haspopup="dialog">
+                <Icon name="settings" />
+                {channel || period !== 'todo' ? [channel ? SALE_CHANNEL_LABELS[channel] : '', period === 'mes' ? 'Este mes' : period === '30' ? 'Últimos 30 días' : ''].filter(Boolean).join(' · ') : 'Filtrar'}
+              </button>
             </div>
-            <SelectField<Filter>
-              label="Canal"
+          </div>
+          <Dialog
+            open={sheet}
+            onClose={() => setSheet(false)}
+            title="Filtrar ventas"
+            className="sheet"
+            actions={
+              <>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    const n = new URLSearchParams(params);
+                    n.delete('canal');
+                    n.delete('periodo');
+                    setParams(n, { replace: true });
+                  }}
+                >
+                  Quitar filtros
+                </button>
+                <button type="button" className="btn btn-primary" onClick={() => setSheet(false)}>
+                  Ver {rows.length} venta{rows.length === 1 ? '' : 's'}
+                </button>
+              </>
+            }
+          >
+            <ChipChoice<Filter>
+              legend="Canal"
               value={channel}
               onChange={(v) => setParam('canal', v)}
-              options={[{ value: '', label: 'Todos' }, { value: 'presencial', label: SALE_CHANNEL_LABELS.presencial }, { value: 'online', label: SALE_CHANNEL_LABELS.online }]}
-            />
-            <SelectField<string>
-              label="Estado"
-              value={state}
-              onChange={(v) => setParam('estado', v)}
               options={[
                 { value: '', label: 'Todos' },
-                { value: 'pendientes', label: 'Pedidos por entregar' },
-                { value: 'saldo', label: 'Con saldo a cobrar' },
-                { value: 'entregado', label: 'Entregados' },
-                { value: 'cancelado', label: 'Cancelados' },
+                { value: 'presencial', label: SALE_CHANNEL_LABELS.presencial, icon: 'store' },
+                { value: 'online', label: SALE_CHANNEL_LABELS.online, icon: 'globe' },
               ]}
             />
-            <SelectField<string>
-              label="Período"
+            <ChipChoice<string>
+              legend="Período"
               value={period}
               onChange={(v) => setParam('periodo', v === 'todo' ? '' : v)}
               options={[
@@ -202,7 +255,7 @@ export default function Sales() {
                 { value: '30', label: 'Últimos 30 días' },
               ]}
             />
-          </div>
+          </Dialog>
 
           {summary.byCustomer.length > 0 && (
             <details className="card" style={{ marginBottom: 12 }}>
@@ -223,9 +276,6 @@ export default function Sales() {
             </details>
           )}
 
-          <p className="small muted" aria-live="polite">
-            {sales === undefined ? 'Cargando…' : `${rows.length} venta${rows.length === 1 ? '' : 's'}`}
-          </p>
           <ul className="list" style={{ marginTop: 8 }}>
             {rows.slice(0, limit).map(({ s, total, balance }) => (
               <li key={s.id}>

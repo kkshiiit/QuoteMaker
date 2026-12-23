@@ -20,6 +20,7 @@ import { Icon } from './Icon';
 import { Swatch } from './StockPanel';
 import { AddToOrder, CartBar } from './OrderControls';
 import { Dialog, EmptyState } from './ui';
+import { ChipChoice } from './Chips';
 
 export type CatalogFilter = 'activos' | 'favoritos' | 'stock-bajo' | 'sin-stock' | 'todos' | 'inactivos' | 'archivados' | 'sin-costo' | 'desactualizados';
 export type CatalogSort = 'nombre' | 'precio-menor' | 'precio' | 'costo' | 'stock' | 'actualizado';
@@ -92,23 +93,6 @@ export function StockText({ total, low, unit }: { total: string; low: boolean; u
       {u} {n.eq(1) && !u ? 'disponible' : 'disponibles'}
       {low && <span className="sr-only"> (poco stock)</span>}
     </span>
-  );
-}
-
-/** Grupo de opciones como pastillas (una sola elegida). */
-function ChipChoice<T extends string>({ legend, value, options, onChange }: { legend: string; value: T; options: Array<{ value: T; label: string }>; onChange: (v: T) => void }) {
-  return (
-    <fieldset className="chip-choice">
-      <legend>{legend}</legend>
-      <div className="chips-wrap">
-        {options.map((o) => (
-          <button key={o.value} type="button" className="chip" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
-            {value === o.value && <Icon name="check" />}
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 

@@ -1,3 +1,4 @@
+import { ChipRow } from '../components/Chips';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -36,10 +37,7 @@ function SupplierList() {
         <EmptyState icon="truck" title="Sin proveedores" text="Asociá tus compras a proveedores para ver el historial de cada uno." />
       ) : (
         <>
-          <label className="check" style={{ marginBottom: 8 }}>
-            <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
-            Ver archivados
-          </label>
+          <ChipRow<'activos' | 'archivados'> label="Mostrar" value={showArchived ? 'archivados' : 'activos'} onChange={(v) => setShowArchived(v === 'archivados')} options={[{ value: 'activos', label: 'Activos' }, { value: 'archivados', label: 'Archivados', icon: 'archive' }]} />
           <ul className="list">
             {list.length === 0 && <li className="list-item muted">Sin resultados.</li>}
             {list.map((s) => (
