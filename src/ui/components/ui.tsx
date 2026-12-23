@@ -315,7 +315,7 @@ export function Segmented<T extends string>({ legend, value, onChange, options, 
 
 // ---------------- Dialog ----------------
 
-export function Dialog({ open, onClose, title, children, actions }: { open: boolean; onClose: () => void; title: string; children: ReactNode; actions?: ReactNode }) {
+export function Dialog({ open, onClose, title, children, actions, className }: { open: boolean; onClose: () => void; title: string; children: ReactNode; actions?: ReactNode; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -325,7 +325,7 @@ export function Dialog({ open, onClose, title, children, actions }: { open: bool
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} aria-labelledby={titleId} onClose={onClose} onCancel={onClose}>
+    <dialog ref={ref} className={className} aria-labelledby={titleId} onClose={onClose} onCancel={onClose} onClick={className?.includes('sheet') ? (e) => e.target === ref.current && onClose() : undefined}>
       {open && (
         <>
           <div className="dialog-body">

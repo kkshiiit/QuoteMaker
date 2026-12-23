@@ -143,8 +143,11 @@ test('menú lateral, panel de gastos, envíos y catálogo en grilla con favorito
   await expect(fav).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Ver en lista' }).click();
   await expect(page.getByRole('list', { name: 'Catálogo' })).toHaveCount(0);
+  // Inicio abre con el catálogo (favoritos primero) y vuelve a la cuadrícula.
   await page.goto('/#/');
-  await expect(page.getByRole('heading', { name: 'Destacados' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ver en cuadrícula' }).click();
+  await expect(page.getByRole('list', { name: 'Catálogo' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Catálogo' }).getByRole('link').first()).toContainText(/Banco largo|Lámpara|Mesa/);
   await expect(page.getByRole('link', { name: /Banco largo/ })).toBeVisible();
   await noHorizontalScroll(page);
 });
@@ -200,4 +203,56 @@ test('respaldo: muestra el estado y registra la fecha al exportar', async ({ pag
   await page.getByRole('button', { name: 'Exportar respaldo' }).click();
   expect((await download).suggestedFilename()).toMatch(/\.json$/);
   await expect(page.getByTestId('last-backup')).not.toHaveText('Nunca');
+});
+
+test('pedido desde el catálogo de Inicio: + y −, elegir color, barra «Ver pedido» y pedido nuevo', async ({ page }) => {
+  await loadDemo(page);
+  await page.goto('/#/');
+  const catalog = page.getByRole('list', { name: 'Catálogo' });
+  await expect(catalog).toBeVisible();
+  // Producto sin variantes: + suma, aparece el contador y la barra
+  await page.getByRole('button', { name: 'Agregar Banco largo al pedido' }).click();
+  await expect(page.getByRole('group', { name: 'Cantidad en el pedido: Banco largo' })).toContainText('1');
+  await page.getByRole('button', { name: 'Sumar una unidad de Banco largo' }).click();
+  await expect(page.getByRole('group', { name: 'Cantidad en el pedido: Banco largo' })).toContainText('2');
+  await page.getByRole('button', { name: 'Restar una unidad de Banco largo' }).click();
+  await expect(page.getByRole('group', { name: 'Cantidad en el pedido: Banco largo' })).toContainText('1');
+  // Producto con colores: el + abre la hoja para elegir
+  await page.getByRole('button', { name: 'Agregar Almohadón 45×45 al pedido' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Almohadón 45×45' });
+  await sheet.getByRole('button', { name: 'Agregar Almohadón 45×45 Verde salvia' }).click();
+  await sheet.getByRole('button', { name: 'Listo' }).click();
+  const bar = page.getByRole('region', { name: 'Pedido en armado' });
+  await expect(bar).toContainText('2');
+  await noHorizontalScroll(page);
+  // La barra lleva al pedido nuevo con los renglones cargados
+  await bar.getByRole('link', { name: /Ver pedido/ }).click();
+  await expect(page.locator('#page-title')).toHaveText('Nuevo pedido');
+  await expect(page.getByLabel('Descripción').nth(0)).toHaveValue('Banco largo');
+  await expect(page.getByLabel('Descripción').nth(1)).toHaveValue('Almohadón 45×45 (Verde salvia)');
+  await page.getByRole('button', { name: 'Guardar pedido' }).click();
+  await expect(page.getByText(/Pedido V-\d+ registrado/)).toBeVisible();
+  // Guardado: el pedido en armado se vacía
+  await page.goto('/#/productos');
+  await expect(page.getByRole('region', { name: 'Pedido en armado' })).toHaveCount(0);
+});
+
+test('catálogo: filtrar y ordenar en hoja, buscar por color, sin stock en rojo', async ({ page }) => {
+  await loadDemo(page);
+  await page.goto('/#/productos');
+  await page.getByRole('searchbox', { name: 'Buscar productos' }).fill('salvia');
+  await expect(page.getByRole('list', { name: 'Catálogo' }).getByRole('listitem')).toHaveCount(1);
+  await page.getByRole('searchbox', { name: 'Buscar productos' }).fill('');
+  await page.getByRole('button', { name: 'Ordenar' }).click();
+  await page.getByRole('radio', { name: 'Mayor precio' }).click();
+  await expect(page.getByRole('list', { name: 'Catálogo' }).getByRole('link').first()).toContainText('Mesa de roble');
+  await page.getByRole('button', { name: 'Filtrar' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Filtrar' });
+  await sheet.getByRole('button', { name: 'Poco stock' }).click();
+  await sheet.getByRole('button', { name: /Ver 1 producto/ }).click();
+  await expect(page.getByRole('list', { name: 'Catálogo' }).getByRole('link')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Poco stock' })).toBeVisible();
+  // La búsqueda desde la dirección (?q=) llega al buscador
+  await page.goto('/#/productos?q=mesa');
+  await expect(page.getByRole('searchbox', { name: 'Buscar productos' })).toHaveValue('mesa');
 });

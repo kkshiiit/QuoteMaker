@@ -25,9 +25,10 @@ async function fresh(page) {
 }
 async function seed(page) {
   const start = page.getByRole('button', { name: 'Comenzar' });
-  await start.waitFor({ timeout: 30000 });
-  await start.click();
-  await start.waitFor({ state: 'detached' });
+  if (await start.isVisible().catch(() => false)) {
+    await start.click();
+    await start.waitFor({ state: 'detached' });
+  }
   await page.getByRole('button', { name: 'Probar con datos de ejemplo' }).click();
   await page.getByRole('heading', { name: 'Hola, Taller Aurora' }).waitFor({ timeout: 30000 });
   await page.getByRole('heading', { name: 'Primeros pasos' }).waitFor({ state: 'detached', timeout: 30000 });
@@ -38,6 +39,29 @@ const firstItem = (page) => page.locator('main a.list-item, main a.catalog-link,
 const STEPS = [
   ['inicio', (p) => go(p, '/')],
   ['productos', (p) => go(p, '/productos')],
+  ['productos-lista', (p) => go(p, '/productos?vista=lista')],
+  ['catalogo-filtrar', async (p) => (await go(p, '/productos'), await p.getByRole('button', { name: 'Filtrar' }).click(), await p.locator('dialog[open]').waitFor(), await sleep(400))],
+  ['catalogo-ordenar', async (p) => (await go(p, '/productos'), await p.getByRole('button', { name: 'Ordenar' }).click(), await p.locator('dialog[open]').waitFor(), await sleep(400))],
+  [
+    'catalogo-elegir-color',
+    async (p) => {
+      await go(p, '/');
+      await p.getByRole('button', { name: /Agregar Almohadón .* al pedido/ }).click();
+      await p.locator('dialog[open]').waitFor();
+      await p.locator('dialog[open]').getByRole('button', { name: /Agregar Almohadón/ }).first().click();
+      await sleep(400);
+    },
+  ],
+  [
+    'catalogo-con-pedido',
+    async (p) => {
+      await go(p, '/');
+      await p.getByRole('button', { name: 'Agregar Banco largo al pedido' }).click();
+      await p.getByRole('button', { name: 'Sumar una unidad de Banco largo' }).click();
+      await sleep(400);
+    },
+  ],
+  ['pedido-desde-catalogo', async (p) => (await go(p, '/'), await clickNav(p, p.getByRole('link', { name: /Ver pedido/ })))],
   ['producto-detalle', async (p) => (await go(p, '/productos'), await clickNav(p, p.getByRole('link', { name: /Mesa de roble/ }).first()))],
   ['producto-nuevo', (p) => go(p, '/productos/nuevo')],
   ['compras', (p) => go(p, '/costos/compras')],
@@ -219,6 +243,17 @@ for (const [suffix, opts] of [
     return out;
   });
   await snap('00-bienvenida', false);
+  // Inicio la primera vez (después de «Comenzar», antes de los datos de ejemplo): catálogo vacío arriba
+  try {
+    await page.getByRole('button', { name: 'Comenzar' }).click();
+    await page.getByRole('button', { name: 'Comenzar' }).waitFor({ state: 'detached' });
+    await sleep(600);
+    const issues = await inspect(page);
+    await snap('00-inicio-vacio');
+    record('00-inicio-vacio', issues);
+  } catch (e) {
+    record('00-inicio-vacio', [`no se pudo abrir: ${String(e.message || e).split('\n')[0]}`]);
+  }
   await seed(page);
   await sleep(500);
   await snap('00-inicio-recien-cargado', false);
