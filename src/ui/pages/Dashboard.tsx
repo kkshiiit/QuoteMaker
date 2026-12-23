@@ -81,6 +81,7 @@ export default function Dashboard() {
   ];
   const pendingSteps = steps.filter((s) => !s.done);
   const hide = prefs.hideInternalByDefault;
+  const brandNew = data.products.length === 0 && data.quotes.length === 0 && data.sales.length === 0;
 
   return (
     <>
@@ -214,6 +215,9 @@ export default function Dashboard() {
       )}
 
 
+      {/* Prägnanz: la primera vez no se muestran tableros en cero; aparecen con los primeros datos. */}
+      {!brandNew && (
+        <>
       {/* Miller: los números van en dos bloques chicos con título, no en una fila de siete. */}
       <section aria-labelledby="k" style={{ marginTop: 20 }}>
         <h2 id="k" className="section-title">
@@ -335,6 +339,9 @@ export default function Dashboard() {
           )}
         </section>
       </div>
+
+        </>
+      )}
 
       {view.pastValidity.length > 0 && (
         <section className="card" aria-labelledby="venc" style={{ marginTop: 16 }}>

@@ -106,6 +106,8 @@ const STEPS = [
   ['no-encontrada', (p) => go(p, '/no-existe')],
 ];
 async function go(page, hash) {
+  // Cerrar hojas o diálogos que hayan quedado abiertos del paso anterior (como el botón Atrás).
+  for (let i = 0; i < 2 && (await page.locator('dialog[open]').count()); i++) await page.keyboard.press('Escape');
   await page.goto(`${BASE}/#${hash}`);
   await page.locator('#page-title').first().waitFor({ timeout: 15000 });
   await sleep(600);

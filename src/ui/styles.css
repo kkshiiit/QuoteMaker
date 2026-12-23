@@ -3980,11 +3980,18 @@ textarea.input {
 .catalog-row {
   position: relative;
 }
-.catalog-row .order-ctl {
-  position: static;
-  padding: 0 12px 10px 72px;
+.catalog-row {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+}
+.catalog-row > .list-item {
+  flex: 1;
+  min-width: 0;
+}
+.catalog-row > .order-ctl {
+  position: static;
+  flex: none;
+  padding: 0 12px 0 4px;
 }
 .add-btn {
   width: 44px;
@@ -4055,18 +4062,24 @@ textarea.input {
   font-weight: 750;
 }
 /* En la tarjeta angosta el contador con + y − ocupa el ancho de abajo */
-.catalog-card .qty-ctl {
-  position: relative;
+.variant-pick .qty-ctl {
+  flex: none;
+  width: auto;
+  min-width: 0;
+}
+.variant-pick .btn {
+  min-height: 44px;
+  flex: none;
 }
 @media (max-width: 559px) {
-  .catalog-card:has(.qty-ctl) .catalog-body {
-    padding-bottom: 60px;
+  .catalog-card:has(> .order-ctl > .qty-ctl) .catalog-body {
+    padding-bottom: 62px;
     padding-right: 10px;
   }
-  .catalog-card .order-ctl:has(.qty-ctl) {
+  .catalog-card > .order-ctl:has(> .qty-ctl) {
     left: 8px;
   }
-  .catalog-card .qty-ctl {
+  .catalog-card > .order-ctl > .qty-ctl {
     width: 100%;
     justify-content: space-between;
   }
@@ -4083,8 +4096,9 @@ textarea.input {
   gap: 6px;
   padding: 6px;
   border-radius: 18px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
   box-shadow: 0 16px 34px -14px rgb(0 0 0 / 0.6);
   animation: cart-in 0.2s ease-out;
 }
@@ -4374,4 +4388,12 @@ textarea.input {
 .section-title {
   font-size: 1.05rem;
   margin: 0 0 8px;
+}
+@media (max-width: 559px) {
+  .catalog-row a.list-item::after {
+    display: none;
+  }
+  .catalog-row a.list-item {
+    padding-right: 6px;
+  }
 }

@@ -108,7 +108,7 @@ export function AddToOrder({ product, stock }: { product: Product; stock: StockI
                   {v.colorHex ? <Swatch hex={v.colorHex} size={22} /> : <span className="cswatch cswatch-none" aria-hidden="true" />}
                   <span className="grow">
                     <span className="title">{label}</span>
-                    {line && <span className={`small ${out ? 'danger-text' : line.low ? 'warn-text' : 'muted'}`}>{out ? 'Sin stock' : `${D(line.qty).toString()} disponibles`}</span>}
+                    {line && <span className={`small ${out ? 'danger-text' : line.low ? 'warn-text' : 'muted'}`}>{out ? 'Sin stock' : `${D(line.qty).toString()} ${D(line.qty).eq(1) ? 'disponible' : 'disponibles'}`}</span>}
                   </span>
                   {n === 0 ? (
                     <button type="button" className="btn btn-sm" aria-label={`Agregar ${product.name} ${label}`} aria-disabled={out || undefined} onClick={() => (out ? toast(`No hay stock de ${label}`, 'error') : plus(v.id, label))}>
