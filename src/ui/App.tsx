@@ -6,7 +6,7 @@ import { db } from '../data/db';
 import { saleStatus } from '../domain/sales';
 import { productStock, stockBalances } from '../domain/stock';
 import { APP_NAME, Icon, Wordmark, type IconName } from './components/Icon';
-import { requestRouteFocus, ToastProvider } from './components/ui';
+import { requestRouteFocus, ToastProvider, useAndroidBackCloses } from './components/ui';
 import { Welcome } from './components/Welcome';
 import { ModeSwitch, PaletteSwatches } from './components/QuickTheme';
 import { useCoreReady, usePrefs } from './hooks';
@@ -126,6 +126,7 @@ export const MORE_LINKS = [...TOOLS, ...SECONDARY, ...SYSTEM];
 function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const loc = useLocation();
+  useAndroidBackCloses(open, onClose);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;

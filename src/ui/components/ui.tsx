@@ -315,6 +315,36 @@ export function Segmented<T extends string>({ legend, value, onChange, options, 
 
 // ---------------- Dialog ----------------
 
+/**
+ * Jakob: en Android el botón o gesto Atrás cierra primero la ventana abierta (no cambia de pantalla).
+ * Sólo en la app instalada (Capacitor): ahí Atrás hace `history.back()`. Se agrega una entrada al
+ * historial al abrir y se saca al cerrar con un botón (si nadie navegó mientras tanto).
+ */
+function isNativeApp(): boolean {
+  return !!(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+}
+let dialogSeq = 0;
+export function useAndroidBackCloses(open: boolean, onClose: () => void) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    if (!open || !isNativeApp()) return;
+    const id = ++dialogSeq;
+    history.pushState({ ...(history.state as object | null), qmDialog: id }, '');
+    let poppedByBack = false;
+    const onPop = () => {
+      if ((history.state as { qmDialog?: number } | null)?.qmDialog === id) return;
+      poppedByBack = true;
+      closeRef.current();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      if (!poppedByBack && (history.state as { qmDialog?: number } | null)?.qmDialog === id) history.back();
+    };
+  }, [open]);
+}
+
 export function Dialog({ open, onClose, title, children, actions, className }: { open: boolean; onClose: () => void; title: string; children: ReactNode; actions?: ReactNode; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -324,6 +354,7 @@ export function Dialog({ open, onClose, title, children, actions, className }: {
     if (open && !d.open) d.showModal?.();
     if (!open && d.open) d.close();
   }, [open]);
+  useAndroidBackCloses(open, onClose);
   return (
     <dialog ref={ref} className={className} aria-labelledby={titleId} onClose={onClose} onCancel={onClose} onClick={className?.includes('sheet') ? (e) => e.target === ref.current && onClose() : undefined}>
       {open && (
