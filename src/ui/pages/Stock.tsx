@@ -50,7 +50,7 @@ export default function Stock() {
             <label htmlFor="stsearch" className="sr-only">
               Buscar en el stock
             </label>
-            <input id="stsearch" className="input" type="search" placeholder="Buscar por nombre, código o color…" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
+            <input id="stsearch" className="input" type="search" placeholder="Buscar por nombre o color…" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
           </div>
           <ChipRow<string>
             label="Mostrar"

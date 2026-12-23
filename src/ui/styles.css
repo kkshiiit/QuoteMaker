@@ -4397,3 +4397,6 @@ textarea.input {
     padding-right: 6px;
   }
 }
+.variant-pick .grow {
+  flex: 1;
+}

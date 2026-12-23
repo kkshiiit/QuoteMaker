@@ -184,7 +184,7 @@ export default function Sales() {
             <label htmlFor="ssearch" className="sr-only">
               Buscar ventas
             </label>
-            <input id="ssearch" className="input" type="search" placeholder="Buscar por número, cliente o producto…" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
+            <input id="ssearch" className="input" type="search" placeholder="Buscar por cliente o número…" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
           </div>
           {/* Estados como pestañas de pastillas (Jakob: como «Mis ventas» de Mercado Libre); canal y período en Filtrar (Hick). */}
           <ChipRow<string>

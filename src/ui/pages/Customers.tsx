@@ -50,7 +50,7 @@ function CustomerList() {
             <label htmlFor="csearch" className="sr-only">
               Buscar clientes
             </label>
-            <input id="csearch" className="input" type="search" placeholder="Buscar por nombre, teléfono o email…" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
+            <input id="csearch" className="input" type="search" placeholder="Buscar por nombre o teléfono…" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
           </div>
           <ChipRow<'activos' | 'archivados'> label="Mostrar" value={showArchived ? 'archivados' : 'activos'} onChange={(v) => setShowArchived(v === 'archivados')} options={[{ value: 'activos', label: 'Activos' }, { value: 'archivados', label: 'Archivados', icon: 'archive' }]} />
           <ul className="list">
