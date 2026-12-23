@@ -1,3 +1,3 @@
-APK: 5253351 bytes
+APK: 5253246 bytes
     versionCode=4 minSdk=23 targetSdk=35
     versionName=1.3.0
