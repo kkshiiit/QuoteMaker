@@ -4415,6 +4415,13 @@ textarea.input {
   html:not(#\#) :is(button, [role='button'], [role='tab'], [role='switch'], [role='radio']) {
     min-width: 48px;
   }
+  html:not(#\#) :is(.btn, .fab, .tabs a) {
+    min-height: 48px;
+    min-width: 48px;
+  }
+  html:not(#\#) :is(.check, .segmented label, label:has(> input[type='checkbox']), label:has(> input[type='radio'])) {
+    min-height: 48px;
+  }
   html:not(#\#) :is(.brand, .topbar-brand, .back-link) {
     min-height: 48px;
     min-width: 48px;
