@@ -48,7 +48,12 @@ for (const [suffix, opts] of [
   const ctx = await browser.newContext({ ...opts, locale: 'es-AR' });
   const page = await ctx.newPage();
   await seed(page);
-  const shot = async (name, full = false) => page.screenshot({ path: `${SHOTS}/${name}-${suffix}.png`, fullPage: full });
+  const shot = async (name, full = false) => {
+    // Los avisos (p. ej. «PDF descargado») duran unos segundos: se espera a que se cierren
+    // para que no queden en la foto de la pantalla siguiente.
+    await page.locator('.toast').first().waitFor({ state: 'detached', timeout: 10000 }).catch(() => {});
+    return page.screenshot({ path: `${SHOTS}/${name}-${suffix}.png`, fullPage: full });
+  };
   await go(page, '/');
   await shot('01-inicio');
   await go(page, '/productos');

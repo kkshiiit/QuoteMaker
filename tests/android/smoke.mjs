@@ -6,7 +6,15 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
 const [phase, out] = process.argv.slice(2);
-const shot = (name) => writeFileSync(`${out}/android-${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 }));
+const closeSystemDialogs = () => {
+  try {
+    execFileSync('adb', ['shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS'], { stdio: 'ignore' });
+  } catch {
+    // sin permiso o sin cartel: se sigue igual
+  }
+};
+// (No en la foto del selector para compartir: ese selector también es un cartel del sistema.)
+const shot = (name) => (name.includes('sharesheet') || closeSystemDialogs(), writeFileSync(`${out}/android-${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 })));
 // Clics como eventos DOM: el cálculo de viewport de Playwright sobre el WebView de Android es
 // inestable justo tras el arranque ("element is outside of the viewport"); se prueba la app, no el hit-testing.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -207,7 +215,15 @@ const goOnce = async (hash) => {
   await page.waitForFunction((h) => location.hash === h, hash);
   // Espera a que se monte la pantalla NUEVA (el título anterior sigue en el DOM durante la transición).
   await page
-    .waitForFunction((p) => (document.querySelector('#page-title')?.textContent ?? '') !== p, prev, { timeout: 5_000 })
+    // (y no la pantalla «Cargando…» mientras baja el código de la pantalla, que no tiene título).
+    .waitForFunction(
+      (p) => {
+        const t = document.querySelector('#page-title')?.textContent ?? '';
+        return t !== '' && t !== p;
+      },
+      prev,
+      { timeout: 8_000 },
+    )
     .catch(() => {}); // misma pantalla (mismo título): no hay cambio que esperar
   await settle();
 };
@@ -349,6 +365,11 @@ if (phase === 'phase2') {
   assert(n === 4, `4 presupuestos persistidos (${n})`);
   const accepted = await withPage(() => page.getByRole('link', { name: /Estudio Norte/ }).innerText());
   assert(/Aceptado/.test(accepted), 'el estado manual "Aceptado" persiste');
+  await withPage(async () => {
+    await page.locator('#page-title').waitFor();
+    await page.locator('ul.list > li').first().waitFor();
+    await settle();
+  });
   shot('15-presupuestos-tras-reinicio');
 }
 // La conexión CDP mantiene vivo el proceso de Node: se sale explícitamente (sin cerrar la app).

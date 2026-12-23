@@ -32,6 +32,9 @@ trap report EXIT
 adb shell settings put global window_animation_scale 0 || true
 adb shell settings put global transition_animation_scale 0 || true
 adb shell settings put global animator_duration_scale 0 || true
+# Sin carteles del sistema («Pixel Launcher no responde») encima de las fotos: el emulador recién
+# arrancado a veces tarda con el launcher y Android tapa la app con ese aviso.
+adb shell settings put global hide_error_dialogs 1 || true
 adb install -r -g "$APK"
 
 # Esperar a que Android termine lo que hace después del arranque (difusiones de inicio, overlays de

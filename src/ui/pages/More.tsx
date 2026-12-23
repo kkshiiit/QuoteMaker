@@ -20,9 +20,6 @@ export default function More() {
                     <Icon name={l.icon} />
                   </span>
                   <span className="grow title">{l.label}</span>
-                  <span aria-hidden="true" className="muted">
-                    ›
-                  </span>
                 </Link>
               </li>
             ))}

@@ -1,3 +1,4 @@
+import { ChipRow } from '../components/Chips';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -45,18 +46,13 @@ function CustomerList() {
         <EmptyState icon="users" title="Sin clientes" text="Guardá los datos de tus clientes para elegirlos rápido al presupuestar. Las notas privadas nunca salen en documentos." />
       ) : (
         <>
-          <div className="toolbar" role="search">
-            <div className="search field">
-              <label htmlFor="csearch" className="sr-only">
-                Buscar clientes
-              </label>
-              <input id="csearch" className="input" type="search" placeholder="Buscar clientes…" value={q} onChange={(e) => setQ(e.target.value)} />
-            </div>
-            <label className="check">
-              <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
-              Ver archivados
+          <div className="catalog-search" role="search">
+            <label htmlFor="csearch" className="sr-only">
+              Buscar clientes
             </label>
+            <input id="csearch" className="input" type="search" placeholder="Buscar por nombre o teléfono…" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
           </div>
+          <ChipRow<'activos' | 'archivados'> label="Mostrar" value={showArchived ? 'archivados' : 'activos'} onChange={(v) => setShowArchived(v === 'archivados')} options={[{ value: 'activos', label: 'Activos' }, { value: 'archivados', label: 'Archivados', icon: 'archive' }]} />
           <ul className="list">
             {list.length === 0 && <li className="list-item muted">Sin resultados.</li>}
             {list.map((c) => (

@@ -1,3 +1,4 @@
+import { ChipRow } from '../components/Chips';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -7,7 +8,7 @@ import { createQuote } from '../../data/services';
 import { quoteTotals } from '../../domain/quote';
 import { QUOTE_STATUS_LABELS, type Customer, type QuoteStatus } from '../../domain/types';
 import { Icon } from '../components/Icon';
-import { Dialog, EmptyState, PageHeader, SelectField, StatusBadge } from '../components/ui';
+import { Dialog, EmptyState, PageHeader, StatusBadge } from '../components/ui';
 import { useMoney, plural } from '../hooks';
 
 const PAGE = 50;
@@ -110,27 +111,25 @@ export default function Quotes() {
           text="Elegí un cliente, agregá productos con su precio de venta y generá un PDF o un mensaje de WhatsApp. Tus costos nunca salen en el documento." />
       ) : (
         <>
-          <div className="toolbar" role="search">
-            <div className="search field">
-              <label htmlFor="qsearch" className="sr-only">
-                Buscar presupuestos
-              </label>
-              <input id="qsearch" className="input" type="search" placeholder="Buscar presupuestos…" value={q} onChange={(e) => setQ(e.target.value)} />
-            </div>
-            <SelectField<QuoteStatus | ''>
-              label="Estado"
-              value={status}
-              onChange={(v) => {
-                const n = new URLSearchParams(params);
-                if (v) n.set('estado', v);
-                else n.delete('estado');
-                setParams(n, { replace: true });
-              }}
-              options={[{ value: '', label: 'Todos' }, ...(Object.keys(QUOTE_STATUS_LABELS) as QuoteStatus[]).map((s) => ({ value: s, label: QUOTE_STATUS_LABELS[s] }))]}
-            />
+          <div className="catalog-search" role="search">
+            <label htmlFor="qsearch" className="sr-only">
+              Buscar presupuestos
+            </label>
+            <input id="qsearch" className="input" type="search" placeholder="Buscar por número o cliente…" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
           </div>
+          <ChipRow<QuoteStatus | ''>
+            label="Estado"
+            value={status}
+            onChange={(v) => {
+              const n = new URLSearchParams(params);
+              if (v) n.set('estado', v);
+              else n.delete('estado');
+              setParams(n, { replace: true });
+            }}
+            options={[{ value: '', label: 'Todos' }, ...(Object.keys(QUOTE_STATUS_LABELS) as QuoteStatus[]).map((s) => ({ value: s, label: QUOTE_STATUS_LABELS[s], count: (quotes ?? []).filter((x) => x.status === s).length }))]}
+          />
           <p className="small muted" aria-live="polite">
-            {rows.length} presupuesto{rows.length === 1 ? '' : 's'}
+            {quotes === undefined ? 'Cargando…' : `${rows.length} presupuesto${rows.length === 1 ? '' : 's'}`}
           </p>
           <ul className="list" style={{ marginTop: 8 }}>
             {rows.slice(0, limit).map(({ q: x, total }) => (

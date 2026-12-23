@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import { newId } from '../../data/defaults';
-import { emptySale, saleFromQuote, saveSale, setSaleCancelled, suggestedPrice, deleteSale } from '../../data/services';
+import { emptySale, getSettings, saleFromQuote, saleItemFromProduct, saveSale, setSaleCancelled, suggestedPrice, deleteSale } from '../../data/services';
+import { clearCart, getCart } from '../cart';
 import { D } from '../../domain/money';
 import { computeSaleTotals, salePayments, saleStatus, validateSale } from '../../domain/sales';
 import { stockBalances, stockShortages, variantLabel } from '../../domain/stock';
@@ -60,12 +61,31 @@ function SaleEditForm() {
     const quoteId = params.get('presupuesto');
     const customerId = params.get('cliente');
     const asOrder = params.get('tipo') === 'pedido';
+    const fromCart = params.get('carrito') === '1';
     void (async () => {
       if (quoteId) {
         const q = await db.quotes.get(quoteId);
         if (q) return setForm({ ...saleFromQuote(q), status: 'confirmado', payments: [] });
       }
       const base: Sale = asOrder ? { ...emptySale(), status: 'confirmado', payments: [], delivery: { mode: 'envio', address: '', date: '', internalCost: '0', internalNote: '' } } : emptySale();
+      // Pedido armado desde el catálogo con los botones + y −.
+      if (fromCart) {
+        const cart = getCart();
+        const st = await getSettings();
+        const found = await db.products.bulkGet([...new Set(cart.map((l) => l.productId))]);
+        const byId = new Map(found.filter((p): p is Product => !!p).map((p) => [p.id, p]));
+        const items: SaleItem[] = [];
+        for (const l of cart) {
+          const p = byId.get(l.productId);
+          if (!p) continue;
+          const v = p.variants?.find((x) => x.id === l.variantId);
+          const lbl = variantLabel(v);
+          items.push({ ...saleItemFromProduct(p, suggestedPrice(p, st)), quantity: String(l.qty), variantId: v ? v.id : '', description: lbl ? `${p.name} (${lbl})` : p.name });
+        }
+        base.items = items;
+        // Desde el catálogo casi siempre se vende en el momento: retiro en el local (se cambia a envío en un toque).
+        if (base.delivery) base.delivery = { ...base.delivery, mode: 'retiro' };
+      }
       if (customerId) {
         const c = await db.customers.get(customerId);
         if (c) return setForm({ ...base, customerId: c.id, customerName: c.name });
@@ -100,6 +120,7 @@ function SaleEditForm() {
     if (errs.length) return;
     const saved = await saveSale(form);
     setForm(saved);
+    if (isNew && params.get('carrito') === '1') clearCart();
     toast(isNew ? `${isOrder ? 'Pedido' : 'Venta'} ${saved.number} registrado${isOrder ? '' : 'a'}` : 'Guardado');
     if (isNew) navigate(`/ventas/${saved.id}`, { replace: true });
   };

@@ -1,3 +1,4 @@
+import { ChipRow } from '../components/Chips';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -6,7 +7,7 @@ import { D } from '../../domain/money';
 import { productStock } from '../../domain/stock';
 import { Icon } from '../components/Icon';
 import { Swatch } from '../components/StockPanel';
-import { EmptyState, PageHeader, SelectField } from '../components/ui';
+import { EmptyState, PageHeader } from '../components/ui';
 import { useStockBalances, plural } from '../hooks';
 import { matches } from '../search';
 
@@ -45,29 +46,27 @@ export default function Stock() {
         />
       ) : (
         <>
-          <div className="toolbar" role="search">
-            <div className="search field">
-              <label htmlFor="stsearch" className="sr-only">
-                Buscar en el stock
-              </label>
-              <input id="stsearch" className="input" type="search" placeholder="Buscar en el stock…" value={q} onChange={(e) => setQ(e.target.value)} />
-            </div>
-            <SelectField<string>
-              label="Mostrar"
-              value={filter}
-              onChange={(v) => {
-                const n = new URLSearchParams(params);
-                if (v) n.set('filtro', v);
-                else n.delete('filtro');
-                setParams(n, { replace: true });
-              }}
-              options={[
-                { value: '', label: 'Todo' },
-                { value: 'bajo', label: 'Stock bajo' },
-                { value: 'sin', label: 'Sin stock' },
-              ]}
-            />
+          <div className="catalog-search" role="search">
+            <label htmlFor="stsearch" className="sr-only">
+              Buscar en el stock
+            </label>
+            <input id="stsearch" className="input" type="search" placeholder="Buscar por nombre o color…" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
           </div>
+          <ChipRow<string>
+            label="Mostrar"
+            value={filter}
+            onChange={(v) => {
+              const n = new URLSearchParams(params);
+              if (v) n.set('filtro', v);
+              else n.delete('filtro');
+              setParams(n, { replace: true });
+            }}
+            options={[
+              { value: '', label: 'Todo' },
+              { value: 'bajo', label: 'Stock bajo', icon: 'alert' },
+              { value: 'sin', label: 'Sin stock' },
+            ]}
+          />
           <ul className="list" style={{ marginTop: 8 }}>
             {rows.map(({ p, s }) => (
               <li key={p.id}>

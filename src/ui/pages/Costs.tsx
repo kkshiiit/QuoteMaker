@@ -34,7 +34,12 @@ export default function Costs() {
       <nav className="tabs" aria-label="Secciones de costos">
         <NavLink to="/costos/compras">Compras</NavLink>
         <NavLink to="/costos/gastos">Gastos</NavLink>
-        <NavLink to="/costos/calculadora">Calculadora de precios</NavLink>
+        <NavLink to="/costos/calculadora">
+          {/* Un solo elemento: dentro del flex de la pestaña, el espacio antes de «de» se perdía. */}
+          <span>
+            Calculadora<span className="tab-long"> de precios</span>
+          </span>
+        </NavLink>
       </nav>
       {tab === 'compras' && <PurchasesList />}
       {tab === 'gastos' && <ExpensesList />}

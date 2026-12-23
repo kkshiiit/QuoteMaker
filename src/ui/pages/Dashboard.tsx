@@ -1,18 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { isDatabaseEmpty, loadDemoData } from '../../data/demo';
 import { db } from '../../data/db';
-import { suggestedPrice } from '../../data/services';
 import { todayIso } from '../../data/defaults';
 import { D, sum } from '../../domain/money';
 import { isPastValidity, quoteTotals } from '../../domain/quote';
 import { saleStatus, summarizeSales } from '../../domain/sales';
 import { productStock, stockBalances } from '../../domain/stock';
 import { APP_NAME, Icon, Wordmark } from '../components/Icon';
-import { CategoryTiles } from '../components/CategoryTiles';
+import { Catalog } from '../components/Catalog';
 import { BackupReminder } from '../components/BackupReminder';
-import { Swatch } from '../components/StockPanel';
 import { InternalLabel, PageHeader, StatusBadge } from '../components/ui';
 import { useCoreReady, useMoney, usePrefs, useSettings, pct, plural } from '../hooks';
 import { marginPct } from '../../domain/pricing';
@@ -22,8 +20,6 @@ export default function Dashboard() {
   const money = useMoney();
   const [prefs, setPrefs] = usePrefs();
   const [loadingDemo, setLoadingDemo] = useState(false);
-  const [search, setSearch] = useState('');
-  const navigate = useNavigate();
   const data = useLiveQuery(async () => {
     const [products, quotes, purchases, expenses, customers, sales] = await Promise.all([
       db.products.toArray(),
@@ -57,9 +53,7 @@ export default function Dashboard() {
       .slice(0, 6);
     const toDeliver = data.sales.filter((x) => saleStatus(x) === 'confirmado');
     const firstDataAt = [...data.products, ...data.sales, ...data.quotes].map((x) => x.createdAt).sort()[0] ?? null;
-    const favs = activeProducts.filter((p) => p.favorite);
-    const favorites = (favs.length ? favs : [...activeProducts].sort((a, b) => Number(!!b.image) - Number(!!a.image) || b.updatedAt.localeCompare(a.updatedAt))).slice(0, 6);
-    return { firstDataAt, toDeliver, favorites, monthStart, noCost, stale, sent, pastValidity, acceptedMonth, unassigned, monthPurchases, activity, activeProducts };
+    return { firstDataAt, toDeliver, monthStart, noCost, stale, sent, pastValidity, acceptedMonth, unassigned, monthPurchases, activity, activeProducts };
   }, [data, settings.costStaleDays]);
 
   // Importes, ventas y stock: los calcula el núcleo (WebAssembly). Hasta que carga se muestra «…».
@@ -87,6 +81,7 @@ export default function Dashboard() {
   ];
   const pendingSteps = steps.filter((s) => !s.done);
   const hide = prefs.hideInternalByDefault;
+  const brandNew = data.products.length === 0 && data.quotes.length === 0 && data.sales.length === 0;
 
   return (
     <>
@@ -101,8 +96,76 @@ export default function Dashboard() {
         }
       />
 
+      <Catalog
+        preview={12}
+        empty={
+          <section className="card catalog-empty" aria-labelledby="cat-empty-h">
+            <span className="catalog-empty-icon" aria-hidden="true">
+              <Icon name="box" />
+            </span>
+            <h2 id="cat-empty-h">Tu catálogo está vacío</h2>
+            <p className="muted">Cargá lo que vendés con foto, precio, colores y stock. Lo vas a ver acá apenas abras la app.</p>
+            <div className="actions">
+              <Link className="btn btn-primary" to="/productos/nuevo">
+                <Icon name="plus" />
+                Nuevo producto
+              </Link>
+              {data.quotes.length === 0 && data.sales.length === 0 && (
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={loadingDemo}
+                  onClick={async () => {
+                    if (!(await isDatabaseEmpty())) return;
+                    setLoadingDemo(true);
+                    try {
+                      await loadDemoData();
+                      window.scrollTo({ top: 0 });
+                    } finally {
+                      setLoadingDemo(false);
+                    }
+                  }}
+                >
+                  {loadingDemo ? 'Cargando ejemplo…' : 'Probar con datos de ejemplo'}
+                </button>
+              )}
+            </div>
+          </section>
+        }
+      />
+
+      {pendingSteps.length > 0 && (
+        <section className="card" aria-labelledby="onb">
+          <div className="card-header">
+            <h2 id="onb">Primeros pasos</h2>
+            <span className="small muted">
+              {steps.length - pendingSteps.length} de {steps.length} hechos
+            </span>
+          </div>
+          {/* Lo que queda a medias se recuerda mejor (Zeigarnik): la barra muestra cuánto falta. */}
+          <div className="steps-meter" role="progressbar" aria-label="Primeros pasos hechos" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={steps.length - pendingSteps.length}>
+            <span style={{ width: `${((steps.length - pendingSteps.length) / steps.length) * 100}%` }} />
+          </div>
+          <ol className="list" style={{ border: 0, boxShadow: 'none' }}>
+            {steps.map((s) => (
+              <li key={s.label}>
+                <Link className="list-item" to={s.to}>
+                  <span className={`badge ${s.done ? 'badge-ok' : ''}`}>
+                    <Icon name={s.done ? 'check' : 'plus'} />
+                    {s.done ? 'Hecho' : 'Pendiente'}
+                  </span>
+                  <span className="grow">{s.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <BackupReminder firstDataAt={view.firstDataAt} />
+
       {data.products.length === 0 && data.quotes.length === 0 && data.sales.length === 0 && (
-        <section className="card intro-hero" aria-labelledby="intro-h" style={{ marginBottom: 16 }}>
+        <section className="card intro-hero" aria-labelledby="intro-h" style={{ marginTop: 16 }}>
           <div className="intro-hero-head">
             <Wordmark size={72} />
             <div>
@@ -151,95 +214,14 @@ export default function Dashboard() {
         </section>
       )}
 
-      {pendingSteps.length > 0 && (
-        <section className="card" aria-labelledby="onb">
-          <div className="card-header">
-            <h2 id="onb">Primeros pasos</h2>
-            {data.products.length === 0 && data.quotes.length === 0 && (
-              <button
-                className="btn btn-sm"
-                disabled={loadingDemo}
-                onClick={async () => {
-                  if (!(await isDatabaseEmpty())) return;
-                  setLoadingDemo(true);
-                  try {
-                    await loadDemoData();
-                  } finally {
-                    setLoadingDemo(false);
-                  }
-                }}
-              >
-                {loadingDemo ? 'Cargando ejemplo…' : 'Probar con datos de ejemplo'}
-              </button>
-            )}
-          </div>
-          <ol className="list" style={{ border: 0, boxShadow: 'none' }}>
-            {steps.map((s) => (
-              <li key={s.label}>
-                <Link className="list-item" to={s.to}>
-                  <span className={`badge ${s.done ? 'badge-ok' : ''}`}>
-                    <Icon name={s.done ? 'check' : 'plus'} />
-                    {s.done ? 'Hecho' : 'Pendiente'}
-                  </span>
-                  <span className="grow">{s.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
 
-      <BackupReminder firstDataAt={view.firstDataAt} />
-
-      {data.products.length > 0 && (
-        <section aria-label="Catálogo" style={{ marginTop: 4 }}>
-          <form
-            className="home-search"
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              navigate(`/productos?q=${encodeURIComponent(search.trim())}`);
-            }}
-          >
-            <label htmlFor="home-q" className="sr-only">
-              Buscar productos
-            </label>
-            <input id="home-q" className="input" type="search" placeholder="Buscar productos…" value={search} onChange={(e) => setSearch(e.target.value)} />
-          </form>
-          <CategoryTiles categories={data.categories} value="" all={false} onChange={(id) => navigate(`/productos?categoria=${id}`)} />
-          <div className="section-head">
-            <h2 id="fav-h">Productos destacados</h2>
-            <Link to={view.favorites.some((p) => p.favorite) ? '/productos?filtro=favoritos' : '/productos'} className="small">
-              Ver todo →
-            </Link>
-          </div>
-          <ul className="catalog-grid" aria-labelledby="fav-h">
-            {view.favorites.map((p) => (
-              <li key={p.id} className="catalog-card">
-                <Link to={`/productos/${p.id}`} className="catalog-link">
-                  <span className="catalog-img">{p.image ? <img src={p.image} alt="" loading="lazy" /> : <span aria-hidden="true">{p.name.slice(0, 1).toUpperCase()}</span>}</span>
-                  <span className="catalog-body">
-                    <span className="title">{p.name}</span>
-                    <span className="catalog-meta">
-                      {(p.variants ?? [])
-                        .filter((v, i, a) => v.colorHex && a.findIndex((x) => x.colorHex === v.colorHex) === i)
-                        .slice(0, 5)
-                        .map((v) => (
-                          <Swatch key={v.id} hex={v.colorHex} size={12} />
-                        ))}
-                    </span>
-                    <span className="num catalog-price">{!coreReady ? pending : p.manualPrice != null ? money(p.manualPrice) : money(suggestedPrice(p, settings) ?? '0')}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="k" style={{ marginTop: 16 }}>
-        <h2 id="k" className="sr-only">
-          Resumen
+      {/* Prägnanz: la primera vez no se muestran tableros en cero; aparecen con los primeros datos. */}
+      {!brandNew && (
+        <>
+      {/* Miller: los números van en dos bloques chicos con título, no en una fila de siete. */}
+      <section aria-labelledby="k" style={{ marginTop: 20 }}>
+        <h2 id="k" className="section-title">
+          Ventas y pedidos
         </h2>
         <div className="kpis">
           <Link className="kpi" to="/ventas?periodo=mes">
@@ -267,6 +249,14 @@ export default function Dashboard() {
               <div className="context">{totals.lowStock.slice(0, 3).map((p) => p.name).join(' · ')}</div>
             </Link>
           )}
+        </div>
+      </section>
+
+      <section aria-labelledby="k2" style={{ marginTop: 16 }}>
+        <h2 id="k2" className="section-title">
+          Presupuestos y costos
+        </h2>
+        <div className="kpis">
           <Link className="kpi" to="/presupuestos?estado=sent">
             <div className="label">Presupuestos enviados</div>
             <div className="value">{view.sent.length}</div>
@@ -349,6 +339,9 @@ export default function Dashboard() {
           )}
         </section>
       </div>
+
+        </>
+      )}
 
       {view.pastValidity.length > 0 && (
         <section className="card" aria-labelledby="venc" style={{ marginTop: 16 }}>
