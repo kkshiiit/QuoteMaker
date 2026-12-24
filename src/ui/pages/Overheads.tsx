@@ -156,12 +156,12 @@ function OverheadDetail({ id }: { id: string }) {
             <button
               type="button"
               className="btn btn-danger btn-icon"
-              aria-label="Eliminar gasto general"
-              title="Eliminar gasto general"
+              aria-label="Borrar gasto general"
+              title="Borrar gasto general"
               onClick={async () => {
-                if (!(await confirm('Eliminar gasto general', `Se borra «${form.name || 'este gasto'}» y deja de contarse en los costos y estadísticas. Esta acción no se puede deshacer.`, 'Eliminar', true))) return;
+                if (!(await confirm('Borrar gasto general', `Se borra «${form.name || 'este gasto'}» y deja de contarse en los costos y estadísticas. Esta acción no se puede deshacer.`, 'Borrar', true))) return;
                 await deleteOverhead(form.id);
-                toast('Gasto general eliminado');
+                toast('Gasto general borrado');
                 navigate('/gastos-generales', { replace: true });
               }}
             >

@@ -113,7 +113,7 @@ export default function Calculator() {
               label={`Sumar gastos generales por unidad${overheadUnit ? ` (${money(overheadUnit)})` : ''}`}
               checked={useOverhead}
               onChange={setUseOverhead}
-              hint={overheadUnit ? 'Gastos generales marcados para prorratear ÷ unidades estimadas por mes (Configuración).' : 'Configurá las unidades estimadas por mes y marcá gastos generales para prorratear.'}
+              hint={overheadUnit ? 'Gastos generales marcados para prorratear ÷ unidades estimadas por mes (Ajustes).' : 'Configurá las unidades estimadas por mes y marcá gastos generales para prorratear.'}
             />
           </div>
         </div>

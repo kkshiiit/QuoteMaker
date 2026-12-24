@@ -109,7 +109,7 @@ const SECONDARY: Array<{ to: string; label: string; icon: IconName }> = [
 
 const SYSTEM: Array<{ to: string; label: string; icon: IconName }> = [
   { to: '/personalizacion', label: 'Personalización', icon: 'palette' },
-  { to: '/configuracion', label: 'Configuración', icon: 'settings' },
+  { to: '/configuracion', label: 'Ajustes', icon: 'settings' },
   { to: '/respaldo', label: 'Respaldo', icon: 'database' },
   { to: '/nube', label: 'Sincronización', icon: 'cloud' },
   { to: '/informacion', label: 'Información', icon: 'info' },
@@ -391,6 +391,7 @@ export function App() {
                 <Route path="/estadisticas" element={<Stats />} />
                 <Route path="/personalizacion" element={<Personalize />} />
                 <Route path="/configuracion" element={<SettingsPage />} />
+                <Route path="/ajustes" element={<Navigate to="/configuracion" replace />} />
                 <Route path="/respaldo" element={<BackupPage />} />
                 <Route path="/nube" element={<CloudPage />} />
                 <Route path="/informacion" element={<About />} />

@@ -104,14 +104,14 @@ export default function PurchaseEdit() {
                 <button
                   className="danger-item"
                   onClick={async () => {
-                    if (!(await confirm('Eliminar compra', 'La compra anulada se borra del historial. Los costos no cambian (ya no la usaban). Esta acción no se puede deshacer.', 'Eliminar', true))) return;
+                    if (!(await confirm('Borrar compra', 'La compra anulada se borra del historial. Los costos no cambian (ya no la usaban). Esta acción no se puede deshacer.', 'Borrar', true))) return;
                     await deletePurchase(form);
-                    toast('Compra eliminada');
+                    toast('Compra borrada');
                     navigate('/costos/compras', { replace: true });
                   }}
                 >
                   <Icon name="trash" />
-                  Eliminar
+                  Borrar
                 </button>
               )}
             </Menu>

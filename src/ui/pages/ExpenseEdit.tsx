@@ -271,14 +271,14 @@ export default function ExpenseEdit() {
               type="button"
               className="btn btn-danger"
               onClick={async () => {
-                if (!(await confirm('Eliminar gasto', 'El gasto anulado se borra del historial. Los costos no cambian (ya no lo usaban). Esta acción no se puede deshacer.', 'Eliminar', true))) return;
+                if (!(await confirm('Borrar gasto', 'El gasto anulado se borra del historial. Los costos no cambian (ya no lo usaban). Esta acción no se puede deshacer.', 'Borrar', true))) return;
                 await deleteExpense(stored);
-                toast('Gasto eliminado');
+                toast('Gasto borrado');
                 navigate('/costos/gastos', { replace: true });
               }}
             >
               <Icon name="trash" />
-              Eliminar
+              Borrar
             </button>
           )}
           {isVoid && (

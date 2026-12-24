@@ -161,6 +161,62 @@ test.describe('con datos de ejemplo', () => {
   });
 });
 
+/**
+ * Ley de Fitts (docs/LEYES-UX.md): en el celular todo lo que se toca mide al menos 48 × 48 px.
+ * Quedan fuera los enlaces dentro de un párrafo y el enlace «Saltar al contenido» (sólo teclado).
+ * Si falla, el mensaje dice qué elemento, en qué pantalla y cuánto mide.
+ */
+async function objetivosChicos(page: import('@playwright/test').Page) {
+  return page.evaluate(() => {
+    const SEL = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=switch],[role=checkbox],[role=radio],[role=menuitem],[role=option],[tabindex="0"]';
+    const out: string[] = [];
+    const vistos = new Set<Element>();
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>(SEL))) {
+      if (el.closest('[aria-hidden="true"], [inert], .sr-only, .visually-hidden')) continue;
+      if ((el as HTMLButtonElement).disabled) continue;
+      let t: HTMLElement = el;
+      // Casillas y botones de opción: cuenta toda la etiqueta que los envuelve.
+      if (el instanceof HTMLInputElement && ['checkbox', 'radio', 'color', 'file'].includes(el.type)) t = (el.closest('label') as HTMLElement) ?? el;
+      if (el instanceof HTMLInputElement && el.id) {
+        const lab = document.querySelector<HTMLElement>(`label[for="${el.id}"]`);
+        if (lab && ['checkbox', 'radio'].includes(el.type)) t = lab;
+      }
+      if (vistos.has(t)) continue;
+      vistos.add(t);
+      const cs = getComputedStyle(t);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) < 0.05) continue;
+      const r = t.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      if (r.bottom < 0 || r.right < 0 || r.left > innerWidth) continue;
+      if (el.tagName === 'A' && el.closest('p, li > p, .prose')) continue;
+      if (el.matches('.skip-link, [href="#main"]')) continue;
+      if (r.width < 47.5 || r.height < 47.5) {
+        const nombre = (el.getAttribute('aria-label') || el.textContent || (el as HTMLInputElement).placeholder || el.getAttribute('title') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40);
+        out.push(`«${nombre}» ${Math.round(r.width)}×${Math.round(r.height)}`);
+      }
+    }
+    return out;
+  });
+}
+
+test('Fitts: en el celular todo lo tocable mide 48 px o más (claro y oscuro)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'Se mide en el celular');
+  test.setTimeout(240_000);
+  await loadDemo(page);
+  const fallas: string[] = [];
+  for (const tema of ['Claro', 'Oscuro'] as const) {
+    await page.goto('/#/personalizacion');
+    await page.getByText(tema, { exact: true }).click();
+    for (const r of ROUTES) {
+      await page.goto(`/#${r}`);
+      await expect(page.locator('#page-title')).toBeVisible();
+      await page.waitForTimeout(150);
+      for (const f of await objetivosChicos(page)) fallas.push(`${r} (${tema}): ${f}`);
+    }
+  }
+  expect([...new Set(fallas)], 'objetivos táctiles de menos de 48 px').toEqual([]);
+});
+
 test('teclado: enlace para saltar al contenido y foco visible', async ({ page }) => {
   await page.goto('/');
   await skipWelcome(page);

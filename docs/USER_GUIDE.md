@@ -8,7 +8,7 @@ QuoteMaker es tuya: la usás sólo vos (el titular del negocio). Tus clientes nu
 
 ## 1. Configurá tu negocio
 
-**Más → Configuración**
+**Más → Ajustes**
 
 - **Identidad comercial**: nombre (obligatorio), razón social, teléfono, email, dirección, web, CUIT. Elegí qué datos mostrar en los documentos.
 - **Presupuestos**: moneda, nombre y % del impuesto (0 si no discriminás), prefijo y próximo número, validez en días, condiciones por defecto.
@@ -143,16 +143,16 @@ En la ficha de un producto, sección **Fotos y videos**: hasta 6 fotos (la prime
 
 El botón **Compartir** muestra una vista previa (portada, nombre, descripción, precio y tus redes) y por defecto incluye **todo**; podés destildar fotos, videos, precio o links. El texto se puede editar. Al tocar **Compartir** se abre el menú del sistema para elegir Instagram, Facebook, TikTok, WhatsApp u otra app (en computadoras sin esa función, se descargan los archivos y el texto queda copiado). Nunca se comparten costos, márgenes, proveedores ni notas internas.
 
-Para que salgan los links directos a tus perfiles, cargalos en **Configuración → Redes sociales** (@usuario o link; Facebook recomendado). Los presupuestos (PDF y WhatsApp) también pueden incluirlos: en la pantalla del documento, «Incluir links a mis redes».
+Para que salgan los links directos a tus perfiles, cargalos en **Ajustes → Redes sociales** (@usuario o link; Facebook recomendado). Los presupuestos (PDF y WhatsApp) también pueden incluirlos: en la pantalla del documento, «Incluir links a mis redes».
 
-## 8 septies. Eliminar
+## 8 septies. Borrar
 
-En la ficha de cada cliente, producto, proveedor, gasto general, venta o pedido, menú **⋯ → Eliminar** (en Categorías, el ícono de papelera). Siempre aparece una **confirmación** que explica qué pasa; el foco empieza en **Cancelar** para que nunca se borre por accidente.
+En la ficha de cada cliente, producto, proveedor, gasto general, venta o pedido, menú **⋯ → Borrar** (en Categorías, el ícono de papelera). Siempre aparece una **confirmación** que explica qué pasa; el foco empieza en **Cancelar** para que nunca se borre por accidente.
 
 - Los presupuestos y ventas ya hechos **conservan** nombres, precios y costos aunque borres el cliente o el producto.
 - Borrar una venta o pedido **devuelve el stock** que había descontado.
 - Proveedores y categorías: sus productos quedan «sin proveedor» / «sin categoría».
-- Presupuestos: sólo se borran los **borradores** (los enviados quedan como histórico). Compras y gastos: primero **anular**, después se pueden eliminar.
+- Presupuestos: sólo se borran los **borradores** (los enviados quedan como histórico). Compras y gastos: primero **anular**, después se pueden borrar.
 - Si sólo querés ocultar algo, usá **Archivar** (se puede restaurar).
 
 ## 9. Estadísticas

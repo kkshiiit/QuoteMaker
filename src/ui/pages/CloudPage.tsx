@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon';
 import { ErrorSummary, PageHeader, TextField, useToast } from '../components/ui';
 
 const COLL_LABEL: Record<string, string> = {
-  settings: 'Configuración',
+  settings: 'Ajustes',
   categories: 'Categoría',
   suppliers: 'Proveedor',
   products: 'Producto',
@@ -155,8 +155,8 @@ export default function CloudPage() {
                     {COLL_LABEL[c.collection] ?? c.collection}: {label(localRecords?.[c.key]) || label(c.remotePayload)}
                   </div>
                   <div className="sub">
-                    Este dispositivo: {localRecords?.[c.key] ? `editado ${new Date(String((localRecords[c.key] as { updatedAt?: string }).updatedAt)).toLocaleString('es-AR')}` : 'eliminado'} · Nube:{' '}
-                    {c.remoteDeleted ? 'eliminado' : `editado ${new Date(String((c.remotePayload as { updatedAt?: string })?.updatedAt)).toLocaleString('es-AR')}`}
+                    Este dispositivo: {localRecords?.[c.key] ? `editado ${new Date(String((localRecords[c.key] as { updatedAt?: string }).updatedAt)).toLocaleString('es-AR')}` : 'borrado'} · Nube:{' '}
+                    {c.remoteDeleted ? 'borrado' : `editado ${new Date(String((c.remotePayload as { updatedAt?: string })?.updatedAt)).toLocaleString('es-AR')}`}
                   </div>
                 </div>
                 <div className="actions">

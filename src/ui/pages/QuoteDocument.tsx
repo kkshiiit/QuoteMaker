@@ -192,7 +192,7 @@ export default function QuoteDocument() {
               <Check label="Incluir links a mis redes (Instagram, Facebook, TikTok)" checked={includeSocials} onChange={setIncludeSocials} hint="Se agregan al PDF y al mensaje de WhatsApp." />
             ) : (
               <p className="small muted">
-                Cargá tus perfiles en <Link to="/configuracion">Configuración</Link> para sumar links directos a Instagram, Facebook y TikTok.
+                Cargá tus perfiles en <Link to="/configuracion">Ajustes</Link> para sumar links directos a Instagram, Facebook y TikTok.
               </p>
             )}
           </section>

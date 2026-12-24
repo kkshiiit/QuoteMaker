@@ -172,14 +172,14 @@ export default function QuoteEdit() {
                 <button
                   className="danger-item"
                   onClick={async () => {
-                    if (!(await confirm('Eliminar borrador', `Se borra el presupuesto ${form.number}. Sólo los borradores se pueden eliminar; los enviados quedan como histórico. Esta acción no se puede deshacer.`, 'Eliminar', true))) return;
+                    if (!(await confirm('Borrar presupuesto', `Se borra el presupuesto ${form.number}. Sólo los borradores se pueden borrar; los enviados quedan como histórico. Esta acción no se puede deshacer.`, 'Borrar', true))) return;
                     await deleteQuote(form);
-                    toast('Borrador eliminado');
+                    toast('Presupuesto borrado');
                     navigate('/presupuestos', { replace: true });
                   }}
                 >
                   <Icon name="trash" />
-                  Eliminar borrador
+                  Borrar presupuesto
                 </button>
               )}
             </Menu>

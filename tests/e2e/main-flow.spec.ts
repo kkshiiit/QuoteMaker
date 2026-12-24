@@ -28,11 +28,11 @@ test('flujo completo: costos reales → presupuesto → PDF y WhatsApp sin filtr
   await fresh(page);
 
   // 1. Datos del negocio
-  await nav(page, 'Configuración');
+  await nav(page, 'Ajustes');
   await page.getByLabel('Nombre comercial').fill('Taller Prueba');
   await page.getByLabel('Teléfono', { exact: true }).fill('+54 9 11 4444-0000');
-  await page.getByRole('button', { name: 'Guardar configuración' }).click();
-  await expect(page.getByText('Configuración guardada')).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar ajustes' }).click();
+  await expect(page.getByText('Ajustes guardados')).toBeVisible();
 
   // 2. Proveedor y productos
   await nav(page, 'Proveedores');

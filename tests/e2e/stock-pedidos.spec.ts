@@ -158,16 +158,16 @@ test('eliminar con confirmación: cancelar no borra, confirmar sí (cliente, pro
   await page.goto('/#/clientes');
   await page.getByRole('link', { name: /Café Las Palmas/ }).click();
   await page.getByLabel('Más acciones del cliente').click();
-  await page.getByRole('button', { name: 'Eliminar' }).click();
-  const dlg = page.getByRole('dialog', { name: 'Eliminar cliente' });
+  await page.getByRole('button', { name: 'Borrar' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Borrar cliente' });
   await expect(dlg).toBeVisible();
   await expect(dlg.getByRole('button', { name: 'Cancelar' })).toBeFocused(); // Enter no borra por accidente
   await dlg.getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.locator('#page-title')).toHaveText('Café Las Palmas');
   await page.getByLabel('Más acciones del cliente').click();
-  await page.getByRole('button', { name: 'Eliminar' }).click();
-  await page.getByRole('dialog', { name: 'Eliminar cliente' }).getByRole('button', { name: 'Eliminar' }).click();
-  await expect(page.getByText('Cliente eliminado')).toBeVisible();
+  await page.getByRole('button', { name: 'Borrar' }).click();
+  await page.getByRole('dialog', { name: 'Borrar cliente' }).getByRole('button', { name: 'Borrar' }).click();
+  await expect(page.getByText('Cliente borrado')).toBeVisible();
   await expect(page.locator('#page-title')).toHaveText('Clientes');
   await expect(page.getByRole('link', { name: /Café Las Palmas/ })).toHaveCount(0);
 
@@ -175,9 +175,9 @@ test('eliminar con confirmación: cancelar no borra, confirmar sí (cliente, pro
   await page.goto('/#/ventas?estado=pendientes');
   await page.getByRole('link', { name: /Estudio Norte/ }).click();
   await page.getByLabel('Más acciones de la venta').click();
-  await page.getByRole('button', { name: 'Eliminar' }).click();
-  await page.getByRole('dialog', { name: 'Eliminar pedido' }).getByRole('button', { name: 'Eliminar' }).click();
-  await expect(page.getByText('Pedido eliminado')).toBeVisible();
+  await page.getByRole('button', { name: 'Borrar' }).click();
+  await page.getByRole('dialog', { name: 'Borrar pedido' }).getByRole('button', { name: 'Borrar' }).click();
+  await expect(page.getByText('Pedido borrado')).toBeVisible();
   await page.goto('/#/stock');
   await expect(page.getByRole('link', { name: /Almohadón/ })).toContainText('Terracota: 3');
 
@@ -185,8 +185,8 @@ test('eliminar con confirmación: cancelar no borra, confirmar sí (cliente, pro
   await page.goto('/#/productos');
   await page.getByRole('link', { name: /Banco largo/ }).click();
   await page.getByLabel('Más acciones del producto').click();
-  await page.getByRole('button', { name: 'Eliminar' }).click();
-  await page.getByRole('dialog', { name: 'Eliminar producto' }).getByRole('button', { name: 'Eliminar' }).click();
+  await page.getByRole('button', { name: 'Borrar' }).click();
+  await page.getByRole('dialog', { name: 'Borrar producto' }).getByRole('button', { name: 'Borrar' }).click();
   await expect(page.locator('#page-title')).toHaveText('Productos');
   await expect(page.getByRole('link', { name: /Banco largo/ })).toHaveCount(0);
   // Persiste al recargar

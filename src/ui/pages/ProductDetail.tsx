@@ -71,7 +71,7 @@ function ProductDetailForm() {
     return (
       <>
         <PageHeader title="Producto no encontrado" back={{ to: '/productos', label: 'Productos' }} />
-        <p>Puede que se haya eliminado en otro dispositivo.</p>
+        <p>Puede que se haya borrado en otro dispositivo.</p>
       </>
     );
   }
@@ -132,14 +132,14 @@ function ProductDetailForm() {
               <button
                 className="danger-item"
                 onClick={async () => {
-                  if (!(await confirm('Eliminar producto', `Se borra «${form.name}» con sus fotos y videos. Los presupuestos y ventas ya hechos conservan su descripción y precio. Si sólo querés ocultarlo, usá «Archivar». Esta acción no se puede deshacer.`, 'Eliminar', true))) return;
+                  if (!(await confirm('Borrar producto', `Se borra «${form.name}» con sus fotos y videos. Los presupuestos y ventas ya hechos conservan su descripción y precio. Si sólo querés ocultarlo, usá «Archivar». Esta acción no se puede deshacer.`, 'Borrar', true))) return;
                   await deleteProduct(form.id);
-                  toast('Producto eliminado');
+                  toast('Producto borrado');
                   navigate('/productos', { replace: true });
                 }}
               >
                 <Icon name="trash" />
-                Eliminar
+                Borrar
               </button>
             </Menu>
             </>

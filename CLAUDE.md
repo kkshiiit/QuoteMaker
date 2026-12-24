@@ -38,3 +38,15 @@ node scripts/render-brand.mjs && node scripts/render-android.mjs   # regenerar �
 ## Convenciones de UI
 
 Componentes accesibles en `src/ui/components/ui.tsx` (`TextField`, `DecimalField`, `SelectField`, `Dialog`, `useConfirm`, `ErrorSummary`, `PageHeader`). Cada pantalla: un `PageHeader` (h1 enfocable), una acción principal, estados vacíos útiles, errores con `ErrorSummary`. Datos internos marcados con `InternalLabel` y ocultables con «modo cliente».
+
+<!-- leyes-ux:inicio -->
+## Leyes de UX de Shitakoi (obligatorio)
+
+Esta app es parte de la familia Shitakoi 下恋. Toda pantalla, texto visible, README y página sigue [`docs/LEYES-UX.md`](docs/LEYES-UX.md): Fitts, Hick, Miller, Jakob, Tesler, Zeigarnik, Zajonc, Uniformidad, Proximidad y Prägnanz.
+
+- Leé `docs/LEYES-UX.md` antes de tocar cualquier cosa que se vea.
+- Después de cada cambio visible, hacé el **repaso**: capturas de todas las pantallas, ventanas, menús y diálogos (claro y oscuro, celular y compu donde aplique), lista de chequeo pantalla por pantalla, arreglar y repetir hasta que una vuelta entera no encuentre nada. Buscá también bugs (botones que no hacen nada, textos cortados, cosas fuera de pantalla, Atrás que no vuelve) sin que te los pidan.
+- La revisión automática corre en GitHub Actions: `npm run test:e2e` (incluye «Fitts: en el celular todo lo tocable mide 48 px o más») junto con axe y la prueba de scroll horizontal. Tiene que quedar en verde.
+- En la PR, completá las casillas de la plantilla y poné capturas de antes y después.
+- No digas que algo está revisado si no miraste las capturas.
+<!-- leyes-ux:fin -->

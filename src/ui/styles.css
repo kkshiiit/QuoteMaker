@@ -4403,3 +4403,37 @@ textarea.input {
 .cat-chips {
   scroll-padding-inline: 16px;
 }
+
+/* ---------- Ley de Fitts (docs/LEYES-UX.md) ----------
+   En el celular (pantalla angosta o uso con el dedo) todo lo que se toca mide al menos 48 × 48 px.
+   La prueba «Fitts» de tests/e2e/quality.spec.ts lo controla en todas las pantallas, en claro y oscuro.
+   `html:not(#\#)` sólo sube la prioridad para ganarle a los tamaños de cada componente. */
+@media (max-width: 899px), (pointer: coarse) {
+  html:not(#\#) :is(button, select, textarea, [role='button'], [role='tab'], [role='switch'], [role='radio'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden'])) {
+    min-height: 48px;
+  }
+  html:not(#\#) :is(button, [role='button'], [role='tab'], [role='switch'], [role='radio']) {
+    min-width: 48px;
+  }
+  html:not(#\#) :is(.btn, .fab, .tabs a) {
+    min-height: 48px;
+    min-width: 48px;
+  }
+  html:not(#\#) :is(.check, .segmented label, label:has(> input[type='checkbox']), label:has(> input[type='radio'])) {
+    min-height: 48px;
+  }
+  html:not(#\#) :is(.brand, .topbar-brand, .back-link) {
+    min-height: 48px;
+    min-width: 48px;
+  }
+  html:not(#\#) .hint a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+  }
+  html:not(#\#) summary {
+    min-height: 48px;
+    padding-block: 12px;
+    box-sizing: border-box;
+  }
+}

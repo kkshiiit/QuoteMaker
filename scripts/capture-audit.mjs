@@ -129,7 +129,8 @@ async function inspect(page) {
     for (const el of document.querySelectorAll('main *')) {
       const r = el.getBoundingClientRect();
       // Dentro de una tira con desplazamiento horizontal (pestañas, categorías) está bien que se salga.
-      const scroller = el.parentElement && ['auto', 'scroll'].includes(getComputedStyle(el.parentElement).overflowX);
+      let scroller = false;
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(a).overflowX)) { scroller = true; break; }
       if (r.width && r.right > vw + 1 && !scroller && getComputedStyle(el).position !== 'fixed') {
         // sólo el elemento más externo que se sale
         if (!el.parentElement || el.parentElement.getBoundingClientRect().right <= vw + 1) wide.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')} «${(el.textContent || '').trim().slice(0, 40)}»`);
