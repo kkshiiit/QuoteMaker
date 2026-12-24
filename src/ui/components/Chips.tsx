@@ -33,7 +33,7 @@ export function ChipRow<T extends string>({ label, value, options, onChange, cla
         <button key={o.value} type="button" className="chip" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
           {o.icon && <Icon name={o.icon} />}
           {o.label}
-          {o.count !== undefined && <span className="chip-count num">{o.count}</span>}
+          {!!o.count && <span className="chip-count num">{o.count}</span>}
         </button>
       ))}
     </div>
