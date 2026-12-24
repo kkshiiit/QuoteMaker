@@ -123,7 +123,7 @@ export function ShareProductDialog({ open, onClose, product, settings, price }: 
       </fieldset>
       {!hasFacebook && (
         <p className="warn-text small" role="status" style={{ marginTop: 8 }}>
-          Todavía no cargaste tu Facebook. <Link to="/configuracion">Agregalo en Configuración</Link> para que salga el link.
+          Todavía no cargaste tu Facebook. <Link to="/configuracion">Agregalo en Ajustes</Link> para que salga el link.
         </p>
       )}
 

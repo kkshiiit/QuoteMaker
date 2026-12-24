@@ -131,12 +131,12 @@ function SupplierDetail({ id }: { id: string }) {
               <button
                 type="button"
                 className="btn btn-danger btn-icon"
-                aria-label="Eliminar proveedor"
-                title="Eliminar proveedor"
+                aria-label="Borrar proveedor"
+                title="Borrar proveedor"
                 onClick={async () => {
-                  if (!(await confirm('Eliminar proveedor', `Se borra «${form.name}». Sus productos quedan sin proveedor y las compras registradas se conservan. Esta acción no se puede deshacer.`, 'Eliminar', true))) return;
+                  if (!(await confirm('Borrar proveedor', `Se borra «${form.name}». Sus productos quedan sin proveedor y las compras registradas se conservan. Esta acción no se puede deshacer.`, 'Borrar', true))) return;
                   await deleteSupplier(form.id);
-                  toast('Proveedor eliminado');
+                  toast('Proveedor borrado');
                   navigate('/proveedores', { replace: true });
                 }}
               >

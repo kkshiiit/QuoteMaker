@@ -468,7 +468,7 @@ export function saleFromQuote(q: Quote): Sale {
   };
 }
 
-// ---------------- Eliminar (siempre tras confirmación en la interfaz) ----------------
+// ---------------- Borrar (siempre tras confirmación en la interfaz) ----------------
 // Los históricos se conservan: los presupuestos y ventas guardan su propia copia de nombres y
 // precios, y el historial de costos y los movimientos de stock no se borran.
 
@@ -511,16 +511,16 @@ export function canDeleteQuote(q: Pick<Quote, 'status' | 'frozen'>) {
   return q.status === 'draft' && !q.frozen;
 }
 export async function deleteQuote(q: Quote) {
-  if (!canDeleteQuote(q)) throw new Error('Sólo se pueden eliminar presupuestos en borrador.');
+  if (!canDeleteQuote(q)) throw new Error('Sólo se pueden borrar presupuestos en borrador.');
   await deleteRecord('quotes', q.id);
 }
 
 /** Compras y gastos: sólo anulados (no influyen en costos). Para corregir costos, anulá primero. */
 export async function deletePurchase(p: Purchase) {
-  if (!p.voided) throw new Error('Anulá la compra antes de eliminarla.');
+  if (!p.voided) throw new Error('Anulá la compra antes de borrarla.');
   await deleteRecord('purchases', p.id);
 }
 export async function deleteExpense(e: Expense) {
-  if (e.status !== 'void') throw new Error('Anulá el gasto antes de eliminarlo.');
+  if (e.status !== 'void') throw new Error('Anulá el gasto antes de borrarlo.');
   await deleteRecord('expenses', e.id);
 }

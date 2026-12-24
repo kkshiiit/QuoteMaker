@@ -65,13 +65,13 @@ export default function Categories() {
               <button className="btn btn-sm btn-ghost" onClick={() => putRecord('categories', { ...c, archived: !c.archived })}>{c.archived ? 'Restaurar' : 'Archivar'}</button>
               <button
                 className="btn btn-sm btn-icon btn-ghost btn-danger"
-                aria-label={`Eliminar categoría ${c.name}`}
-                title="Eliminar"
+                aria-label={`Borrar categoría ${c.name}`}
+                title="Borrar"
                 onClick={async () => {
                   const n = counts?.get(c.id) ?? 0;
-                  if (!(await confirm('Eliminar categoría', `Se borra «${c.name}».${n ? ` Sus ${plural(n, 'producto', 'productos')} quedan sin categoría (no se borran).` : ''} Esta acción no se puede deshacer.`, 'Eliminar', true))) return;
+                  if (!(await confirm('Borrar categoría', `Se borra «${c.name}».${n ? ` Sus ${plural(n, 'producto', 'productos')} quedan sin categoría (no se borran).` : ''} Esta acción no se puede deshacer.`, 'Borrar', true))) return;
                   await deleteCategory(c.id);
-                  toast('Categoría eliminada');
+                  toast('Categoría borrada');
                 }}
               >
                 <Icon name="trash" />

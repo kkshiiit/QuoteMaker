@@ -163,14 +163,14 @@ function SaleEditForm() {
               <button
                 className="danger-item"
                 onClick={async () => {
-                  if (!(await confirm(isOrder ? 'Eliminar pedido' : 'Eliminar venta', `Se borra ${form.number} del historial y el stock que había descontado vuelve. Si sólo querés que no cuente, usá «${isOrder ? 'Cancelar pedido' : 'Anular venta'}». Esta acción no se puede deshacer.`, 'Eliminar', true))) return;
+                  if (!(await confirm(isOrder ? 'Borrar pedido' : 'Borrar venta', `Se borra ${form.number} del historial y el stock que había descontado vuelve. Si sólo querés que no cuente, usá «${isOrder ? 'Cancelar pedido' : 'Anular venta'}». Esta acción no se puede deshacer.`, 'Borrar', true))) return;
                   await deleteSale(form);
-                  toast(isOrder ? 'Pedido eliminado' : 'Venta eliminada');
+                  toast(isOrder ? 'Pedido borrado' : 'Venta borrada');
                   navigate('/ventas', { replace: true });
                 }}
               >
                 <Icon name="trash" />
-                Eliminar
+                Borrar
               </button>
             </Menu>
             </>

@@ -41,12 +41,12 @@ export default function SettingsPage() {
     await saveSettings({ ...form, nextQuoteNumber: next });
     setForm({ ...form, nextQuoteNumber: next });
     setInitialNext(next);
-    toast('Configuración guardada');
+    toast('Ajustes guardados');
   };
 
   return (
     <>
-      <PageHeader title="Configuración" subtitle="Datos de tu negocio y valores por defecto." />
+      <PageHeader title="Ajustes" subtitle="Datos de tu negocio y valores por defecto." />
       <ErrorSummary errors={errors} />
       <form
         className="stack"
@@ -134,7 +134,7 @@ export default function SettingsPage() {
         <div className="sticky-actions actions">
           <button className="btn btn-primary" type="submit">
             <Icon name="check" />
-            Guardar configuración
+            Guardar ajustes
           </button>
         </div>
       </form>

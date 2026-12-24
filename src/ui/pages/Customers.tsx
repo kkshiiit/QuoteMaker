@@ -150,14 +150,14 @@ function CustomerDetail({ id }: { id: string }) {
                 <button
                   className="danger-item"
                   onClick={async () => {
-                    if (!(await confirm('Eliminar cliente', `Se borra «${form.name}» en todos tus dispositivos. Sus presupuestos y ventas se conservan con el nombre guardado. Esta acción no se puede deshacer.`, 'Eliminar', true))) return;
+                    if (!(await confirm('Borrar cliente', `Se borra «${form.name}» en todos tus dispositivos. Sus presupuestos y ventas se conservan con el nombre guardado. Esta acción no se puede deshacer.`, 'Borrar', true))) return;
                     await deleteCustomer(form.id);
-                    toast('Cliente eliminado');
+                    toast('Cliente borrado');
                     navigate('/clientes', { replace: true });
                   }}
                 >
                   <Icon name="trash" />
-                  Eliminar
+                  Borrar
                 </button>
               </Menu>
             </>
