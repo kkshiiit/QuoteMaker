@@ -1,0 +1,5192 @@
+{
+  "escritorio/00-bienvenida": [
+    [
+      50.9,
+      8.9,
+      "QuoteMaker"
+    ],
+    [
+      38.8,
+      25,
+      "Stock, pedidos y envíos en un solo lugar"
+    ],
+    [
+      40.4,
+      32.5,
+      "Colores, talles y existencias al día, en"
+    ],
+    [
+      47.6,
+      88.3,
+      "Pantalla 1 de 3"
+    ],
+    [
+      49.9,
+      88.3,
+      "Pantalla 2 de 3"
+    ],
+    [
+      52.3,
+      88.3,
+      "Pantalla 3 de 3"
+    ],
+    [
+      39.2,
+      94.9,
+      "Comenzar"
+    ],
+    [
+      1.8,
+      36,
+      "Herramientas"
+    ],
+    [
+      1.8,
+      59.5,
+      "Gestión"
+    ],
+    [
+      1.8,
+      88,
+      "Sistema"
+    ],
+    [
+      22.9,
+      5.4,
+      "Inicio"
+    ],
+    [
+      22.9,
+      9.3,
+      "Lo que necesita tu atención hoy."
+    ]
+  ],
+  "escritorio/01-inicio": [
+    [
+      22.9,
+      2.5,
+      "Título «Hola, Taller Aurora»"
+    ],
+    [
+      80.2,
+      3.2,
+      "Botón «Nuevo presupuesto»"
+    ],
+    [
+      21.9,
+      6,
+      "Campo «Buscar productos»"
+    ],
+    [
+      91.3,
+      13.6,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      23,
+      16.4,
+      "Fila de la lista"
+    ],
+    [
+      22.9,
+      52.8,
+      "«Ventas y pedidos»"
+    ],
+    [
+      22.9,
+      61.2,
+      "«Presupuestos y costos»"
+    ],
+    [
+      61.2,
+      71.8,
+      "«Actividad reciente»"
+    ],
+    [
+      24,
+      72,
+      "«Rentabilidad del mes»"
+    ],
+    [
+      50.3,
+      72,
+      "Botón «Ocultar»"
+    ]
+  ],
+  "escritorio/02-productos": [
+    [
+      82.3,
+      4.8,
+      "Botón «Nuevo producto»"
+    ],
+    [
+      22.9,
+      4.9,
+      "Título «Productos»"
+    ],
+    [
+      21.9,
+      8.7,
+      "Campo «Buscar productos»"
+    ],
+    [
+      91.3,
+      23.2,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      23,
+      28.3,
+      "Fila de la lista"
+    ]
+  ],
+  "escritorio/03-productos-lista": [
+    [
+      82.3,
+      5.1,
+      "Botón «Nuevo producto»"
+    ],
+    [
+      22.9,
+      5.2,
+      "Título «Productos»"
+    ],
+    [
+      21.9,
+      9.3,
+      "Campo «Buscar productos»"
+    ],
+    [
+      91.3,
+      24.7,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      23,
+      29.9,
+      "Fila de la lista"
+    ]
+  ],
+  "escritorio/04-catalogo-filtrar": [
+    [
+      82.3,
+      4.8,
+      "Botón «Nuevo producto»"
+    ],
+    [
+      22.9,
+      4.9,
+      "Título «Productos»"
+    ],
+    [
+      21.9,
+      8.7,
+      "Campo «Buscar productos»"
+    ],
+    [
+      91.3,
+      23.2,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      23,
+      28.3,
+      "Fila de la lista"
+    ],
+    [
+      33,
+      28.9,
+      "«Filtrar»"
+    ],
+    [
+      33,
+      32.5,
+      "«Mostrar»"
+    ],
+    [
+      33,
+      52.3,
+      "«Categoría»"
+    ],
+    [
+      46.6,
+      64.1,
+      "Botón «Quitar filtro»"
+    ],
+    [
+      56.9,
+      64.1,
+      "Botón «Ver 6 productos»"
+    ]
+  ],
+  "escritorio/05-catalogo-ordenar": [
+    [
+      82.3,
+      4.8,
+      "Botón «Nuevo producto»"
+    ],
+    [
+      22.9,
+      4.9,
+      "Título «Productos»"
+    ],
+    [
+      21.9,
+      8.7,
+      "Campo «Buscar productos»"
+    ],
+    [
+      91.3,
+      23.2,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      23,
+      28.3,
+      "Fila de la lista"
+    ],
+    [
+      33,
+      30.3,
+      "«Ordenar por»"
+    ]
+  ],
+  "escritorio/06-catalogo-elegir-color": [
+    [
+      22.9,
+      2.4,
+      "Título «Hola, Taller Aurora»"
+    ],
+    [
+      80.2,
+      3.1,
+      "Botón «Nuevo presupuesto»"
+    ],
+    [
+      21.9,
+      5.8,
+      "Campo «Buscar productos»"
+    ],
+    [
+      91.3,
+      13.1,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      23,
+      15.7,
+      "Fila de la lista"
+    ],
+    [
+      33,
+      16.1,
+      "«Almohadón 45×45»"
+    ],
+    [
+      60.9,
+      23.5,
+      "Botón «Agregar Almohadón 45×45 Verde salvia»"
+    ],
+    [
+      60.9,
+      26.7,
+      "Botón «Agregar Almohadón 45×45 Terracota»"
+    ],
+    [
+      63.4,
+      31.1,
+      "Botón «Listo»"
+    ],
+    [
+      40.6,
+      44.9,
+      "Botón «Vaciar el pedido»"
+    ],
+    [
+      22.9,
+      54.6,
+      "«Ventas y pedidos»"
+    ],
+    [
+      22.9,
+      62.7,
+      "«Presupuestos y costos»"
+    ],
+    [
+      61.2,
+      72.8,
+      "«Actividad reciente»"
+    ],
+    [
+      24,
+      73.1,
+      "«Rentabilidad del mes»"
+    ],
+    [
+      50.3,
+      73.1,
+      "Botón «Ocultar»"
+    ]
+  ],
+  "escritorio/07-catalogo-con-pedido": [
+    [
+      22.9,
+      2.4,
+      "Título «Hola, Taller Aurora»"
+    ],
+    [
+      80.2,
+      3.1,
+      "Botón «Nuevo presupuesto»"
+    ],
+    [
+      21.9,
+      5.8,
+      "Campo «Buscar productos»"
+    ],
+    [
+      91.3,
+      13.1,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      23,
+      15.7,
+      "Fila de la lista"
+    ],
+    [
+      40.6,
+      44.9,
+      "Botón «Vaciar el pedido»"
+    ],
+    [
+      22.9,
+      54.6,
+      "«Ventas y pedidos»"
+    ],
+    [
+      22.9,
+      62.7,
+      "«Presupuestos y costos»"
+    ],
+    [
+      61.2,
+      72.8,
+      "«Actividad reciente»"
+    ],
+    [
+      24,
+      73.1,
+      "«Rentabilidad del mes»"
+    ],
+    [
+      50.3,
+      73.1,
+      "Botón «Ocultar»"
+    ]
+  ],
+  "escritorio/08-pedido-desde-catalogo": [
+    [
+      22.9,
+      3.6,
+      "Título «Nuevo pedido»"
+    ],
+    [
+      73.7,
+      6.5,
+      "«Total y saldo»"
+    ],
+    [
+      24,
+      6.7,
+      "«Cliente»"
+    ],
+    [
+      24,
+      8.4,
+      "Campo «Nombre del cliente»"
+    ],
+    [
+      24,
+      15.2,
+      "«Productos vendidos»"
+    ],
+    [
+      73.7,
+      16.2,
+      "«Ganancia»"
+    ],
+    [
+      24.7,
+      17.5,
+      "Campo «Descripción»"
+    ],
+    [
+      36.8,
+      21.1,
+      "Campo «Cant.»"
+    ],
+    [
+      43.5,
+      21.1,
+      "Campo «Precio unit.»"
+    ],
+    [
+      52.9,
+      21.1,
+      "Campo «Desc.»"
+    ],
+    [
+      24.7,
+      21.2,
+      "Campo «Color / talle»"
+    ],
+    [
+      23.7,
+      26.2,
+      "«Renglón 1»"
+    ],
+    [
+      24.7,
+      28.3,
+      "Campo «Descripción»"
+    ],
+    [
+      27.4,
+      32,
+      "Campo «Cant.»"
+    ],
+    [
+      35.2,
+      32,
+      "Campo «Precio unit.»"
+    ],
+    [
+      45.8,
+      32,
+      "Campo «Desc.»"
+    ],
+    [
+      23.7,
+      34.8,
+      "«Renglón 2»"
+    ],
+    [
+      24,
+      37.9,
+      "«Descuentos»"
+    ],
+    [
+      24,
+      39.5,
+      "Campo «Descuento general»"
+    ],
+    [
+      47.7,
+      39.5,
+      "Campo «IVA»"
+    ],
+    [
+      24,
+      46,
+      "«Entrega»"
+    ],
+    [
+      24,
+      47.8,
+      "«¿Cómo se entrega?»"
+    ],
+    [
+      24,
+      58.6,
+      "«Estado y cobro»"
+    ],
+    [
+      24,
+      76.6,
+      "«¿Dónde se vendió?»"
+    ],
+    [
+      24,
+      78.3,
+      "«Canal de venta»"
+    ],
+    [
+      24,
+      87.9,
+      "«Notas internas»"
+    ]
+  ],
+  "escritorio/09-producto-detalle": [
+    [
+      82.4,
+      3.4,
+      "Botón «Compartir»"
+    ],
+    [
+      93.3,
+      3.4,
+      "Botón «Más acciones del producto»"
+    ],
+    [
+      22.9,
+      3.5,
+      "Título «Mesa de roble 120 cm»"
+    ],
+    [
+      81.5,
+      5.7,
+      "Botón «Abrir en calculadora»"
+    ],
+    [
+      81.5,
+      9.1,
+      "Botón «Registrar compra»"
+    ],
+    [
+      24,
+      25.1,
+      "«Datos comerciales»"
+    ],
+    [
+      73.7,
+      25.1,
+      "«Costo real»"
+    ],
+    [
+      24,
+      27.8,
+      "Campo «Nombre *»"
+    ],
+    [
+      24,
+      31.5,
+      "Campo «Descripción comercial»"
+    ],
+    [
+      73.7,
+      35.9,
+      "«Rentabilidad a $ 294.643,00»"
+    ],
+    [
+      24,
+      36.2,
+      "Campo «Código / SKU»"
+    ],
+    [
+      47.7,
+      36.2,
+      "Campo «Unidad de medida *»"
+    ],
+    [
+      24,
+      41.1,
+      "Campo «Categoría»"
+    ],
+    [
+      47.7,
+      41.1,
+      "Campo «Nueva categoría»"
+    ],
+    [
+      24,
+      45.1,
+      "Campo «Producto activo (disponible para presupuestar)»"
+    ],
+    [
+      73.7,
+      45.4,
+      "«Historial de costos»"
+    ],
+    [
+      24,
+      48.9,
+      "«Fotos y videos»"
+    ],
+    [
+      24,
+      51.2,
+      "Campo «Agregar fotos»"
+    ],
+    [
+      37.2,
+      51.2,
+      "Campo «Agregar video»"
+    ],
+    [
+      24,
+      56.8,
+      "«Colores, talles y stock»"
+    ],
+    [
+      24,
+      68.7,
+      "Campo «Controlar stock de este producto»"
+    ],
+    [
+      24,
+      73.2,
+      "«Costos y precio»"
+    ],
+    [
+      47.7,
+      74.7,
+      "Campo «Costo manual»"
+    ],
+    [
+      24,
+      80.4,
+      "Campo «Margen objetivo»"
+    ],
+    [
+      47.7,
+      80.4,
+      "Campo «Precio de venta»"
+    ],
+    [
+      24,
+      85.2,
+      "Campo «Peso unitario»"
+    ]
+  ],
+  "escritorio/10-producto-nuevo": [
+    [
+      22.9,
+      4.2,
+      "Título «Nuevo producto»"
+    ],
+    [
+      24,
+      7.6,
+      "«Datos comerciales»"
+    ],
+    [
+      73.7,
+      7.6,
+      "«Costo real»"
+    ],
+    [
+      24,
+      10.9,
+      "Campo «Nombre *»"
+    ],
+    [
+      24,
+      15.5,
+      "Campo «Descripción comercial»"
+    ],
+    [
+      24,
+      21.3,
+      "Campo «Código / SKU»"
+    ],
+    [
+      47.7,
+      21.3,
+      "Campo «Unidad de medida *»"
+    ],
+    [
+      24,
+      27.3,
+      "Campo «Categoría»"
+    ],
+    [
+      47.7,
+      27.3,
+      "Campo «Nueva categoría»"
+    ],
+    [
+      63.1,
+      29.2,
+      "Botón «Agregar»"
+    ],
+    [
+      24,
+      32.3,
+      "Campo «Producto activo (disponible para presupuestar)»"
+    ],
+    [
+      24,
+      37,
+      "«Fotos y videos»"
+    ],
+    [
+      24,
+      39.7,
+      "Campo «Agregar fotos»"
+    ],
+    [
+      24,
+      46.8,
+      "«Colores, talles y stock»"
+    ],
+    [
+      24,
+      48.5,
+      "«Variantes»"
+    ],
+    [
+      24,
+      58,
+      "Botón «Agregar variante»"
+    ],
+    [
+      24,
+      61.4,
+      "Campo «Controlar stock de este producto»"
+    ],
+    [
+      24,
+      66.9,
+      "«Costos y precio»"
+    ],
+    [
+      24,
+      68.8,
+      "Campo «Proveedor habitual»"
+    ],
+    [
+      47.7,
+      68.8,
+      "Campo «Costo manual»"
+    ],
+    [
+      24,
+      75.8,
+      "Campo «Margen objetivo»"
+    ],
+    [
+      47.7,
+      75.8,
+      "Campo «Precio de venta»"
+    ],
+    [
+      24,
+      81.7,
+      "Campo «Peso unitario»"
+    ],
+    [
+      47.7,
+      81.7,
+      "Campo «Volumen unitario»"
+    ],
+    [
+      24,
+      87.7,
+      "Campo «Notas internas»"
+    ],
+    [
+      22.9,
+      96.2,
+      "Botón «Guardar producto»"
+    ]
+  ],
+  "escritorio/11-compras": [
+    [
+      22.9,
+      5.1,
+      "Título «Costos»"
+    ],
+    [
+      81.5,
+      6.5,
+      "Botón «Registrar compra»"
+    ],
+    [
+      22.9,
+      14.1,
+      "Pestañas"
+    ],
+    [
+      23,
+      21.2,
+      "Fila de la lista"
+    ]
+  ],
+  "escritorio/12-compra-detalle": [
+    [
+      22.9,
+      6,
+      "Título «Compra»"
+    ],
+    [
+      93.3,
+      6.9,
+      "Botón «Más acciones de la compra»"
+    ],
+    [
+      81.5,
+      10.8,
+      "Botón «Agregar gasto a esta compra»"
+    ],
+    [
+      24,
+      12.7,
+      "«Datos de la compra»"
+    ],
+    [
+      24,
+      15.3,
+      "Campo «Proveedor»"
+    ],
+    [
+      48,
+      15.3,
+      "Campo «Fecha *»"
+    ],
+    [
+      72.1,
+      15.3,
+      "Campo «N.º o referencia»"
+    ],
+    [
+      24,
+      23.7,
+      "Campo «Moneda»"
+    ],
+    [
+      24,
+      35,
+      "«Artículos»"
+    ],
+    [
+      82.6,
+      35,
+      "Botón «Agregar artículo»"
+    ],
+    [
+      24.7,
+      38.7,
+      "Campo «Producto»"
+    ],
+    [
+      24.7,
+      44.6,
+      "Campo «Cantidad»"
+    ],
+    [
+      41.4,
+      44.6,
+      "Campo «Precio unit.»"
+    ],
+    [
+      58.1,
+      44.6,
+      "Campo «Desc. $»"
+    ],
+    [
+      91.5,
+      47.5,
+      "Botón «Quitar Mesa de roble 120 cm»"
+    ],
+    [
+      23.7,
+      51.4,
+      "«Artículo 1»"
+    ],
+    [
+      24,
+      56.6,
+      "«Totales de la factura»"
+    ],
+    [
+      24,
+      59.2,
+      "Campo «Descuento general»"
+    ],
+    [
+      60.1,
+      59.2,
+      "Campo «Cargos adicionales»"
+    ],
+    [
+      24,
+      75.9,
+      "«Notas y comprobante»"
+    ],
+    [
+      24,
+      78.5,
+      "Campo «Notas privadas»"
+    ],
+    [
+      24,
+      87.2,
+      "Campo «Adjuntar comprobante»"
+    ],
+    [
+      22.9,
+      94.6,
+      "Botón «Guardar compra»"
+    ],
+    [
+      37.6,
+      94.6,
+      "Botón «Cancelar»"
+    ]
+  ],
+  "escritorio/13-gastos": [
+    [
+      22.9,
+      5.1,
+      "Título «Costos»"
+    ],
+    [
+      82.6,
+      6.5,
+      "Botón «Registrar gasto»"
+    ],
+    [
+      22.9,
+      14.1,
+      "Pestañas"
+    ],
+    [
+      23,
+      27,
+      "Fila de la lista"
+    ]
+  ],
+  "escritorio/14-gasto-detalle": [
+    [
+      22.9,
+      8.9,
+      "Título «Gasto»"
+    ],
+    [
+      24,
+      19,
+      "«Gasto»"
+    ],
+    [
+      24,
+      22.9,
+      "Campo «Categoría»"
+    ],
+    [
+      48,
+      22.9,
+      "Campo «Importe *»"
+    ],
+    [
+      72.1,
+      22.9,
+      "Campo «Fecha»"
+    ],
+    [
+      24,
+      32.8,
+      "Campo «Descripción»"
+    ],
+    [
+      24,
+      46.2,
+      "«¿A qué corresponde?»"
+    ],
+    [
+      24,
+      50.1,
+      "«Destino del gasto»"
+    ],
+    [
+      24.2,
+      54.6,
+      "Campo «Sin asignar»"
+    ],
+    [
+      32.9,
+      54.6,
+      "Campo «A una compra»"
+    ],
+    [
+      42.2,
+      54.6,
+      "Campo «A productos»"
+    ],
+    [
+      24,
+      66.8,
+      "Campo «Notas privadas»"
+    ],
+    [
+      22.9,
+      81.9,
+      "Botón «Guardar gasto»"
+    ],
+    [
+      36.4,
+      81.9,
+      "Botón «Anular»"
+    ],
+    [
+      43.5,
+      81.9,
+      "Botón «Cancelar»"
+    ]
+  ],
+  "escritorio/15-gasto-nuevo": [
+    [
+      22.9,
+      8.9,
+      "Título «Registrar gasto»"
+    ],
+    [
+      24,
+      19,
+      "«Gasto»"
+    ],
+    [
+      24,
+      22.9,
+      "Campo «Categoría»"
+    ],
+    [
+      48,
+      22.9,
+      "Campo «Importe *»"
+    ],
+    [
+      72.1,
+      22.9,
+      "Campo «Fecha»"
+    ],
+    [
+      24,
+      32.8,
+      "Campo «Descripción»"
+    ],
+    [
+      24,
+      46.2,
+      "«¿A qué corresponde?»"
+    ],
+    [
+      24,
+      50.1,
+      "«Destino del gasto»"
+    ],
+    [
+      24.2,
+      54.6,
+      "Campo «Sin asignar»"
+    ],
+    [
+      32.9,
+      54.6,
+      "Campo «A una compra»"
+    ],
+    [
+      42.2,
+      54.6,
+      "Campo «A productos»"
+    ],
+    [
+      24,
+      66.8,
+      "Campo «Notas privadas»"
+    ],
+    [
+      22.9,
+      81.9,
+      "Botón «Guardar gasto»"
+    ],
+    [
+      36.4,
+      81.9,
+      "Botón «Cancelar»"
+    ]
+  ],
+  "escritorio/16-calculadora": [
+    [
+      22.9,
+      4.9,
+      "Título «Costos»"
+    ],
+    [
+      22.9,
+      13.4,
+      "Pestañas"
+    ],
+    [
+      24,
+      21.1,
+      "«Variables»"
+    ],
+    [
+      73.7,
+      21.1,
+      "«Precio recomendado»"
+    ],
+    [
+      24,
+      24.8,
+      "Campo «Producto (opcional)»"
+    ],
+    [
+      24,
+      33.8,
+      "Campo «Costo unitario real»"
+    ],
+    [
+      47.7,
+      33.8,
+      "Campo «Costos fijos por unidad»"
+    ],
+    [
+      24,
+      45.7,
+      "Campo «Cargos % sobre el precio»"
+    ],
+    [
+      47.7,
+      45.7,
+      "Campo «Margen objetivo»"
+    ],
+    [
+      24,
+      57.6,
+      "Campo «Impuesto para el cliente»"
+    ],
+    [
+      47.7,
+      57.6,
+      "Campo «Descuento a aplicar»"
+    ],
+    [
+      24,
+      66.8,
+      "Campo «Cantidad»"
+    ],
+    [
+      47.7,
+      66.8,
+      "Campo «Precio actual»"
+    ],
+    [
+      24,
+      78.7,
+      "Campo «Redondeo»"
+    ],
+    [
+      24,
+      88.4,
+      "Campo «Sumar gastos generales por unidad ($ 3.366,67)»"
+    ]
+  ],
+  "escritorio/17-presupuestos": [
+    [
+      22.9,
+      5.1,
+      "Título «Presupuestos»"
+    ],
+    [
+      80.2,
+      6.5,
+      "Botón «Nuevo presupuesto»"
+    ],
+    [
+      23,
+      30.1,
+      "Fila de la lista"
+    ]
+  ],
+  "escritorio/18-presupuesto-editor": [
+    [
+      22.9,
+      5.4,
+      "Título «Presupuesto TA-00004»"
+    ],
+    [
+      65.9,
+      6.4,
+      "Botón «PDF y WhatsApp»"
+    ],
+    [
+      80.8,
+      6.4,
+      "Botón «Cambiar estado»"
+    ],
+    [
+      93.3,
+      6.4,
+      "Botón «Más acciones del presupuesto»"
+    ],
+    [
+      73.7,
+      11.8,
+      "«Total para el cliente»"
+    ],
+    [
+      24,
+      12.1,
+      "«Cliente»"
+    ],
+    [
+      64.1,
+      12.1,
+      "Botón «Cambiar»"
+    ],
+    [
+      24,
+      18.8,
+      "Campo «Fecha»"
+    ],
+    [
+      47.7,
+      18.8,
+      "Campo «Válido hasta»"
+    ],
+    [
+      24,
+      27.5,
+      "«Ítems»"
+    ],
+    [
+      73.7,
+      29.5,
+      "«Rentabilidad»"
+    ],
+    [
+      24.7,
+      30.9,
+      "Campo «Descripción comercial»"
+    ],
+    [
+      24.7,
+      36.4,
+      "Campo «Cant.»"
+    ],
+    [
+      34.4,
+      36.4,
+      "Campo «Precio unit.»"
+    ],
+    [
+      44,
+      36.4,
+      "Campo «Desc.»"
+    ],
+    [
+      23.7,
+      45.8,
+      "«Ítem 1»"
+    ],
+    [
+      73.7,
+      47.5,
+      "«Historial»"
+    ],
+    [
+      24,
+      50.5,
+      "«Condiciones comerciales»"
+    ],
+    [
+      24,
+      52.9,
+      "Campo «Descuento general»"
+    ],
+    [
+      39.8,
+      52.9,
+      "Campo «IVA»"
+    ],
+    [
+      55.6,
+      52.9,
+      "Campo «Envío cobrado»"
+    ],
+    [
+      24,
+      58.8,
+      "Campo «Condiciones»"
+    ],
+    [
+      24,
+      68.1,
+      "Campo «Notas para el cliente»"
+    ],
+    [
+      24,
+      79.8,
+      "«Datos internos»"
+    ],
+    [
+      24,
+      82.2,
+      "Campo «Costo real del envío»"
+    ],
+    [
+      24,
+      89.8,
+      "Campo «Notas internas»"
+    ]
+  ],
+  "escritorio/19-presupuesto-documento": [
+    [
+      22.9,
+      6.2,
+      "Título «Documento TA-00004»"
+    ],
+    [
+      73.7,
+      13.2,
+      "«Redes sociales»"
+    ],
+    [
+      73.7,
+      16.5,
+      "Campo «Incluir links a mis redes (Instagram, Facebook, »"
+    ],
+    [
+      73.7,
+      26.7,
+      "«PDF»"
+    ],
+    [
+      73.7,
+      32.4,
+      "Botón «Compartir PDF»"
+    ],
+    [
+      73.7,
+      36.9,
+      "Botón «Descargar PDF»"
+    ],
+    [
+      73.7,
+      48.8,
+      "«Mensaje para WhatsApp»"
+    ],
+    [
+      73.7,
+      51.5,
+      "Campo «Teléfono del cliente»"
+    ],
+    [
+      73.7,
+      61.6,
+      "Campo «Texto (editable)»"
+    ],
+    [
+      73.7,
+      83.3,
+      "Botón «Abrir en WhatsApp»"
+    ],
+    [
+      73.7,
+      87.8,
+      "Botón «Copiar»"
+    ],
+    [
+      84.7,
+      87.8,
+      "Botón «Compartir»"
+    ]
+  ],
+  "escritorio/20-pedidos": [
+    [
+      22.9,
+      5,
+      "Título «Pedidos y ventas»"
+    ],
+    [
+      69.3,
+      6.4,
+      "Botón «Nuevo pedido»"
+    ],
+    [
+      82.5,
+      6.4,
+      "Botón «Registrar venta»"
+    ],
+    [
+      24,
+      48.9,
+      "«Ventas por cliente»"
+    ],
+    [
+      23,
+      55.3,
+      "Fila de la lista"
+    ]
+  ],
+  "escritorio/21-pedido-detalle": [
+    [
+      22.9,
+      4,
+      "Título «Venta V-00004»"
+    ],
+    [
+      93.3,
+      4.6,
+      "Botón «Más acciones de la venta»"
+    ],
+    [
+      73.7,
+      8.6,
+      "«Total cobrado»"
+    ],
+    [
+      24,
+      8.8,
+      "«Cliente»"
+    ],
+    [
+      24,
+      10.7,
+      "Campo «Nombre del cliente»"
+    ],
+    [
+      73.7,
+      15.9,
+      "«Ganancia»"
+    ],
+    [
+      24,
+      18.2,
+      "«Productos vendidos»"
+    ],
+    [
+      24.7,
+      20.8,
+      "Campo «Descripción»"
+    ],
+    [
+      36.8,
+      24.8,
+      "Campo «Cant.»"
+    ],
+    [
+      43.5,
+      24.8,
+      "Campo «Precio unit.»"
+    ],
+    [
+      52.9,
+      24.8,
+      "Campo «Desc.»"
+    ],
+    [
+      24.7,
+      24.9,
+      "Campo «Color / talle»"
+    ],
+    [
+      23.7,
+      30.4,
+      "«Renglón 1»"
+    ],
+    [
+      24,
+      33.8,
+      "«Descuentos»"
+    ],
+    [
+      24,
+      35.6,
+      "Campo «Descuento general»"
+    ],
+    [
+      47.7,
+      35.6,
+      "Campo «IVA»"
+    ],
+    [
+      24,
+      42.8,
+      "«Entrega»"
+    ],
+    [
+      24,
+      44.8,
+      "«¿Cómo se entrega?»"
+    ],
+    [
+      24.2,
+      46.8,
+      "Campo «Retira en el local»"
+    ],
+    [
+      36.1,
+      46.8,
+      "Campo «Envío a domicilio»"
+    ],
+    [
+      24,
+      49.3,
+      "Campo «Fecha de retiro»"
+    ],
+    [
+      47.7,
+      49.3,
+      "Campo «Envío cobrado»"
+    ],
+    [
+      24,
+      56.7,
+      "«Estado y cobro»"
+    ],
+    [
+      24,
+      74.1,
+      "«¿Dónde se vendió?»"
+    ],
+    [
+      24,
+      76.1,
+      "«Canal de venta»"
+    ],
+    [
+      24,
+      86.7,
+      "«Notas internas»"
+    ]
+  ],
+  "escritorio/22-venta-nueva": [
+    [
+      22.9,
+      4.4,
+      "Título «Registrar venta»"
+    ],
+    [
+      73.7,
+      8,
+      "«Total cobrado»"
+    ],
+    [
+      24,
+      8.2,
+      "«Cliente»"
+    ],
+    [
+      24,
+      10.4,
+      "Campo «Nombre del cliente»"
+    ],
+    [
+      73.7,
+      16.1,
+      "«Ganancia»"
+    ],
+    [
+      24,
+      18.7,
+      "«Productos vendidos»"
+    ],
+    [
+      24,
+      26.2,
+      "«Descuentos»"
+    ],
+    [
+      24,
+      28.2,
+      "Campo «Descuento general»"
+    ],
+    [
+      47.7,
+      28.2,
+      "Campo «IVA»"
+    ],
+    [
+      24,
+      36.3,
+      "«Entrega»"
+    ],
+    [
+      24,
+      38.5,
+      "«¿Cómo se entrega?»"
+    ],
+    [
+      24.2,
+      40.7,
+      "Campo «Retira en el local»"
+    ],
+    [
+      36.1,
+      40.7,
+      "Campo «Envío a domicilio»"
+    ],
+    [
+      24,
+      43.5,
+      "Campo «Fecha de retiro»"
+    ],
+    [
+      47.7,
+      43.5,
+      "Campo «Envío cobrado»"
+    ],
+    [
+      24,
+      51.7,
+      "«Estado y cobro»"
+    ],
+    [
+      24,
+      53.9,
+      "Campo «Estado del pedido»"
+    ],
+    [
+      24,
+      60.1,
+      "Campo «Forma de pago»"
+    ],
+    [
+      24,
+      65.3,
+      "Campo «Cobrado en su totalidad»"
+    ],
+    [
+      24,
+      71.2,
+      "«¿Dónde se vendió?»"
+    ],
+    [
+      24,
+      73.3,
+      "«Canal de venta»"
+    ],
+    [
+      24.2,
+      75.6,
+      "Campo «Presencial en el local»"
+    ],
+    [
+      38.6,
+      75.6,
+      "Campo «Online»"
+    ],
+    [
+      24,
+      78.3,
+      "Campo «Fecha»"
+    ],
+    [
+      24,
+      85.2,
+      "«Notas internas»"
+    ],
+    [
+      24,
+      87.1,
+      "Campo «Notas»"
+    ]
+  ],
+  "escritorio/23-clientes": [
+    [
+      22.9,
+      5.1,
+      "Título «Clientes»"
+    ],
+    [
+      83.6,
+      6.5,
+      "Botón «Nuevo cliente»"
+    ],
+    [
+      23,
+      26.9,
+      "Fila de la lista"
+    ]
+  ],
+  "escritorio/24-cliente-detalle": [
+    [
+      80.4,
+      8.9,
+      "Botón «Presupuestar»"
+    ],
+    [
+      93.3,
+      8.9,
+      "Botón «Más acciones del cliente»"
+    ],
+    [
+      22.9,
+      9,
+      "Título «Café Las Palmas»"
+    ],
+    [
+      24,
+      16.2,
+      "«Datos comerciales»"
+    ],
+    [
+      73.7,
+      16.2,
+      "«Ventas a este cliente»"
+    ],
+    [
+      24,
+      20.1,
+      "Campo «Nombre o razón social *»"
+    ],
+    [
+      73.7,
+      20.4,
+      "Botón «Registrar venta»"
+    ],
+    [
+      24,
+      29.8,
+      "Campo «Teléfono»"
+    ],
+    [
+      47.7,
+      29.8,
+      "Campo «Email»"
+    ],
+    [
+      73.7,
+      32.4,
+      "«Presupuestos»"
+    ],
+    [
+      24,
+      42.3,
+      "Campo «Dirección»"
+    ],
+    [
+      47.7,
+      42.3,
+      "Campo «ID fiscal (CUIT/DNI)»"
+    ],
+    [
+      24,
+      55.7,
+      "«Notas privadas»"
+    ],
+    [
+      24,
+      59.7,
+      "Campo «Notas»"
+    ],
+    [
+      22.9,
+      77.6,
+      "Botón «Guardar cliente»"
+    ],
+    [
+      37.2,
+      77.6,
+      "Botón «Cancelar»"
+    ]
+  ],
+  "escritorio/25-cliente-nuevo": [
+    [
+      22.9,
+      8.9,
+      "Título «Nuevo cliente»"
+    ],
+    [
+      24,
+      16,
+      "«Datos comerciales»"
+    ],
+    [
+      24,
+      19.9,
+      "Campo «Nombre o razón social *»"
+    ],
+    [
+      24,
+      29.6,
+      "Campo «Teléfono»"
+    ],
+    [
+      47.7,
+      29.6,
+      "Campo «Email»"
+    ],
+    [
+      24,
+      42.1,
+      "Campo «Dirección»"
+    ],
+    [
+      47.7,
+      42.1,
+      "Campo «ID fiscal (CUIT/DNI)»"
+    ],
+    [
+      24,
+      55.6,
+      "«Notas privadas»"
+    ],
+    [
+      24,
+      59.5,
+      "Campo «Notas»"
+    ],
+    [
+      22.9,
+      77.4,
+      "Botón «Guardar cliente»"
+    ],
+    [
+      37.2,
+      77.4,
+      "Botón «Cancelar»"
+    ]
+  ],
+  "escritorio/26-proveedores": [
+    [
+      22.9,
+      5.1,
+      "Título «Proveedores»"
+    ],
+    [
+      81.6,
+      6.5,
+      "Botón «Nuevo proveedor»"
+    ],
+    [
+      23,
+      20.7,
+      "Fila de la lista"
+    ]
+  ],
+  "escritorio/27-proveedor-detalle": [
+    [
+      22.9,
+      8.9,
+      "Título «Maderera del Norte (ejemplo)»"
+    ],
+    [
+      24,
+      18.7,
+      "Campo «Nombre *»"
+    ],
+    [
+      73.7,
+      19,
+      "«Compras»"
+    ],
+    [
+      73.8,
+      23.8,
+      "Fila de la lista"
+    ],
+    [
+      24,
+      28.4,
+      "Campo «Persona de contacto»"
+    ],
+    [
+      47.7,
+      28.4,
+      "Campo «Teléfono»"
+    ],
+    [
+      24,
+      38.1,
+      "Campo «Email»"
+    ],
+    [
+      47.7,
+      38.1,
+      "Campo «Dirección»"
+    ],
+    [
+      24,
+      47.7,
+      "Campo «Notas privadas»"
+    ],
+    [
+      22.9,
+      62.8,
+      "Botón «Guardar proveedor»"
+    ],
+    [
+      39.2,
+      62.8,
+      "Botón «Archivar»"
+    ],
+    [
+      47.4,
+      62.8,
+      "Botón «Borrar proveedor»"
+    ]
+  ],
+  "escritorio/28-gastos-generales": [
+    [
+      22.9,
+      5.1,
+      "Título «Gastos generales»"
+    ],
+    [
+      79.5,
+      6.5,
+      "Botón «Nuevo gasto general»"
+    ],
+    [
+      23,
+      28.1,
+      "Fila de la lista"
+    ]
+  ],
+  "escritorio/29-gasto-general-detalle": [
+    [
+      22.9,
+      8.9,
+      "Título «Alquiler del taller»"
+    ],
+    [
+      24,
+      18.7,
+      "Campo «Nombre *»"
+    ],
+    [
+      60.1,
+      18.7,
+      "Campo «Categoría»"
+    ],
+    [
+      24,
+      28.4,
+      "Campo «Importe *»"
+    ],
+    [
+      60.1,
+      28.4,
+      "Campo «Frecuencia»"
+    ],
+    [
+      24,
+      38.1,
+      "Campo «Desde»"
+    ],
+    [
+      60.1,
+      38.1,
+      "Campo «Hasta (opcional)»"
+    ],
+    [
+      24,
+      47.9,
+      "«Tipo»"
+    ],
+    [
+      24.2,
+      52.4,
+      "Campo «Fijo»"
+    ],
+    [
+      28.5,
+      52.4,
+      "Campo «Variable»"
+    ],
+    [
+      24,
+      58.7,
+      "Campo «Activo»"
+    ],
+    [
+      60.1,
+      58.7,
+      "Campo «Prorratear por unidad en la calculadora»"
+    ],
+    [
+      24,
+      68.9,
+      "Campo «Notas»"
+    ],
+    [
+      22.9,
+      84,
+      "Botón «Guardar»"
+    ],
+    [
+      32.8,
+      84,
+      "Botón «Cancelar»"
+    ],
+    [
+      41.1,
+      84,
+      "Botón «Borrar gasto general»"
+    ]
+  ],
+  "escritorio/30-categorias": [
+    [
+      22.9,
+      5.1,
+      "Título «Categorías»"
+    ],
+    [
+      24,
+      14.9,
+      "Campo «Nueva categoría»"
+    ],
+    [
+      86,
+      19.2,
+      "Botón «Agregar»"
+    ],
+    [
+      85.6,
+      30.6,
+      "Botón «Archivar»"
+    ],
+    [
+      92.8,
+      30.6,
+      "Botón «Borrar categoría Decoración»"
+    ],
+    [
+      85.6,
+      41.1,
+      "Botón «Archivar»"
+    ],
+    [
+      92.8,
+      41.1,
+      "Botón «Borrar categoría Muebles»"
+    ]
+  ],
+  "escritorio/31-stock": [
+    [
+      22.9,
+      5.1,
+      "Título «Stock»"
+    ],
+    [
+      23,
+      27.8,
+      "Fila de la lista"
+    ]
+  ],
+  "escritorio/32-panel-gastos": [
+    [
+      22.9,
+      5.1,
+      "Título «Panel de gastos»"
+    ],
+    [
+      21.9,
+      12.1,
+      "«Período»"
+    ],
+    [
+      23.2,
+      14.6,
+      "Campo «Diario»"
+    ],
+    [
+      28.4,
+      14.6,
+      "Campo «Quincenal»"
+    ],
+    [
+      35.7,
+      14.6,
+      "Campo «Mensual»"
+    ],
+    [
+      80.6,
+      14.7,
+      "Botón «Período anterior»"
+    ],
+    [
+      93.9,
+      14.7,
+      "Botón «Período siguiente»"
+    ],
+    [
+      24,
+      39.4,
+      "«Por categoría»"
+    ],
+    [
+      23,
+      53,
+      "Fila de la lista"
+    ],
+    [
+      22.9,
+      69,
+      "Botón «Agregar gasto»"
+    ]
+  ],
+  "escritorio/33-envios": [
+    [
+      22.9,
+      5.1,
+      "Título «Envíos»"
+    ],
+    [
+      24,
+      14.9,
+      "Campo «Desde»"
+    ],
+    [
+      51.9,
+      14.9,
+      "Campo «Destino»"
+    ],
+    [
+      24,
+      28.4,
+      "Botón «Ver ruta en el mapa»"
+    ],
+    [
+      24,
+      33.2,
+      "«Medio de transporte»"
+    ],
+    [
+      24.2,
+      37.7,
+      "Campo «Auto»"
+    ],
+    [
+      29.1,
+      37.7,
+      "Campo «Moto»"
+    ],
+    [
+      33.8,
+      37.7,
+      "Campo «Bicicleta»"
+    ],
+    [
+      40.3,
+      37.7,
+      "Campo «Colectivo / tren»"
+    ],
+    [
+      50.2,
+      37.7,
+      "Campo «A pie»"
+    ],
+    [
+      24,
+      43.4,
+      "Campo «Distancia»"
+    ],
+    [
+      42.6,
+      43.4,
+      "Campo «Espera / entrega»"
+    ],
+    [
+      61.2,
+      43.4,
+      "Campo «Velocidad promedio»"
+    ],
+    [
+      24,
+      55.9,
+      "Campo «Peajes / estacionamiento»"
+    ],
+    [
+      24,
+      66.6,
+      "Campo «Ida y vuelta»"
+    ],
+    [
+      24,
+      72.6,
+      "«Valores de cálculo Interno»"
+    ],
+    [
+      24,
+      76.2,
+      "Campo «Nafta / diésel por litro»"
+    ],
+    [
+      42.6,
+      76.2,
+      "Campo «Consumo del auto»"
+    ],
+    [
+      61.2,
+      76.2,
+      "Campo «Consumo de la moto»"
+    ],
+    [
+      24,
+      85.9,
+      "Campo «Boleto»"
+    ],
+    [
+      42.6,
+      85.9,
+      "Campo «Valor de tu hora»"
+    ],
+    [
+      61.2,
+      85.9,
+      "Campo «Recargo»"
+    ],
+    [
+      24,
+      95.5,
+      "Campo «Redondear a»"
+    ]
+  ],
+  "escritorio/34-estadisticas": [
+    [
+      22.9,
+      5,
+      "Título «Estadísticas»"
+    ],
+    [
+      24,
+      38,
+      "«Rentabilidad»"
+    ],
+    [
+      61.2,
+      38,
+      "«Productos más vendidos»"
+    ],
+    [
+      24,
+      71.8,
+      "«Presupuestos por estado»"
+    ],
+    [
+      61.2,
+      71.8,
+      "«Gastos del período»"
+    ]
+  ],
+  "escritorio/35-mas": [
+    [
+      22.9,
+      3.7,
+      "Título «Más»"
+    ],
+    [
+      22.9,
+      9.5,
+      "«Herramientas»"
+    ],
+    [
+      23,
+      11.7,
+      "Fila de la lista"
+    ],
+    [
+      22.9,
+      38.6,
+      "«Gestión»"
+    ],
+    [
+      22.9,
+      67.7,
+      "«Sistema»"
+    ]
+  ],
+  "escritorio/36-personalizacion": [
+    [
+      22.9,
+      5.1,
+      "Título «Personalización»"
+    ],
+    [
+      24,
+      15.2,
+      "«Modo»"
+    ],
+    [
+      23,
+      17.9,
+      "«Modo de color»"
+    ],
+    [
+      24,
+      19.9,
+      "Campo «AaClaro»"
+    ],
+    [
+      47.9,
+      19.9,
+      "Campo «AaOscuro»"
+    ],
+    [
+      71.9,
+      19.9,
+      "Campo «AaAutomático»"
+    ],
+    [
+      24,
+      38.7,
+      "«Colores»"
+    ],
+    [
+      24,
+      43.4,
+      "Pestañas"
+    ],
+    [
+      23,
+      47.8,
+      "«Paleta QuoteMaker»"
+    ],
+    [
+      24,
+      53.3,
+      "Campo «AaRosé»"
+    ],
+    [
+      34.2,
+      53.3,
+      "Campo «AaArena y cacao»"
+    ],
+    [
+      44.5,
+      53.3,
+      "Campo «AaSalvia»"
+    ],
+    [
+      54.8,
+      53.3,
+      "Campo «AaGlicina»"
+    ],
+    [
+      22.9,
+      77.1,
+      "Botón «Deshacer»"
+    ],
+    [
+      33.5,
+      77.1,
+      "Botón «Restablecer»"
+    ]
+  ],
+  "escritorio/37-configuracion": [
+    [
+      22.9,
+      2.6,
+      "Título «Ajustes»"
+    ],
+    [
+      24,
+      7.7,
+      "«Identidad comercial»"
+    ],
+    [
+      24,
+      11.2,
+      "Campo «Nombre comercial *»"
+    ],
+    [
+      60.1,
+      11.2,
+      "Campo «Razón social»"
+    ],
+    [
+      24,
+      16,
+      "Campo «Teléfono»"
+    ],
+    [
+      60.1,
+      16,
+      "Campo «Email»"
+    ],
+    [
+      24,
+      20.9,
+      "Campo «Dirección»"
+    ],
+    [
+      60.1,
+      20.9,
+      "Campo «Sitio web o red social»"
+    ],
+    [
+      24,
+      25.8,
+      "Campo «CUIT / ID fiscal»"
+    ],
+    [
+      24,
+      30.6,
+      "«Mostrar en documentos»"
+    ],
+    [
+      24,
+      32.6,
+      "Campo «Mostrar teléfono»"
+    ],
+    [
+      60.1,
+      32.6,
+      "Campo «Mostrar email»"
+    ],
+    [
+      24,
+      35.9,
+      "Campo «Mostrar dirección»"
+    ],
+    [
+      60.1,
+      35.9,
+      "Campo «Mostrar CUIT / ID fiscal»"
+    ],
+    [
+      24,
+      40.6,
+      "«Redes sociales»"
+    ],
+    [
+      24,
+      44.1,
+      "Campo «Instagram»"
+    ],
+    [
+      48,
+      44.1,
+      "Campo «Facebook (recomendado)»"
+    ],
+    [
+      72.1,
+      44.1,
+      "Campo «TikTok»"
+    ],
+    [
+      24,
+      52.3,
+      "«Presupuestos»"
+    ],
+    [
+      24,
+      54.3,
+      "Campo «Moneda»"
+    ],
+    [
+      48,
+      54.3,
+      "Campo «Nombre del impuesto»"
+    ],
+    [
+      72.1,
+      54.3,
+      "Campo «Impuesto por defecto»"
+    ],
+    [
+      24,
+      60.6,
+      "Campo «Prefijo de numeración»"
+    ],
+    [
+      48,
+      60.6,
+      "Campo «Próximo número»"
+    ],
+    [
+      72.1,
+      60.6,
+      "Campo «Prefijo de ventas»"
+    ],
+    [
+      24,
+      80,
+      "«Precios y costos»"
+    ]
+  ],
+  "escritorio/38-respaldo": [
+    [
+      22.9,
+      5.1,
+      "Título «Respaldo»"
+    ],
+    [
+      24,
+      15.2,
+      "«Estado de tus datos»"
+    ],
+    [
+      24,
+      26.8,
+      "Botón «Proteger almacenamiento»"
+    ],
+    [
+      24,
+      35.2,
+      "«Exportar»"
+    ],
+    [
+      61.2,
+      35.2,
+      "«Importar»"
+    ],
+    [
+      61.2,
+      46.6,
+      "Campo «Elegir archivo…»"
+    ],
+    [
+      24,
+      57.3,
+      "Botón «Exportar respaldo»"
+    ]
+  ],
+  "escritorio/39-nube": [
+    [
+      22.9,
+      5.1,
+      "Título «Sincronización»"
+    ],
+    [
+      24,
+      15.2,
+      "«Estado»"
+    ],
+    [
+      24,
+      34.4,
+      "«Cuidá tus datos»"
+    ],
+    [
+      24,
+      45.8,
+      "Botón «Hacer respaldo ahora»"
+    ],
+    [
+      41.7,
+      45.8,
+      "Botón «Ver respaldos»"
+    ]
+  ],
+  "escritorio/40-informacion": [
+    [
+      22.9,
+      5.1,
+      "Título «Información»"
+    ],
+    [
+      28.4,
+      12.2,
+      "«QuoteMaker»"
+    ],
+    [
+      24,
+      27.6,
+      "«Privacidad»"
+    ],
+    [
+      24,
+      51.9,
+      "«Licencia»"
+    ]
+  ],
+  "escritorio/41-no-encontrada": [
+    [
+      24.4,
+      9.2,
+      "Título «Página no encontrada»"
+    ],
+    [
+      55.3,
+      18.2,
+      "Botón «Ir al inicio»"
+    ]
+  ],
+  "movil/00-bienvenida": [
+    [
+      53.3,
+      8.9,
+      "QuoteMaker"
+    ],
+    [
+      10.7,
+      26.2,
+      "Stock, pedidos y envíos en un solo lugar"
+    ],
+    [
+      16.5,
+      34.2,
+      "Colores, talles y existencias al día, en"
+    ],
+    [
+      35,
+      87.3,
+      "Pantalla 1 de 3"
+    ],
+    [
+      47.6,
+      87.3,
+      "Pantalla 2 de 3"
+    ],
+    [
+      60.2,
+      87.3,
+      "Pantalla 3 de 3"
+    ],
+    [
+      12.1,
+      94.9,
+      "Comenzar"
+    ],
+    [
+      5.3,
+      3.6,
+      "Menú"
+    ],
+    [
+      7.3,
+      11.1,
+      "Inicio"
+    ],
+    [
+      7.3,
+      14.9,
+      "Lo que necesita tu atención hoy."
+    ],
+    [
+      12.4,
+      38.6,
+      "Tu catálogo está vacío"
+    ],
+    [
+      12.4,
+      45.8,
+      "Cargá lo que vendés con foto, precio, co"
+    ]
+  ],
+  "movil/01-inicio": [
+    [
+      7.3,
+      3.1,
+      "Título «Hola, Taller Aurora»"
+    ],
+    [
+      47.4,
+      5.4,
+      "Botón «Nuevo presupuesto»"
+    ],
+    [
+      3.8,
+      6.9,
+      "Campo «Buscar productos»"
+    ],
+    [
+      61.1,
+      12.4,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      73.7,
+      12.4,
+      "Botón «Ver en lista»"
+    ],
+    [
+      7.5,
+      14.3,
+      "Fila de la lista"
+    ],
+    [
+      7.3,
+      44.9,
+      "«Ventas y pedidos»"
+    ],
+    [
+      7.3,
+      55.2,
+      "«Presupuestos y costos»"
+    ],
+    [
+      69.2,
+      67,
+      "Botón «Ocultar»"
+    ],
+    [
+      10.9,
+      67.2,
+      "«Rentabilidad del mes»"
+    ],
+    [
+      10.9,
+      77.4,
+      "«Actividad reciente»"
+    ]
+  ],
+  "movil/02-productos": [
+    [
+      7.3,
+      6.8,
+      "Título «Productos»"
+    ],
+    [
+      3.8,
+      9,
+      "Campo «Buscar productos»"
+    ],
+    [
+      61.1,
+      21.4,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      73.7,
+      21.4,
+      "Botón «Ver en lista»"
+    ],
+    [
+      7.5,
+      25.5,
+      "Fila de la lista"
+    ],
+    [
+      85.9,
+      51.9,
+      "Botón «Nuevo producto»"
+    ]
+  ],
+  "movil/03-productos-lista": [
+    [
+      7.3,
+      7.8,
+      "Título «Productos»"
+    ],
+    [
+      3.8,
+      10.4,
+      "Campo «Buscar productos»"
+    ],
+    [
+      61.1,
+      24.6,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      73.7,
+      24.6,
+      "Botón «Ver en lista»"
+    ],
+    [
+      7.5,
+      29.2,
+      "Fila de la lista"
+    ],
+    [
+      85.9,
+      59.8,
+      "Botón «Nuevo producto»"
+    ]
+  ],
+  "movil/04-catalogo-filtrar": [
+    [
+      7.3,
+      6.8,
+      "Título «Productos»"
+    ],
+    [
+      3.8,
+      9,
+      "Campo «Buscar productos»"
+    ],
+    [
+      61.1,
+      21.4,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      73.7,
+      21.4,
+      "Botón «Ver en lista»"
+    ],
+    [
+      7.5,
+      25.5,
+      "Fila de la lista"
+    ],
+    [
+      8.5,
+      32,
+      "«Filtrar»"
+    ],
+    [
+      8.5,
+      34.6,
+      "«Mostrar»"
+    ],
+    [
+      8.5,
+      49.3,
+      "«Categoría»"
+    ],
+    [
+      85.9,
+      51.9,
+      "Botón «Nuevo producto»"
+    ],
+    [
+      8.5,
+      57.9,
+      "Botón «Quitar filtro»"
+    ],
+    [
+      54.4,
+      57.9,
+      "Botón «Ver 6 productos»"
+    ]
+  ],
+  "movil/05-catalogo-ordenar": [
+    [
+      7.3,
+      6.8,
+      "Título «Productos»"
+    ],
+    [
+      3.8,
+      9,
+      "Campo «Buscar productos»"
+    ],
+    [
+      61.1,
+      21.4,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      73.7,
+      21.4,
+      "Botón «Ver en lista»"
+    ],
+    [
+      7.5,
+      25.5,
+      "Fila de la lista"
+    ],
+    [
+      8.5,
+      37.4,
+      "«Ordenar por»"
+    ],
+    [
+      85.9,
+      51.9,
+      "Botón «Nuevo producto»"
+    ]
+  ],
+  "movil/06-catalogo-elegir-color": [
+    [
+      7.3,
+      3,
+      "Título «Hola, Taller Aurora»"
+    ],
+    [
+      47.4,
+      5.3,
+      "Botón «Nuevo presupuesto»"
+    ],
+    [
+      61.1,
+      12.1,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      73.7,
+      12.1,
+      "Botón «Ver en lista»"
+    ],
+    [
+      7.5,
+      13.9,
+      "Fila de la lista"
+    ],
+    [
+      3.8,
+      22,
+      "Campo «Buscar productos»"
+    ],
+    [
+      8.5,
+      36.2,
+      "«Almohadón 45×45»"
+    ],
+    [
+      70.2,
+      40.6,
+      "Botón «Agregar Almohadón 45×45 Verde salvia»"
+    ],
+    [
+      70.2,
+      42.6,
+      "Botón «Agregar Almohadón 45×45 Terracota»"
+    ],
+    [
+      9,
+      43.2,
+      "Botón «Vaciar el pedido»"
+    ],
+    [
+      7.3,
+      46.2,
+      "«Ventas y pedidos»"
+    ],
+    [
+      7.3,
+      56.3,
+      "«Presupuestos y costos»"
+    ],
+    [
+      69.2,
+      67.7,
+      "Botón «Ocultar»"
+    ],
+    [
+      10.9,
+      67.9,
+      "«Rentabilidad del mes»"
+    ],
+    [
+      10.9,
+      78,
+      "«Actividad reciente»"
+    ]
+  ],
+  "movil/07-catalogo-con-pedido": [
+    [
+      7.3,
+      3,
+      "Título «Hola, Taller Aurora»"
+    ],
+    [
+      47.4,
+      5.2,
+      "Botón «Nuevo presupuesto»"
+    ],
+    [
+      61.1,
+      12,
+      "Botón «Ver en cuadrícula»"
+    ],
+    [
+      73.7,
+      12,
+      "Botón «Ver en lista»"
+    ],
+    [
+      7.5,
+      13.8,
+      "Fila de la lista"
+    ],
+    [
+      3.8,
+      24.3,
+      "Campo «Buscar productos»"
+    ],
+    [
+      7.3,
+      46.7,
+      "«Ventas y pedidos»"
+    ],
+    [
+      7.3,
+      56.7,
+      "«Presupuestos y costos»"
+    ],
+    [
+      69.2,
+      68,
+      "Botón «Ocultar»"
+    ],
+    [
+      10.9,
+      68.2,
+      "«Rentabilidad del mes»"
+    ],
+    [
+      10.9,
+      78.2,
+      "«Actividad reciente»"
+    ]
+  ],
+  "movil/08-pedido-desde-catalogo": [
+    [
+      7.3,
+      4.2,
+      "Título «Nuevo pedido»"
+    ],
+    [
+      10.9,
+      6.3,
+      "«Cliente»"
+    ],
+    [
+      10.9,
+      12.6,
+      "«Productos vendidos»"
+    ],
+    [
+      13.6,
+      17.3,
+      "Campo «Descripción»"
+    ],
+    [
+      13.6,
+      19.8,
+      "Campo «Color / talle»"
+    ],
+    [
+      67,
+      19.8,
+      "Campo «Cant.»"
+    ],
+    [
+      13.6,
+      22.2,
+      "Campo «Precio unit.»"
+    ],
+    [
+      54.4,
+      22.2,
+      "Campo «Desc.»"
+    ],
+    [
+      10.1,
+      26.5,
+      "«Renglón 1»"
+    ],
+    [
+      26.2,
+      30.3,
+      "Campo «Cant.»"
+    ],
+    [
+      54.4,
+      30.3,
+      "Campo «Precio unit.»"
+    ],
+    [
+      13.6,
+      32.8,
+      "Campo «Desc.»"
+    ],
+    [
+      10.1,
+      36.4,
+      "«Renglón 2»"
+    ],
+    [
+      10.9,
+      38.4,
+      "«Descuentos»"
+    ],
+    [
+      10.9,
+      42.1,
+      "Campo «IVA»"
+    ],
+    [
+      10.9,
+      46.5,
+      "«Entrega»"
+    ],
+    [
+      11.9,
+      48.8,
+      "Campo «Retira en el local»"
+    ],
+    [
+      53.5,
+      48.8,
+      "Campo «Envío a domicilio»"
+    ],
+    [
+      10.9,
+      50.6,
+      "Campo «Fecha de retiro»"
+    ],
+    [
+      10.9,
+      54,
+      "Campo «Envío cobrado»"
+    ],
+    [
+      10.9,
+      57.6,
+      "«Estado y cobro»"
+    ],
+    [
+      10.9,
+      62.8,
+      "Campo «Forma de pago»"
+    ],
+    [
+      10.9,
+      70.9,
+      "«¿Dónde se vendió?»"
+    ],
+    [
+      10.9,
+      78.6,
+      "«Notas internas»"
+    ],
+    [
+      10.9,
+      87.4,
+      "«Total y saldo»"
+    ],
+    [
+      10.9,
+      93.8,
+      "«Ganancia»"
+    ]
+  ],
+  "movil/09-producto-detalle": [
+    [
+      7.3,
+      3.5,
+      "Título «Mesa de roble 120 cm»"
+    ],
+    [
+      74.3,
+      4.6,
+      "Botón «Compartir»"
+    ],
+    [
+      87.9,
+      4.6,
+      "Botón «Más acciones del producto»"
+    ],
+    [
+      47.8,
+      6.1,
+      "Botón «Abrir en calculadora»"
+    ],
+    [
+      47.8,
+      8.1,
+      "Botón «Registrar compra»"
+    ],
+    [
+      10.9,
+      17.1,
+      "«Datos comerciales»"
+    ],
+    [
+      10.9,
+      19.2,
+      "Campo «Nombre *»"
+    ],
+    [
+      10.9,
+      21.4,
+      "Campo «Descripción comercial»"
+    ],
+    [
+      10.9,
+      24.2,
+      "Campo «Código / SKU»"
+    ],
+    [
+      10.9,
+      27,
+      "Campo «Unidad de medida *»"
+    ],
+    [
+      10.9,
+      29.8,
+      "Campo «Categoría»"
+    ],
+    [
+      10.9,
+      32,
+      "Campo «Nueva categoría»"
+    ],
+    [
+      10.9,
+      34.4,
+      "Campo «Producto activo (disponible para presupuestar)»"
+    ],
+    [
+      10.9,
+      36.6,
+      "«Fotos y videos»"
+    ],
+    [
+      10.9,
+      39.3,
+      "Campo «Agregar video»"
+    ],
+    [
+      10.9,
+      43.3,
+      "«Colores, talles y stock»"
+    ],
+    [
+      10.9,
+      52.6,
+      "Campo «Controlar stock de este producto»"
+    ],
+    [
+      10.9,
+      55.8,
+      "«Costos y precio»"
+    ],
+    [
+      10.9,
+      59.5,
+      "Campo «Costo manual»"
+    ],
+    [
+      10.9,
+      62.8,
+      "Campo «Margen objetivo»"
+    ],
+    [
+      10.9,
+      65.7,
+      "Campo «Precio de venta»"
+    ],
+    [
+      10.9,
+      68.5,
+      "Campo «Peso unitario»"
+    ],
+    [
+      10.9,
+      71.3,
+      "Campo «Volumen unitario»"
+    ],
+    [
+      10.9,
+      80,
+      "«Costo real»"
+    ],
+    [
+      10.9,
+      85.6,
+      "«Rentabilidad a $ 294.643,00»"
+    ],
+    [
+      10.9,
+      91.1,
+      "«Historial de costos»"
+    ]
+  ],
+  "movil/10-producto-nuevo": [
+    [
+      7.3,
+      4.9,
+      "Título «Nuevo producto»"
+    ],
+    [
+      10.9,
+      6.9,
+      "«Datos comerciales»"
+    ],
+    [
+      10.9,
+      9.8,
+      "Campo «Nombre *»"
+    ],
+    [
+      10.9,
+      12.8,
+      "Campo «Descripción comercial»"
+    ],
+    [
+      10.9,
+      16.7,
+      "Campo «Código / SKU»"
+    ],
+    [
+      10.9,
+      20.6,
+      "Campo «Unidad de medida *»"
+    ],
+    [
+      10.9,
+      24.5,
+      "Campo «Categoría»"
+    ],
+    [
+      10.9,
+      27.6,
+      "Campo «Nueva categoría»"
+    ],
+    [
+      74.8,
+      28.8,
+      "Botón «Agregar»"
+    ],
+    [
+      10.9,
+      30.9,
+      "Campo «Producto activo (disponible para presupuestar)»"
+    ],
+    [
+      10.9,
+      34,
+      "«Fotos y videos»"
+    ],
+    [
+      10.9,
+      35.8,
+      "Campo «Agregar fotos»"
+    ],
+    [
+      10.9,
+      42.3,
+      "«Colores, talles y stock»"
+    ],
+    [
+      10.9,
+      52.5,
+      "Botón «Agregar variante»"
+    ],
+    [
+      10.9,
+      55.2,
+      "Campo «Controlar stock de este producto»"
+    ],
+    [
+      10.9,
+      59.7,
+      "«Costos y precio»"
+    ],
+    [
+      10.9,
+      61.8,
+      "Campo «Proveedor habitual»"
+    ],
+    [
+      10.9,
+      64.8,
+      "Campo «Costo manual»"
+    ],
+    [
+      10.9,
+      69.4,
+      "Campo «Margen objetivo»"
+    ],
+    [
+      10.9,
+      73.4,
+      "Campo «Precio de venta»"
+    ],
+    [
+      10.9,
+      77.3,
+      "Campo «Peso unitario»"
+    ],
+    [
+      10.9,
+      81.3,
+      "Campo «Volumen unitario»"
+    ],
+    [
+      10.9,
+      85.2,
+      "Campo «Notas internas»"
+    ],
+    [
+      7.3,
+      90.8,
+      "Botón «Guardar producto»"
+    ],
+    [
+      10.9,
+      93.3,
+      "«Costo real»"
+    ]
+  ],
+  "movil/11-compras": [
+    [
+      7.3,
+      11.1,
+      "Título «Costos»"
+    ],
+    [
+      51.8,
+      19.6,
+      "Botón «Registrar compra»"
+    ],
+    [
+      7.3,
+      27,
+      "Pestañas"
+    ],
+    [
+      7.5,
+      34.8,
+      "Fila de la lista"
+    ]
+  ],
+  "movil/12-compra-detalle": [
+    [
+      7.3,
+      7.1,
+      "Título «Compra»"
+    ],
+    [
+      87.9,
+      7.5,
+      "Botón «Más acciones de la compra»"
+    ],
+    [
+      47.8,
+      10.4,
+      "Botón «Agregar gasto a esta compra»"
+    ],
+    [
+      10.9,
+      11.4,
+      "«Datos de la compra»"
+    ],
+    [
+      10.9,
+      13.1,
+      "Campo «Proveedor»"
+    ],
+    [
+      10.9,
+      20.3,
+      "Campo «Fecha *»"
+    ],
+    [
+      10.9,
+      24.7,
+      "Campo «N.º o referencia»"
+    ],
+    [
+      10.9,
+      30.4,
+      "Campo «Moneda»"
+    ],
+    [
+      51.9,
+      38.1,
+      "Botón «Agregar artículo»"
+    ],
+    [
+      10.9,
+      38.4,
+      "«Artículos»"
+    ],
+    [
+      13.6,
+      41.3,
+      "Campo «Producto»"
+    ],
+    [
+      13.6,
+      45.4,
+      "Campo «Cantidad»"
+    ],
+    [
+      54.4,
+      45.4,
+      "Campo «Precio unit.»"
+    ],
+    [
+      13.6,
+      49.6,
+      "Campo «Desc. $»"
+    ],
+    [
+      13.6,
+      54.1,
+      "Botón «Quitar Mesa de roble 120 cm»"
+    ],
+    [
+      10.1,
+      57.1,
+      "«Artículo 1»"
+    ],
+    [
+      10.9,
+      60.5,
+      "«Totales de la factura»"
+    ],
+    [
+      10.9,
+      62.3,
+      "Campo «Descuento general»"
+    ],
+    [
+      10.9,
+      68,
+      "Campo «Cargos adicionales»"
+    ],
+    [
+      10.9,
+      80.3,
+      "«Notas y comprobante»"
+    ],
+    [
+      10.9,
+      82,
+      "Campo «Notas privadas»"
+    ],
+    [
+      10.9,
+      87.8,
+      "Campo «Adjuntar comprobante»"
+    ],
+    [
+      7.3,
+      93.1,
+      "Botón «Guardar compra»"
+    ]
+  ],
+  "movil/13-gastos": [
+    [
+      7.3,
+      10.5,
+      "Título «Costos»"
+    ],
+    [
+      55.6,
+      18.6,
+      "Botón «Registrar gasto»"
+    ],
+    [
+      7.3,
+      25.6,
+      "Pestañas"
+    ],
+    [
+      7.5,
+      43.7,
+      "Fila de la lista"
+    ]
+  ],
+  "movil/14-gasto-detalle": [
+    [
+      7.3,
+      12,
+      "Título «Gasto»"
+    ],
+    [
+      10.9,
+      19.1,
+      "«Gasto»"
+    ],
+    [
+      10.9,
+      22,
+      "Campo «Categoría»"
+    ],
+    [
+      10.9,
+      29.5,
+      "Campo «Importe *»"
+    ],
+    [
+      10.9,
+      36.9,
+      "Campo «Fecha»"
+    ],
+    [
+      10.9,
+      44.4,
+      "Campo «Descripción»"
+    ],
+    [
+      10.9,
+      54.7,
+      "«¿A qué corresponde?»"
+    ],
+    [
+      10.9,
+      57.7,
+      "«Destino del gasto»"
+    ],
+    [
+      11.9,
+      61,
+      "Campo «Sin asignar»"
+    ],
+    [
+      52.6,
+      61,
+      "Campo «A una compra»"
+    ],
+    [
+      11.9,
+      65.3,
+      "Campo «A productos»"
+    ],
+    [
+      10.9,
+      77.1,
+      "Campo «Notas privadas»"
+    ],
+    [
+      7.3,
+      88.4,
+      "Botón «Guardar gasto»"
+    ],
+    [
+      54.6,
+      88.4,
+      "Botón «Anular»"
+    ]
+  ],
+  "movil/15-gasto-nuevo": [
+    [
+      7.3,
+      12,
+      "Título «Registrar gasto»"
+    ],
+    [
+      10.9,
+      19.1,
+      "«Gasto»"
+    ],
+    [
+      10.9,
+      22,
+      "Campo «Categoría»"
+    ],
+    [
+      10.9,
+      29.5,
+      "Campo «Importe *»"
+    ],
+    [
+      10.9,
+      36.9,
+      "Campo «Fecha»"
+    ],
+    [
+      10.9,
+      44.4,
+      "Campo «Descripción»"
+    ],
+    [
+      10.9,
+      54.7,
+      "«¿A qué corresponde?»"
+    ],
+    [
+      10.9,
+      57.7,
+      "«Destino del gasto»"
+    ],
+    [
+      11.9,
+      61,
+      "Campo «Sin asignar»"
+    ],
+    [
+      52.6,
+      61,
+      "Campo «A una compra»"
+    ],
+    [
+      11.9,
+      65.3,
+      "Campo «A productos»"
+    ],
+    [
+      10.9,
+      77.1,
+      "Campo «Notas privadas»"
+    ],
+    [
+      7.3,
+      88.4,
+      "Botón «Guardar gasto»"
+    ]
+  ],
+  "movil/16-calculadora": [
+    [
+      7.3,
+      5.8,
+      "Título «Costos»"
+    ],
+    [
+      7.3,
+      10.5,
+      "Pestañas"
+    ],
+    [
+      10.9,
+      15.1,
+      "«Variables»"
+    ],
+    [
+      10.9,
+      17.3,
+      "Campo «Producto (opcional)»"
+    ],
+    [
+      10.9,
+      22.9,
+      "Campo «Costo unitario real»"
+    ],
+    [
+      10.9,
+      30,
+      "Campo «Costos fijos por unidad»"
+    ],
+    [
+      10.9,
+      37.1,
+      "Campo «Cargos % sobre el precio»"
+    ],
+    [
+      10.9,
+      44.3,
+      "Campo «Margen objetivo»"
+    ],
+    [
+      10.9,
+      51.4,
+      "Campo «Impuesto para el cliente»"
+    ],
+    [
+      10.9,
+      57,
+      "Campo «Descuento a aplicar»"
+    ],
+    [
+      10.9,
+      62.5,
+      "Campo «Cantidad»"
+    ],
+    [
+      10.9,
+      68,
+      "Campo «Precio actual»"
+    ],
+    [
+      10.9,
+      75.2,
+      "Campo «Redondeo»"
+    ],
+    [
+      10.9,
+      81.2,
+      "Campo «Sumar gastos generales por unidad ($ 3.366,67)»"
+    ],
+    [
+      10.9,
+      89.3,
+      "«Precio recomendado»"
+    ]
+  ],
+  "movil/17-presupuestos": [
+    [
+      7.3,
+      11.1,
+      "Título «Presupuestos»"
+    ],
+    [
+      7.5,
+      37.7,
+      "Fila de la lista"
+    ],
+    [
+      85.9,
+      84.3,
+      "Botón «Nuevo presupuesto»"
+    ]
+  ],
+  "movil/18-presupuesto-editor": [
+    [
+      7.3,
+      4.8,
+      "Título «Presupuesto TA-00004»"
+    ],
+    [
+      13.4,
+      7.2,
+      "Botón «PDF y WhatsApp»"
+    ],
+    [
+      61.5,
+      7.2,
+      "Botón «Cambiar estado»"
+    ],
+    [
+      87.9,
+      9.1,
+      "Botón «Más acciones del presupuesto»"
+    ],
+    [
+      73.7,
+      11.7,
+      "Botón «Cambiar»"
+    ],
+    [
+      10.9,
+      11.9,
+      "«Cliente»"
+    ],
+    [
+      10.9,
+      15.4,
+      "Campo «Fecha»"
+    ],
+    [
+      10.9,
+      18.4,
+      "Campo «Válido hasta»"
+    ],
+    [
+      10.9,
+      22.5,
+      "«Ítems»"
+    ],
+    [
+      10.9,
+      25.7,
+      "Botón «Concepto libre»"
+    ],
+    [
+      13.6,
+      27.8,
+      "Campo «Descripción comercial»"
+    ],
+    [
+      13.6,
+      30.6,
+      "Campo «Cant.»"
+    ],
+    [
+      54.4,
+      30.6,
+      "Campo «Precio unit.»"
+    ],
+    [
+      13.6,
+      33.4,
+      "Campo «Desc.»"
+    ],
+    [
+      10.1,
+      40.6,
+      "«Ítem 1»"
+    ],
+    [
+      10.9,
+      42.9,
+      "«Condiciones comerciales»"
+    ],
+    [
+      10.9,
+      47.1,
+      "Campo «IVA»"
+    ],
+    [
+      10.9,
+      50.1,
+      "Campo «Envío cobrado»"
+    ],
+    [
+      10.9,
+      53,
+      "Campo «Condiciones»"
+    ],
+    [
+      10.9,
+      57.6,
+      "Campo «Notas para el cliente»"
+    ],
+    [
+      10.9,
+      63.3,
+      "«Datos internos»"
+    ],
+    [
+      10.9,
+      65.3,
+      "Campo «Costo real del envío»"
+    ],
+    [
+      10.9,
+      69.2,
+      "Campo «Notas internas»"
+    ],
+    [
+      10.9,
+      76.2,
+      "«Total para el cliente»"
+    ],
+    [
+      10.9,
+      83,
+      "«Rentabilidad»"
+    ],
+    [
+      10.9,
+      91.9,
+      "«Historial»"
+    ]
+  ],
+  "movil/19-presupuesto-documento": [
+    [
+      7.3,
+      6.1,
+      "Título «Documento TA-00004»"
+    ],
+    [
+      10.9,
+      50,
+      "«Redes sociales»"
+    ],
+    [
+      10.9,
+      51.9,
+      "Campo «Incluir links a mis redes (Instagram, Facebook, »"
+    ],
+    [
+      10.9,
+      56.6,
+      "«PDF»"
+    ],
+    [
+      10.9,
+      59.7,
+      "Botón «Compartir PDF»"
+    ],
+    [
+      10.9,
+      62.5,
+      "Botón «Descargar PDF»"
+    ],
+    [
+      10.9,
+      68.4,
+      "«Mensaje para WhatsApp»"
+    ],
+    [
+      10.9,
+      75.6,
+      "Campo «Texto (editable)»"
+    ],
+    [
+      10.9,
+      87.6,
+      "Botón «Abrir en WhatsApp»"
+    ],
+    [
+      10.9,
+      90.4,
+      "Botón «Copiar»"
+    ],
+    [
+      54.4,
+      90.4,
+      "Botón «Compartir»"
+    ]
+  ],
+  "movil/20-pedidos": [
+    [
+      7.3,
+      7,
+      "Título «Pedidos y ventas»"
+    ],
+    [
+      87.9,
+      48.8,
+      "Botón «Nuevo pedido»"
+    ],
+    [
+      10.9,
+      50.8,
+      "«Ventas por cliente»"
+    ],
+    [
+      85.9,
+      53,
+      "Botón «Registrar venta»"
+    ],
+    [
+      7.5,
+      56.5,
+      "Fila de la lista"
+    ]
+  ],
+  "movil/21-pedido-detalle": [
+    [
+      7.3,
+      4.8,
+      "Título «Venta V-00004»"
+    ],
+    [
+      87.9,
+      5.1,
+      "Botón «Más acciones de la venta»"
+    ],
+    [
+      10.9,
+      8.2,
+      "«Cliente»"
+    ],
+    [
+      10.9,
+      9.8,
+      "Campo «Nombre del cliente»"
+    ],
+    [
+      10.9,
+      15.5,
+      "«Productos vendidos»"
+    ],
+    [
+      13.6,
+      20.9,
+      "Campo «Descripción»"
+    ],
+    [
+      13.6,
+      23.7,
+      "Campo «Color / talle»"
+    ],
+    [
+      67,
+      23.7,
+      "Campo «Cant.»"
+    ],
+    [
+      13.6,
+      26.5,
+      "Campo «Precio unit.»"
+    ],
+    [
+      54.4,
+      26.5,
+      "Campo «Desc.»"
+    ],
+    [
+      10.1,
+      31.4,
+      "«Renglón 1»"
+    ],
+    [
+      10.9,
+      33.8,
+      "«Descuentos»"
+    ],
+    [
+      10.9,
+      38,
+      "Campo «IVA»"
+    ],
+    [
+      10.9,
+      43,
+      "«Entrega»"
+    ],
+    [
+      11.9,
+      45.7,
+      "Campo «Retira en el local»"
+    ],
+    [
+      53.5,
+      45.7,
+      "Campo «Envío a domicilio»"
+    ],
+    [
+      10.9,
+      47.8,
+      "Campo «Fecha de retiro»"
+    ],
+    [
+      10.9,
+      51.7,
+      "Campo «Envío cobrado»"
+    ],
+    [
+      10.9,
+      55.9,
+      "«Estado y cobro»"
+    ],
+    [
+      10.9,
+      61.8,
+      "Campo «Forma de pago»"
+    ],
+    [
+      10.9,
+      65.2,
+      "Campo «Cobrado en su totalidad»"
+    ],
+    [
+      10.9,
+      68.9,
+      "«¿Dónde se vendió?»"
+    ],
+    [
+      11.9,
+      71.6,
+      "Campo «Presencial en el local»"
+    ],
+    [
+      10.9,
+      77.8,
+      "«Notas internas»"
+    ],
+    [
+      10.9,
+      87.9,
+      "«Total cobrado»"
+    ],
+    [
+      10.9,
+      92.8,
+      "«Ganancia»"
+    ]
+  ],
+  "movil/22-venta-nueva": [
+    [
+      7.3,
+      5.4,
+      "Título «Registrar venta»"
+    ],
+    [
+      64.3,
+      7.8,
+      "Botón «Elegir cliente»"
+    ],
+    [
+      10.9,
+      8,
+      "«Cliente»"
+    ],
+    [
+      10.9,
+      9.8,
+      "Campo «Nombre del cliente»"
+    ],
+    [
+      10.9,
+      16.2,
+      "«Productos vendidos»"
+    ],
+    [
+      10.9,
+      19.7,
+      "Botón «Concepto libre»"
+    ],
+    [
+      10.9,
+      26.3,
+      "«Descuentos»"
+    ],
+    [
+      10.9,
+      30.9,
+      "Campo «IVA»"
+    ],
+    [
+      10.9,
+      36.6,
+      "«Entrega»"
+    ],
+    [
+      11.9,
+      39.6,
+      "Campo «Retira en el local»"
+    ],
+    [
+      53.5,
+      39.6,
+      "Campo «Envío a domicilio»"
+    ],
+    [
+      10.9,
+      41.9,
+      "Campo «Fecha de retiro»"
+    ],
+    [
+      10.9,
+      46.2,
+      "Campo «Envío cobrado»"
+    ],
+    [
+      10.9,
+      50.9,
+      "«Estado y cobro»"
+    ],
+    [
+      10.9,
+      57.5,
+      "Campo «Forma de pago»"
+    ],
+    [
+      10.9,
+      61.2,
+      "Campo «Cobrado en su totalidad»"
+    ],
+    [
+      10.9,
+      65.3,
+      "«¿Dónde se vendió?»"
+    ],
+    [
+      11.9,
+      68.4,
+      "Campo «Presencial en el local»"
+    ],
+    [
+      62.1,
+      68.4,
+      "Campo «Online»"
+    ],
+    [
+      10.9,
+      70.6,
+      "Campo «Fecha»"
+    ],
+    [
+      10.9,
+      75.3,
+      "«Notas internas»"
+    ],
+    [
+      10.9,
+      77.6,
+      "Campo «Notas»"
+    ],
+    [
+      7.3,
+      83.7,
+      "Botón «Registrar venta»"
+    ],
+    [
+      10.9,
+      86.5,
+      "«Total cobrado»"
+    ],
+    [
+      10.9,
+      92,
+      "«Ganancia»"
+    ]
+  ],
+  "movil/23-clientes": [
+    [
+      7.3,
+      11.1,
+      "Título «Clientes»"
+    ],
+    [
+      7.5,
+      38.1,
+      "Fila de la lista"
+    ],
+    [
+      85.9,
+      84.3,
+      "Botón «Nuevo cliente»"
+    ]
+  ],
+  "movil/24-cliente-detalle": [
+    [
+      7.3,
+      9.8,
+      "Título «Café Las Palmas»"
+    ],
+    [
+      46.4,
+      12.9,
+      "Botón «Presupuestar»"
+    ],
+    [
+      87.9,
+      12.9,
+      "Botón «Más acciones del cliente»"
+    ],
+    [
+      10.9,
+      17.8,
+      "«Datos comerciales»"
+    ],
+    [
+      10.9,
+      20.3,
+      "Campo «Nombre o razón social *»"
+    ],
+    [
+      10.9,
+      26.4,
+      "Campo «Teléfono»"
+    ],
+    [
+      10.9,
+      34.3,
+      "Campo «Email»"
+    ],
+    [
+      10.9,
+      40.4,
+      "Campo «Dirección»"
+    ],
+    [
+      10.9,
+      46.5,
+      "Campo «ID fiscal (CUIT/DNI)»"
+    ],
+    [
+      10.9,
+      55,
+      "«Notas privadas»"
+    ],
+    [
+      10.9,
+      59.2,
+      "Campo «Notas»"
+    ],
+    [
+      7.3,
+      70.3,
+      "Botón «Guardar cliente»"
+    ],
+    [
+      10.9,
+      75.4,
+      "«Ventas a este cliente»"
+    ],
+    [
+      10.9,
+      78,
+      "Botón «Registrar venta»"
+    ],
+    [
+      10.9,
+      86.4,
+      "«Presupuestos»"
+    ]
+  ],
+  "movil/25-cliente-nuevo": [
+    [
+      7.3,
+      13,
+      "Título «Nuevo cliente»"
+    ],
+    [
+      10.9,
+      18.3,
+      "«Datos comerciales»"
+    ],
+    [
+      10.9,
+      21.5,
+      "Campo «Nombre o razón social *»"
+    ],
+    [
+      10.9,
+      29.5,
+      "Campo «Teléfono»"
+    ],
+    [
+      10.9,
+      39.9,
+      "Campo «Email»"
+    ],
+    [
+      10.9,
+      48,
+      "Campo «Dirección»"
+    ],
+    [
+      10.9,
+      56.1,
+      "Campo «ID fiscal (CUIT/DNI)»"
+    ],
+    [
+      10.9,
+      67.3,
+      "«Notas privadas»"
+    ],
+    [
+      10.9,
+      72.8,
+      "Campo «Notas»"
+    ],
+    [
+      7.3,
+      87.4,
+      "Botón «Guardar cliente»"
+    ]
+  ],
+  "movil/26-proveedores": [
+    [
+      7.3,
+      11.1,
+      "Título «Proveedores»"
+    ],
+    [
+      7.5,
+      27.6,
+      "Fila de la lista"
+    ],
+    [
+      85.9,
+      84.3,
+      "Botón «Nuevo proveedor»"
+    ]
+  ],
+  "movil/27-proveedor-detalle": [
+    [
+      7.3,
+      12.4,
+      "Título «Maderera del Norte (ejemplo)»"
+    ],
+    [
+      10.9,
+      19.7,
+      "Campo «Nombre *»"
+    ],
+    [
+      10.9,
+      27.4,
+      "Campo «Persona de contacto»"
+    ],
+    [
+      10.9,
+      35.2,
+      "Campo «Teléfono»"
+    ],
+    [
+      10.9,
+      43,
+      "Campo «Email»"
+    ],
+    [
+      10.9,
+      50.7,
+      "Campo «Dirección»"
+    ],
+    [
+      10.9,
+      58.5,
+      "Campo «Notas privadas»"
+    ],
+    [
+      7.3,
+      70.3,
+      "Botón «Guardar proveedor»"
+    ],
+    [
+      41.7,
+      70.3,
+      "Botón «Archivar»"
+    ],
+    [
+      76.2,
+      70.3,
+      "Botón «Borrar proveedor»"
+    ],
+    [
+      10.9,
+      76.7,
+      "«Compras»"
+    ],
+    [
+      11.2,
+      80.5,
+      "Fila de la lista"
+    ]
+  ],
+  "movil/28-gastos-generales": [
+    [
+      7.3,
+      11.1,
+      "Título «Gastos generales»"
+    ],
+    [
+      44.7,
+      24.9,
+      "Botón «Nuevo gasto general»"
+    ],
+    [
+      7.5,
+      49.7,
+      "Fila de la lista"
+    ]
+  ],
+  "movil/29-gasto-general-detalle": [
+    [
+      7.3,
+      10.8,
+      "Título «Alquiler del taller»"
+    ],
+    [
+      10.9,
+      17.1,
+      "Campo «Nombre *»"
+    ],
+    [
+      10.9,
+      23.9,
+      "Campo «Categoría»"
+    ],
+    [
+      10.9,
+      30.6,
+      "Campo «Importe *»"
+    ],
+    [
+      10.9,
+      37.4,
+      "Campo «Frecuencia»"
+    ],
+    [
+      10.9,
+      44.1,
+      "Campo «Desde»"
+    ],
+    [
+      10.9,
+      50.8,
+      "Campo «Hasta (opcional)»"
+    ],
+    [
+      10.9,
+      57.6,
+      "«Tipo»"
+    ],
+    [
+      11.9,
+      60.7,
+      "Campo «Fijo»"
+    ],
+    [
+      26.8,
+      60.7,
+      "Campo «Variable»"
+    ],
+    [
+      10.9,
+      65.7,
+      "Campo «Activo»"
+    ],
+    [
+      10.9,
+      70.4,
+      "Campo «Prorratear por unidad en la calculadora»"
+    ],
+    [
+      10.9,
+      79.3,
+      "Campo «Notas»"
+    ],
+    [
+      7.3,
+      89.5,
+      "Botón «Guardar»"
+    ],
+    [
+      59,
+      89.5,
+      "Botón «Borrar gasto general»"
+    ]
+  ],
+  "movil/30-categorias": [
+    [
+      7.3,
+      11.1,
+      "Título «Categorías»"
+    ],
+    [
+      10.9,
+      20.9,
+      "Campo «Nueva categoría»"
+    ],
+    [
+      63.6,
+      25,
+      "Botón «Agregar»"
+    ],
+    [
+      61.1,
+      37.4,
+      "Botón «Archivar»"
+    ],
+    [
+      84.2,
+      37.4,
+      "Botón «Borrar categoría Decoración»"
+    ],
+    [
+      61.1,
+      48.8,
+      "Botón «Archivar»"
+    ],
+    [
+      84.2,
+      48.8,
+      "Botón «Borrar categoría Muebles»"
+    ]
+  ],
+  "movil/31-stock": [
+    [
+      7.3,
+      11.1,
+      "Título «Stock»"
+    ],
+    [
+      7.5,
+      35.2,
+      "Fila de la lista"
+    ]
+  ],
+  "movil/32-panel-gastos": [
+    [
+      7.3,
+      9.1,
+      "Título «Panel de gastos»"
+    ],
+    [
+      3.8,
+      16.9,
+      "«Período»"
+    ],
+    [
+      8.3,
+      19.1,
+      "Campo «Diario»"
+    ],
+    [
+      26.4,
+      19.1,
+      "Campo «Quincenal»"
+    ],
+    [
+      51.8,
+      19.1,
+      "Campo «Mensual»"
+    ],
+    [
+      7.3,
+      25.4,
+      "Botón «Período anterior»"
+    ],
+    [
+      57.2,
+      25.4,
+      "Botón «Período siguiente»"
+    ],
+    [
+      10.9,
+      52.8,
+      "«Por categoría»"
+    ],
+    [
+      7.5,
+      67.3,
+      "Fila de la lista"
+    ],
+    [
+      7.3,
+      86.4,
+      "Botón «Agregar gasto»"
+    ]
+  ],
+  "movil/33-envios": [
+    [
+      7.3,
+      6.2,
+      "Título «Envíos»"
+    ],
+    [
+      10.9,
+      14.8,
+      "Campo «Desde»"
+    ],
+    [
+      10.9,
+      22.5,
+      "Campo «Destino»"
+    ],
+    [
+      10.9,
+      29.1,
+      "Botón «Ver ruta en el mapa»"
+    ],
+    [
+      10.9,
+      34.8,
+      "«Medio de transporte»"
+    ],
+    [
+      11.9,
+      37.5,
+      "Campo «Auto»"
+    ],
+    [
+      38.1,
+      37.5,
+      "Campo «Moto»"
+    ],
+    [
+      63.7,
+      37.5,
+      "Campo «Bicicleta»"
+    ],
+    [
+      11.9,
+      40.9,
+      "Campo «Colectivo / tren»"
+    ],
+    [
+      62.9,
+      40.9,
+      "Campo «A pie»"
+    ],
+    [
+      10.9,
+      45,
+      "Campo «Distancia»"
+    ],
+    [
+      10.9,
+      51,
+      "Campo «Espera / entrega»"
+    ],
+    [
+      10.9,
+      56.9,
+      "Campo «Velocidad promedio»"
+    ],
+    [
+      10.9,
+      64.6,
+      "Campo «Peajes / estacionamiento»"
+    ],
+    [
+      10.9,
+      71.2,
+      "Campo «Ida y vuelta»"
+    ],
+    [
+      10.9,
+      75.5,
+      "«Valores de cálculo Interno»"
+    ],
+    [
+      10.9,
+      78.9,
+      "Campo «Nafta / diésel por litro»"
+    ],
+    [
+      10.9,
+      84.9,
+      "Campo «Consumo del auto»"
+    ],
+    [
+      10.9,
+      90.8,
+      "Campo «Consumo de la moto»"
+    ],
+    [
+      10.9,
+      96.8,
+      "Campo «Boleto»"
+    ],
+    [
+      10.9,
+      102.8,
+      "Campo «Valor de tu hora»"
+    ],
+    [
+      10.9,
+      108.7,
+      "Campo «Recargo»"
+    ],
+    [
+      10.9,
+      114.7,
+      "Campo «Redondear a»"
+    ]
+  ],
+  "movil/34-estadisticas": [
+    [
+      7.3,
+      5.1,
+      "Título «Estadísticas»"
+    ],
+    [
+      10.9,
+      30.5,
+      "«Rentabilidad»"
+    ],
+    [
+      10.9,
+      51.3,
+      "«Productos más vendidos»"
+    ],
+    [
+      10.9,
+      69.5,
+      "«Presupuestos por estado»"
+    ],
+    [
+      10.9,
+      83.5,
+      "«Gastos del período»"
+    ]
+  ],
+  "movil/35-mas": [
+    [
+      7.3,
+      7,
+      "Título «Más»"
+    ],
+    [
+      7.3,
+      11.9,
+      "«Herramientas»"
+    ],
+    [
+      7.5,
+      13.9,
+      "Fila de la lista"
+    ],
+    [
+      7.3,
+      38.8,
+      "«Gestión»"
+    ],
+    [
+      7.3,
+      65.6,
+      "«Sistema»"
+    ]
+  ],
+  "movil/36-personalizacion": [
+    [
+      7.3,
+      8,
+      "Título «Personalización»"
+    ],
+    [
+      10.9,
+      17.3,
+      "«Modo»"
+    ],
+    [
+      7.4,
+      19.4,
+      "«Modo de color»"
+    ],
+    [
+      10.9,
+      21,
+      "Campo «AaClaro»"
+    ],
+    [
+      40,
+      21,
+      "Campo «AaOscuro»"
+    ],
+    [
+      69.2,
+      21,
+      "Campo «AaAutomático»"
+    ],
+    [
+      10.9,
+      35.5,
+      "«Colores»"
+    ],
+    [
+      10.9,
+      39.2,
+      "Pestañas"
+    ],
+    [
+      7.4,
+      47.9,
+      "«Paleta QuoteMaker»"
+    ],
+    [
+      10.9,
+      54,
+      "Campo «AaRosé»"
+    ],
+    [
+      54.6,
+      54,
+      "Campo «AaArena y cacao»"
+    ],
+    [
+      10.9,
+      67.8,
+      "Campo «AaSalvia»"
+    ],
+    [
+      54.6,
+      67.8,
+      "Campo «AaGlicina»"
+    ],
+    [
+      7.3,
+      88.1,
+      "Botón «Deshacer»"
+    ],
+    [
+      44.1,
+      88.1,
+      "Botón «Restablecer»"
+    ]
+  ],
+  "movil/37-configuracion": [
+    [
+      7.3,
+      2.8,
+      "Título «Ajustes»"
+    ],
+    [
+      10.9,
+      5.3,
+      "«Identidad comercial»"
+    ],
+    [
+      10.9,
+      7.1,
+      "Campo «Nombre comercial *»"
+    ],
+    [
+      10.9,
+      9.8,
+      "Campo «Razón social»"
+    ],
+    [
+      10.9,
+      12.4,
+      "Campo «Teléfono»"
+    ],
+    [
+      10.9,
+      15,
+      "Campo «Email»"
+    ],
+    [
+      10.9,
+      17.7,
+      "Campo «Dirección»"
+    ],
+    [
+      10.9,
+      20.3,
+      "Campo «Sitio web o red social»"
+    ],
+    [
+      10.9,
+      23,
+      "Campo «CUIT / ID fiscal»"
+    ],
+    [
+      10.9,
+      25.5,
+      "«Mostrar en documentos»"
+    ],
+    [
+      10.9,
+      28.5,
+      "Campo «Mostrar email»"
+    ],
+    [
+      10.9,
+      30.3,
+      "Campo «Mostrar dirección»"
+    ],
+    [
+      10.9,
+      32.2,
+      "Campo «Mostrar CUIT / ID fiscal»"
+    ],
+    [
+      10.9,
+      34.8,
+      "«Redes sociales»"
+    ],
+    [
+      10.9,
+      37.9,
+      "Campo «Instagram»"
+    ],
+    [
+      10.9,
+      41.3,
+      "Campo «Facebook (recomendado)»"
+    ],
+    [
+      10.9,
+      44.7,
+      "Campo «TikTok»"
+    ],
+    [
+      10.9,
+      49.1,
+      "«Presupuestos»"
+    ],
+    [
+      10.9,
+      52.8,
+      "Campo «Nombre del impuesto»"
+    ],
+    [
+      10.9,
+      56.2,
+      "Campo «Impuesto por defecto»"
+    ],
+    [
+      10.9,
+      59.6,
+      "Campo «Prefijo de numeración»"
+    ],
+    [
+      10.9,
+      62.2,
+      "Campo «Próximo número»"
+    ],
+    [
+      10.9,
+      64.9,
+      "Campo «Prefijo de ventas»"
+    ],
+    [
+      10.9,
+      68.3,
+      "Campo «Validez (días)»"
+    ],
+    [
+      10.9,
+      70.9,
+      "Campo «Condiciones por defecto»"
+    ],
+    [
+      10.9,
+      75.2,
+      "«Precios y costos»"
+    ]
+  ],
+  "movil/38-respaldo": [
+    [
+      7.3,
+      8.8,
+      "Título «Respaldo»"
+    ],
+    [
+      10.9,
+      19,
+      "«Estado de tus datos»"
+    ],
+    [
+      10.9,
+      31.1,
+      "Botón «Proteger almacenamiento»"
+    ],
+    [
+      10.9,
+      44.2,
+      "«Exportar»"
+    ],
+    [
+      10.9,
+      65.1,
+      "Botón «Exportar respaldo»"
+    ],
+    [
+      10.9,
+      73.5,
+      "«Importar»"
+    ],
+    [
+      10.9,
+      85.5,
+      "Campo «Elegir archivo…»"
+    ]
+  ],
+  "movil/39-nube": [
+    [
+      7.3,
+      11.1,
+      "Título «Sincronización»"
+    ],
+    [
+      10.9,
+      23.9,
+      "«Estado»"
+    ],
+    [
+      10.9,
+      53.1,
+      "«Cuidá tus datos»"
+    ],
+    [
+      10.9,
+      70.4,
+      "Botón «Hacer respaldo ahora»"
+    ],
+    [
+      10.9,
+      77,
+      "Botón «Ver respaldos»"
+    ]
+  ],
+  "movil/40-informacion": [
+    [
+      7.3,
+      7.7,
+      "Título «Información»"
+    ],
+    [
+      26.5,
+      12.5,
+      "«QuoteMaker»"
+    ],
+    [
+      10.9,
+      29.9,
+      "«Privacidad»"
+    ],
+    [
+      10.9,
+      75.8,
+      "«Licencia»"
+    ]
+  ],
+  "movil/41-no-encontrada": [
+    [
+      12.4,
+      15.5,
+      "Título «Página no encontrada»"
+    ],
+    [
+      38.5,
+      24.4,
+      "Botón «Ir al inicio»"
+    ]
+  ],
+  "movil/90-menu-lateral": [
+    [
+      6.8,
+      4.5,
+      "QMQUOTEMAKER"
+    ],
+    [
+      70.9,
+      4.5,
+      "Cerrar menú"
+    ],
+    [
+      6.8,
+      17,
+      "Tema rápido"
+    ],
+    [
+      6.8,
+      27.8,
+      "Herramientas"
+    ],
+    [
+      6.8,
+      59.3,
+      "Gestión"
+    ],
+    [
+      6.8,
+      90.8,
+      "Sistema"
+    ]
+  ]
+}
