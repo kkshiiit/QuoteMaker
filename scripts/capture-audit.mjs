@@ -307,6 +307,7 @@ for (const [suffix, opts] of [
       ['96-oscuro-pedidos', '/ventas'],
       ['97-oscuro-presupuestos', '/presupuestos'],
       ['98-oscuro-mas', '/mas'],
+      ['99-oscuro-nube', '/nube'],
     ]) {
       await go(page, hash);
       const issues = await inspect(page);
