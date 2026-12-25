@@ -79,11 +79,11 @@ Android APK: download the `quotemaker-apk` artifact from the [CI workflow](https
 - Android is built with Capacitor (system WebView), not Kotlin/Compose: see `docs/ARCHITECTURE.md`.
 - E2E tests run in CI on Chromium, Firefox, WebKit (Safari engine) and an emulated iPhone; real Safari on Apple devices was not tested.
 
-Docs (Spanish): [User guide](docs/USER_GUIDE.md) · [Installation](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [Security](docs/SECURITY.md) · [Performance](docs/PERFORMANCE.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Zero cost](docs/ZERO-COST.md) · [Roadmap](docs/ROADMAP.md).
+Docs (Spanish): [User guide](docs/USER_GUIDE.md) · [Installation](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [Security](docs/SECURITY.md) · [Privacy](docs/PRIVACIDAD.md) · [Performance](docs/PERFORMANCE.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Zero cost](docs/ZERO-COST.md) · [Roadmap](docs/ROADMAP.md).
 
 License: MIT.
 
-Docs (Spanish): [User guide](docs/USER_GUIDE.md) · [Installation](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [Security](docs/SECURITY.md) · [Performance](docs/PERFORMANCE.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Zero cost](docs/ZERO-COST.md) · [Roadmap](docs/ROADMAP.md).
+Docs (Spanish): [User guide](docs/USER_GUIDE.md) · [Installation](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [Security](docs/SECURITY.md) · [Privacy](docs/PRIVACIDAD.md) · [Performance](docs/PERFORMANCE.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Zero cost](docs/ZERO-COST.md) · [Roadmap](docs/ROADMAP.md).
 
 ## Support
 
