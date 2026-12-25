@@ -1,9 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { plural } from '../hooks';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { db } from '../../data/db';
 import { resolveConflict } from '../../sync/engine';
 import { useSync } from '../../sync/controller';
+import { exportBackupNow } from '../backupActions';
 import { Icon } from '../components/Icon';
 import { ErrorSummary, PageHeader, TextField, useToast } from '../components/ui';
 
@@ -40,6 +42,20 @@ export default function CloudPage() {
     return out;
   }, [conflicts]);
 
+  const lastBackup = useLiveQuery(async () => ((await db.meta.get('lastBackupAt'))?.value as string | undefined) ?? null, []);
+
+  const backupNow = async () => {
+    setBusy(true);
+    try {
+      const { outcome, name } = await exportBackupNow();
+      if (outcome !== 'cancelled') toast(outcome === 'downloaded' ? `Respaldo descargado: ${name}` : 'Respaldo listo para guardar');
+    } catch {
+      toast('No se pudo hacer el respaldo. Probá de nuevo.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const auth = async (kind: 'in' | 'up') => {
     const e: string[] = [];
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.push('Ingresá un email válido.');
@@ -50,7 +66,7 @@ export default function CloudPage() {
     const err = kind === 'in' ? await s.signIn(email, password) : await s.signUp(email, password);
     setBusy(false);
     if (err) setErrors([err]);
-    else toast(kind === 'in' ? 'Sesión iniciada' : 'Cuenta creada. Si tu proyecto exige confirmación, revisá tu email.');
+    else toast(kind === 'in' ? 'Sesión iniciada' : 'Cuenta creada. Si te llega un correo, abrilo y tocá el enlace para confirmarla.');
   };
 
   return (
@@ -63,19 +79,16 @@ export default function CloudPage() {
             <p>
               <span className="badge">
                 <Icon name="cloud" />
-                Nube no configurada
+                Solo en este dispositivo
               </span>
             </p>
-            <p className="muted" style={{ marginTop: 10 }}>
-              QuoteMaker funciona completo sin conexión y guarda todo en este dispositivo. Para sincronizar entre dispositivos hace falta un proyecto Supabase (plan gratuito) y compilar la app con sus
-              credenciales públicas. Ver <code>docs/INSTALLATION.md</code> § Supabase.
-            </p>
-            <p className="small muted" style={{ marginTop: 8 }}>
-              {plural(s.counts.local, 'registro', 'registros')} guardados sólo en este dispositivo. Exportá respaldos periódicamente.
+            <p style={{ marginTop: 10 }}>Todo lo que cargás se guarda acá, y la app anda completa aunque no tengas internet.</p>
+            <p className="muted" style={{ marginTop: 6 }}>
+              Esta versión no tiene la nube activada, así que tus datos no pasan solos a otro celular o compu.
             </p>
           </>
         ) : !s.userEmail ? (
-          <p className="muted">Iniciá sesión para sincronizar. Los datos locales se suben al vincular la cuenta.</p>
+          <p className="muted">Entrá con tu cuenta para guardar una copia en la nube. Lo que ya cargaste se sube solo.</p>
         ) : (
           <>
             <dl className="dl">
@@ -92,7 +105,7 @@ export default function CloudPage() {
               <dt>Conflictos</dt>
               <dd>{s.counts.conflict}</dd>
               <dt>Última sincronización</dt>
-              <dd>{s.lastSyncAt ? new Date(s.lastSyncAt).toLocaleString('es-AR') : 'Nunca en esta sesión'}</dd>
+              <dd>{s.lastSyncAt ? new Date(s.lastSyncAt).toLocaleString('es-AR') : 'Todavía no'}</dd>
             </dl>
             {s.lastError && (
               <p className="warn-text small" role="status" style={{ marginTop: 8 }}>
@@ -111,6 +124,28 @@ export default function CloudPage() {
           </>
         )}
       </section>
+
+      {!s.configured && (
+        <section className="card" aria-labelledby="bk">
+          <h2 id="bk">Cuidá tus datos</h2>
+          <p className="small muted">
+            {s.counts.local > 0 ? `Tenés ${plural(s.counts.local, 'dato guardado', 'datos guardados')} solo acá. ` : ''}
+            Si se borra el navegador, se rompe o cambiás el equipo, con un respaldo los recuperás.
+          </p>
+          <p className="small" style={{ marginTop: 6 }}>
+            Último respaldo: <strong>{lastBackup === undefined ? '…' : lastBackup ? new Date(lastBackup).toLocaleDateString('es-AR') : 'todavía ninguno'}</strong>
+          </p>
+          <div className="actions" style={{ marginTop: 12 }}>
+            <button className="btn btn-primary" onClick={backupNow} disabled={busy}>
+              <Icon name="download" />
+              {busy ? 'Preparando…' : 'Hacer respaldo ahora'}
+            </button>
+            <Link className="btn" to="/respaldo">
+              Ver respaldos
+            </Link>
+          </div>
+        </section>
+      )}
 
       {s.configured && !s.userEmail && (
         <section className="card" aria-labelledby="login">

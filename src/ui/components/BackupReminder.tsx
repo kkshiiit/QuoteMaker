@@ -54,9 +54,11 @@ export function BackupReminder({ firstDataAt }: { firstDataAt: string | null }) 
         <button className="btn btn-ghost" onClick={() => void db.meta.put({ key: 'backupSnoozeUntil', value: snoozeUntil(new Date().toISOString()) })}>
           Recordar en 7 días
         </button>
-        <Link className="btn btn-ghost" to="/nube">
-          Activar la nube
-        </Link>
+        {sync.configured && (
+          <Link className="btn btn-ghost" to="/nube">
+            Activar la nube
+          </Link>
+        )}
       </div>
     </section>
   );
