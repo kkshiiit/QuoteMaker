@@ -93,7 +93,7 @@ function sale(): Sale {
 }
 
 // Símbolos que en algunos Android salen como cuadraditos, rayas largas y emojis.
-const PROHIBIDOS = /[\u2713\u2714\u27a4\u26a0\u2610\u2611\u2014\u2212\u2022]|[\u{1F300}-\u{1FAFF}]/u;
+const PROHIBIDOS = /[\u2713\u2714\u27a4\u26a0\u2610\u2611\u2014\u2212]|[\u{1F300}-\u{1FAFF}]/u;
 const latin = (b: Uint8Array) => Buffer.from(b).toString('latin1');
 
 function revisarTexto(t: string) {

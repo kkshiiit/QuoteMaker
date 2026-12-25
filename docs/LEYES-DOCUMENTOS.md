@@ -106,10 +106,10 @@ Fuentes: ICAEW, «20 principles for good spreadsheet practice» (2024); Journal 
 ### 12. Texto para WhatsApp o para copiar
 - [ ] Primera línea: **qué es** en negrita de WhatsApp (`*Título*`).
 - [ ] **Un renglón vacío entre cada ítem** de una lista y entre secciones (pedido de kkshi: que no quede amontonado).
-- [ ] Viñetas simples: guion `-` o punto `•`. **Sin emojis** ni símbolos raros que en algunos Android salen como cuadraditos (✓ ➤ ⚠ ☐). Tampoco rayas largas `—` en el medio de datos: se usa `·` o `:`.
+- [ ] Si los ítems ya van separados por un renglón vacío, no hace falta viñeta. Si se usa, solo guion `-` o punto `•`. **Sin emojis** ni símbolos que en algunos Android salen como cuadraditos (✓ ➤ ⚠ ☐), y sin rayas largas `—` en medio de los datos: se usa `·` o `:`.
 - [ ] Cada dato con su etiqueta y su unidad: `Total: $ 70.000`, no `70000`.
 - [ ] Renglones cortos: que entren en una pantalla de celular sin cortarse feo (unos **40 caracteres** antes de la etiqueta y el dato).
-- [ ] Al final, una línea chica con la app: `_Hecho con <App>_`. **Excepción:** en los mensajes que un negocio le manda a sus clientes (presupuestos, recibos, productos) la última línea es del negocio (saludo, redes), no de la app.
+- [ ] **Sin firma de la app al final:** el texto sale en nombre de la persona (a la jefa, al empleador, a un cliente, al corralón), así que termina con sus palabras (un saludo, «Gracias.», las redes del negocio). La marca de la app va en el pie de los PDF, Excel e imágenes, no en los mensajes.
 
 ---
 
@@ -132,7 +132,7 @@ Fuentes: ICAEW, «20 principles for good spreadsheet practice» (2024); Journal 
 - Que cada salida se genere sin errores con datos de prueba chicos y grandes.
 - PDF: metadatos (título, idioma), número de páginas, que ningún texto salga de los márgenes.
 - Excel: encabezado congelado, formatos de fecha y moneda, totales con fórmula.
-- Texto: renglón vacío entre ítems, sin emojis ni caracteres de la lista prohibida.
+- Texto: renglón vacío entre ítems, sin emojis ni símbolos de la lista prohibida.
 - Imagen: tamaño (1080 de ancho) y que se genere.
 
 **A mano (mirando las muestras como imagen):** jerarquía, alineación, que no haya cortes feos, que se entienda sin la app.
