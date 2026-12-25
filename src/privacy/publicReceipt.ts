@@ -84,8 +84,9 @@ export function receiptFileName(doc: Pick<PublicReceipt, 'kind' | 'number'>): st
 
 /** Texto para WhatsApp (sólo datos públicos). */
 export function receiptText(doc: PublicReceipt, money: (v: Dec) => string): string {
-  const out = [`*${doc.kind} ${doc.number}* · ${doc.business.name}`, doc.customer.name ? `Cliente: ${doc.customer.name}` : '', `Estado: ${doc.status}`, ''];
-  for (const l of doc.lines) out.push(`• ${l.quantity} × ${l.description}: ${money(l.lineTotal)}`);
+  const out = [`*${doc.kind} ${doc.number}* · ${doc.business.name}`, doc.customer.name ? `Cliente: ${doc.customer.name}` : '', `Estado: ${doc.status}`];
+  // Un renglón vacío antes de cada ítem y sin viñetas (docs/LEYES-DOCUMENTOS.md).
+  for (const l of doc.lines) out.push('', `${l.quantity} × ${l.description}`, money(l.lineTotal));
   out.push('');
   if (doc.totals.shipping !== '0.00') out.push(`Envío: ${money(doc.totals.shipping)}`);
   out.push(`*Total: ${money(doc.totals.total)}*`);

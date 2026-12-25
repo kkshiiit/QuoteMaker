@@ -4,7 +4,7 @@
  */
 import type { jsPDF as JsPDFType } from 'jspdf';
 import { formatMoney, formatNumber } from '../domain/money';
-import { formatDate, hexToRgb, pdfSafe, type PdfOptions } from './pdf';
+import { drawBadge, drawFooter, drawTotals, formatDate, hexToRgb, pct, pdfSafe, type PdfOptions, type TotalRow } from './pdf';
 import { assertPublicReceipt, receiptFileName, type PublicReceipt } from './publicReceipt';
 
 export async function generateReceiptPdf(doc: PublicReceipt, opts: PdfOptions = {}): Promise<{ bytes: Uint8Array; fileName: string }> {
@@ -19,14 +19,16 @@ export async function generateReceiptPdf(doc: PublicReceipt, opts: PdfOptions = 
   const muted: [number, number, number] = [96, 96, 104];
   const pageBottom = 297 - 22;
   let y = M;
-  pdf.setProperties({ title: pdfSafe(`${doc.kind} ${doc.number}`), subject: doc.kind === 'Recibo' ? 'Recibo de venta' : 'Pedido', author: pdfSafe(doc.business.name), creator: 'QuoteMaker', keywords: '' });
+  pdf.setProperties({ title: pdfSafe(`${doc.kind} ${doc.number}`), subject: doc.kind === 'Recibo' ? 'Recibo de venta' : 'Pedido', author: pdfSafe(doc.business.name), creator: 'QuoteMaker (Shitakoi)', keywords: doc.kind.toLowerCase() });
+  pdf.setLanguage('es-AR');
 
   pdf.setFillColor(...accent);
   pdf.rect(0, 0, W, 4, 'F');
+  drawBadge(pdf, M, y + 2, accent);
   pdf.setTextColor(...ink);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(15);
-  pdf.text(pdfSafe(doc.business.name || 'Mi negocio'), M, y + 7.5);
+  pdf.text(pdfSafe(doc.business.name || 'Mi negocio'), M + 16, y + 7.5);
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(8.5);
   pdf.setTextColor(...muted);
@@ -38,7 +40,7 @@ export async function generateReceiptPdf(doc: PublicReceipt, opts: PdfOptions = 
     doc.business.website,
     doc.socials.map((l) => `${l.label}: ${l.url.replace(/^https:\/\//, '')}`).join('  ·  '),
   ].filter(Boolean);
-  biz.forEach((l, i) => pdf.text(pdfSafe(l), M, y + 12 + i * 3.8));
+  biz.forEach((l, i) => pdf.text(pdfSafe(l), M + 16, y + 12 + i * 3.8));
   pdf.setTextColor(...accent);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(18);
@@ -105,51 +107,26 @@ export async function generateReceiptPdf(doc: PublicReceipt, opts: PdfOptions = 
   }
 
   const t = doc.totals;
-  const rows: Array<[string, string, boolean?]> = [['Subtotal', money(t.subtotal)]];
-  if (t.globalDiscount !== '0.00') rows.push([`Descuento (${formatNumber(t.globalDiscountPct, 2, doc.locale)}%)`, `- ${money(t.globalDiscount)}`]);
-  if (t.tax !== '0.00') rows.push([`${t.taxLabel} (${formatNumber(t.taxPct, 2, doc.locale)}%)`, money(t.tax)]);
+  // Un solo destacado: el saldo si hay pagos parciales, si no el total.
+  const rows: TotalRow[] = [['Subtotal', money(t.subtotal)]];
+  if (t.globalDiscount !== '0.00') rows.push([`Descuento (${pct(t.globalDiscountPct, doc.locale)})`, `- ${money(t.globalDiscount)}`]);
+  if (t.tax !== '0.00') rows.push([`${t.taxLabel} (${pct(t.taxPct, doc.locale)})`, money(t.tax)]);
   if (t.shipping !== '0.00') rows.push(['Envío', money(t.shipping)]);
-  rows.push(['TOTAL', money(t.total), true]);
+  rows.push(['TOTAL', money(t.total), doc.payments.length ? 'total' : 'hi']);
   for (const p of doc.payments) rows.push([`${p.note || 'Pago'} ${formatDate(p.date, doc.locale)} (${p.method})`, `- ${money(p.amount)}`]);
-  if (doc.payments.length) rows.push(['SALDO', money(doc.balance), true]);
+  if (doc.payments.length) rows.push(['SALDO', money(doc.balance), 'hi']);
   else rows.push([`Pagado (${doc.paymentMethod})`, money(doc.paid)]);
-  if (y + rows.length * 7 + 8 > pageBottom) {
+  if (y + rows.length * 7 + 12 > pageBottom) {
     pdf.addPage();
     y = M + 6;
   }
   y += 2;
-  for (const [label, value, strong] of rows) {
-    if (strong) {
-      pdf.setFillColor(...accent);
-      pdf.roundedRect(110, y - 5, W - M - 110, 9, 1.5, 1.5, 'F');
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFont('helvetica', 'bold');
-      pdf.setFontSize(11);
-      pdf.text(label, 114, y + 0.8);
-      pdf.text(value, W - M - 3, y + 0.8, { align: 'right' });
-      y += 10;
-    } else {
-      pdf.setTextColor(...muted);
-      pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(9);
-      pdf.text(pdfSafe(label), 114, y);
-      pdf.setTextColor(...ink);
-      pdf.text(value, W - M - 3, y, { align: 'right' });
-      y += 5.5;
-    }
-  }
+  y = drawTotals(pdf, rows, 110, W, M, y, accent, ink, muted);
   y += 6;
   pdf.setFontSize(8);
   pdf.setTextColor(...muted);
   pdf.text(pdfSafe('Comprobante no válido como factura.'), M, Math.min(y, pageBottom));
 
-  const pages = pdf.getNumberOfPages();
-  for (let i = 1; i <= pages; i++) {
-    pdf.setPage(i);
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(...muted);
-    pdf.text(pdfSafe(`${doc.business.name} · ${doc.kind} ${doc.number}`), M, 297 - 10);
-    pdf.text(`Página ${i} de ${pages}`, W - M, 297 - 10, { align: 'right' });
-  }
+  drawFooter(pdf, `${doc.business.name} · ${doc.kind} ${doc.number}`, W, M, muted);
   return { bytes: new Uint8Array(pdf.output('arraybuffer')), fileName: receiptFileName(doc) };
 }
