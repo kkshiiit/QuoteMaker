@@ -32,6 +32,7 @@ export default function CalculatorPage() {
         <p>El precio recomendado cubre el costo del producto y los gastos asignados, y te deja el margen que elegís sobre el precio de venta.</p>
         <p className="small muted">Precio = (costo + gastos asignados) ÷ (1 − cargos % − margen %). Después se redondea según tus Ajustes.</p>
         <p className="small muted">Los gastos asignados son lo que le toca a cada unidad de tus fletes, embalajes y gastos generales.</p>
+        <p className="small muted">Al elegir un período de gastos, los gastos generales se reparten entre las unidades que estimás vender (se configura en Ajustes) y ese importe queda en «Gastos asignados», donde lo podés cambiar.</p>
       </Dialog>
     </>
   );

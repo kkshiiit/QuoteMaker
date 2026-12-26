@@ -5808,21 +5808,33 @@ html:not(#\#) .order-del {
   position: absolute;
   inset: auto 0 0 0;
   margin: 0 auto;
-  width: min(100%, 560px);
+  width: min(116%, 620px);
+  max-width: none;
+  left: 50%;
+  right: auto;
+  margin-left: max(-58%, -310px);
   height: auto;
   display: block;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 80%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 24%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 24%, #000 84%, transparent 100%);
   transform: translate(calc(var(--px) * 8px), calc(var(--py) * 5px));
   transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-:root[data-skin='chediek'] .welcome-art {
-  bottom: calc(96px + env(safe-area-inset-bottom));
-  height: min(52vh, 460px);
+:root[data-skin='chediek'] .welcome::after {
+  display: none;
 }
-:root[data-skin='chediek'] .welcome-cta {
+:root[data-skin='chediek'] .welcome-art {
+  bottom: calc(112px + env(safe-area-inset-bottom));
+  height: min(56vh, 500px);
+}
+:root[data-skin='chediek']:not([data-theme='dark']) .welcome-cta {
   background: #3b302c;
   color: #fbf4f2;
+}
+:root[data-theme='dark'] .w-photo {
+  filter: brightness(0.82) saturate(0.95);
+  -webkit-mask-image: radial-gradient(closest-side at 50% 52%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side at 50% 52%, #000 62%, transparent 100%);
 }
 /* Renglón del pedido: el lápiz abre descripción, precio, descuento y color. */
 .order-line-main {

@@ -148,9 +148,7 @@ export default function Calculator() {
             <DecimalField label="Gastos asignados" prefix="$" value={fixed} onChange={setFixed} />
             <DecimalField className="span-all" label="Margen deseado" suffix="%" value={margin} onChange={setMargin} />
           </div>
-          <p className="small muted calc-note">
-            Al elegir un período, los gastos generales se reparten entre las unidades que estimás vender{overheadUnit ? '' : ' (configuralo en Ajustes)'}. El margen es sobre el precio de venta.
-          </p>
+          {!overheadUnit && period && <p className="small muted calc-note">Para repartir los gastos generales, cargá las unidades que estimás vender por mes en Ajustes.</p>}
           <details className="calc-more">
             <summary>Más opciones</summary>
             <div className="form-grid cols-2">
