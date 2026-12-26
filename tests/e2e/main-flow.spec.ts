@@ -63,7 +63,7 @@ test('flujo completo: costos reales → presupuesto → PDF y WhatsApp sin filtr
   await page.getByLabel('Precio unit.').nth(0).fill('100.000');
   await page.getByLabel('Cantidad').nth(1).fill('10');
   await page.getByLabel('Precio unit.').nth(1).fill('20000');
-  await expect(page.getByText('$ 600.000,00').first()).toBeVisible(); // total de la compra
+  await expect(page.getByText('$600.000').first()).toBeVisible(); // total de la compra
   await page.getByRole('button', { name: 'Guardar compra' }).click();
   await expect(page.getByText('Compra guardada. Costos actualizados.')).toBeVisible();
 
@@ -74,15 +74,15 @@ test('flujo completo: costos reales → presupuesto → PDF y WhatsApp sin filtr
   await page.getByText('A una compra', { exact: true }).click();
   await page.getByLabel('Compra', { exact: true }).selectOption({ index: 1 });
   await expect(page.getByText(/Desglose listo/)).toBeVisible();
-  await expect(page.getByRole('cell', { name: '$ 4.000,00' })).toBeVisible();
-  await expect(page.getByRole('cell', { name: '$ 10.000,00' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '$4.000' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '$10.000' })).toBeVisible();
   await page.getByRole('button', { name: 'Confirmar y asignar' }).click();
   await expect(page.getByText('Gasto asignado. Costos actualizados.')).toBeVisible();
 
   // 5. Costo real del producto = 100.000 + 1.000
   await nav(page, 'Productos');
   await page.getByRole('link', { name: /Mesa test/ }).click();
-  await expect(page.locator('dd.total')).toHaveText('$ 101.000,00');
+  await expect(page.locator('dd.total')).toHaveText('$101.000');
   await expect(page.getByText('Gasto asignado').first()).toBeVisible(); // historial
 
   // 6. Cliente con notas privadas
@@ -104,8 +104,8 @@ test('flujo completo: costos reales → presupuesto → PDF y WhatsApp sin filtr
   await page.getByLabel('Cant.').fill('2');
   await page.getByLabel('Notas internas').fill('NOTA-INTERNA-XYZ');
   // precio sugerido: 101.000 / (1 − 35 %) = 155.384,62 → redondeo a 1 = 155.385
-  await expect(page.getByTestId('quote-total')).toHaveText('$ 310.770,00');
-  await expect(page.getByTestId('quote-profit')).toHaveText('$ 108.770,00');
+  await expect(page.getByTestId('quote-total')).toHaveText('$310.770');
+  await expect(page.getByTestId('quote-profit')).toHaveText('$108.770');
   await page.getByRole('button', { name: 'Guardar borrador' }).click();
   await expect(page.getByText('Borrador guardado')).toBeVisible();
   await noHorizontalScroll(page);
@@ -152,7 +152,7 @@ test('flujo completo: costos reales → presupuesto → PDF y WhatsApp sin filtr
   await nav(page, 'Presupuestos');
   const row = page.getByRole('link', { name: /P-00001 · Lucía Prueba/ });
   await expect(row).toContainText('Enviado');
-  await expect(row).toContainText('$ 310.770,00');
+  await expect(row).toContainText('$310.770');
   await row.click();
   await expect(page.getByText(/PDF Presupuesto-P-00001\.pdf descargado/)).toBeVisible(); // historial
   await expect(page.getByText('Mensaje de WhatsApp abierto en WhatsApp')).toBeVisible();
@@ -161,13 +161,15 @@ test('flujo completo: costos reales → presupuesto → PDF y WhatsApp sin filtr
 test('calculadora: precio recomendado, imposibles y markup vs margen', async ({ page }) => {
   await fresh(page);
   await page.goto('/#/costos/calculadora');
-  await page.getByLabel('Costo unitario real').fill('80');
-  await page.getByLabel('Costos fijos por unidad').fill('20');
+  await expect(page.locator('#page-title')).toHaveText('Calculadora de Precios');
+  await page.getByLabel('Costo del producto').fill('80');
+  await page.getByLabel('Gastos asignados').fill('20');
+  await page.getByText('Más opciones').click();
   await page.getByLabel('Cargos % sobre el precio').fill('10');
-  await page.getByLabel('Margen objetivo').fill('40');
+  await page.getByLabel('Margen deseado').fill('40');
   await page.getByLabel('Redondeo').selectOption('none');
-  await expect(page.getByText('$ 200,00').first()).toBeVisible();
-  await page.getByLabel('Margen objetivo').fill('95');
+  await expect(page.getByText('$200').first()).toBeVisible();
+  await page.getByLabel('Margen deseado').fill('95');
   await expect(page.getByText(/no existe un precio que lo logre/)).toBeVisible();
 });
 

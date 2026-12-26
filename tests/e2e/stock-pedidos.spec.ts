@@ -9,41 +9,41 @@ test('stock por variante: ingreso, ajuste, venta que descuenta y cancelación qu
   await loadDemo(page);
   await page.goto('/#/stock');
   await expect(page.locator('#page-title')).toHaveText('Stock');
-  const row = page.getByRole('link', { name: /Almohadón 45×45/ });
+  const row = page.getByRole('link', { name: /Toallitas de Mano/ });
   // Demo: crudo 8−4=4, salvia 6−2=4, terracota 3−2 (pedido confirmado)=1 → stock bajo
   await expect(row).toContainText('9 u.');
   await expect(row).toContainText('Stock bajo');
   await row.click();
-  await expect(page.locator('#page-title')).toHaveText('Almohadón 45×45');
+  await expect(page.locator('#page-title')).toHaveText('Toallitas de Mano');
   await expect(page.getByTestId('stock-total')).toHaveText('9 u. en total');
 
   // Ingreso de 5 terracota
-  await page.getByRole('button', { name: 'Stock de Terracota' }).click();
-  const dlg = page.getByRole('dialog', { name: /Stock · Terracota/ });
+  await page.getByRole('button', { name: 'Stock de Topo' }).click();
+  const dlg = page.getByRole('dialog', { name: /Stock · Topo/ });
   await dlg.getByLabel('Cantidad').fill('5');
   await dlg.getByRole('button', { name: 'Registrar' }).click();
-  await expect(page.getByLabel('Stock de Terracota')).toHaveText('6 u.');
+  await expect(page.getByLabel('Stock de Topo')).toHaveText('6 u.');
   // Ajuste por conteo: crudo queda en 10
-  await page.getByRole('button', { name: 'Stock de Crudo' }).click();
+  await page.getByRole('button', { name: 'Stock de Natural' }).click();
   await page.getByRole('dialog').getByLabel('Tipo de movimiento').selectOption('adjust');
   await page.getByRole('dialog').getByLabel('Cantidad contada').fill('10');
   await page.getByRole('dialog').getByRole('button', { name: 'Registrar' }).click();
-  await expect(page.getByLabel('Stock de Crudo')).toHaveText('10 u.');
+  await expect(page.getByLabel('Stock de Natural')).toHaveText('10 u.');
   await expect(page.getByTestId('stock-total')).toHaveText('20 u. en total');
 
   // Nueva variante con muestra de color: se guarda con el producto
   await page.getByRole('button', { name: 'Agregar color Lavanda' }).click();
-  await page.getByRole('button', { name: 'Guardar producto' }).click();
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(page.getByText('Producto guardado')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stock de Lavanda' })).toBeEnabled();
 
   // Venta de 3 terracota: descuenta; anular devuelve
   await page.goto('/#/ventas/nueva');
   await page.getByRole('button', { name: 'Agregar producto' }).click();
-  await page.getByRole('dialog').getByRole('searchbox').fill('Almoh');
-  await page.getByRole('dialog').getByRole('button', { name: /Almohadón/ }).click();
-  await page.getByLabel('Color / talle').selectOption({ label: 'Terracota' });
-  await expect(page.getByLabel('Descripción')).toHaveValue('Almohadón 45×45 (Terracota)');
+  await page.getByRole('dialog').getByRole('searchbox').fill('Toalli');
+  await page.getByRole('dialog').getByRole('button', { name: /Toallitas/ }).click();
+  await page.getByLabel('Color / talle').selectOption({ label: 'Topo' });
+  await expect(page.getByLabel('Descripción')).toHaveValue('Toallitas de Mano (Topo)');
   await page.getByLabel('Cant.').fill('9');
   await expect(page.getByText('Stock insuficiente (hay 6)')).toBeVisible();
   await page.getByLabel('Cant.').fill('3');
@@ -52,27 +52,27 @@ test('stock por variante: ingreso, ajuste, venta que descuenta y cancelación qu
   await expect(page.locator('#page-title')).toHaveText(/Venta V-\d+/);
   const saleUrl = page.url();
   await page.goto('/#/stock');
-  await expect(page.getByRole('link', { name: /Almohadón/ })).toContainText('Terracota: 3');
+  await expect(page.getByRole('link', { name: /Toallitas/ })).toContainText('Topo: 3');
   await page.goto(saleUrl);
   await page.getByLabel('Más acciones de la venta').click();
   await page.getByRole('button', { name: 'Anular venta' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Anular' }).click();
   await expect(page.getByText('Venta anulada')).toBeVisible();
   await page.goto('/#/stock');
-  await expect(page.getByRole('link', { name: /Almohadón/ })).toContainText('Terracota: 6');
+  await expect(page.getByRole('link', { name: /Toallitas/ })).toContainText('Topo: 6');
   await noHorizontalScroll(page);
 });
 
 test('pedido: seña, saldo, envío calculado y comprobante sin datos internos', async ({ page }) => {
   await loadDemo(page);
   await page.goto('/#/ventas?estado=pendientes');
-  const order = page.getByRole('link', { name: /Estudio Norte/ });
+  const order = page.getByRole('link', { name: /María González/ });
   await expect(order).toContainText('Saldo');
   await page.goto('/#/ventas/nueva?tipo=pedido');
   await expect(page.locator('#page-title')).toHaveText('Nuevo pedido');
   await page.getByRole('button', { name: 'Agregar producto' }).click();
-  await page.getByRole('dialog').getByRole('searchbox').fill('Lámpara');
-  await page.getByRole('dialog').getByRole('button', { name: /Lámpara de pie/ }).click();
+  await page.getByRole('dialog').getByRole('searchbox').fill('Velas');
+  await page.getByRole('dialog').getByRole('button', { name: /Velas Aromáticas/ }).click();
   await page.getByLabel('Dirección de entrega').fill('Calle Falsa 123');
 
   // Calcular envío: 8,5 km ida y vuelta en auto
@@ -82,21 +82,21 @@ test('pedido: seña, saldo, envío calculado y comprobante sin datos internos', 
   await ship.getByText('Valores de cálculo').click();
   await ship.getByLabel('Nafta / diésel por litro').fill('1250');
   await ship.getByLabel('Valor de tu hora').fill('6000');
-  await expect(ship.getByTestId('ship-cost')).toHaveText('$ 6.780,00');
-  await expect(ship.getByTestId('ship-suggested')).toHaveText('$ 6.800,00');
+  await expect(ship.getByTestId('ship-cost')).toHaveText('$6.780');
+  await expect(ship.getByTestId('ship-suggested')).toHaveText('$6.800');
   await ship.getByRole('button', { name: 'Aplicar precio al pedido' }).click();
   await expect(page.getByLabel('Envío cobrado')).toHaveValue(/^6\.?800,00$/);
 
   // Seña del 50 %
   await page.getByRole('button', { name: 'Registrar seña' }).click();
   const total = await page.getByTestId('sale-total').innerText();
-  await expect(page.getByTestId('sale-balance')).not.toHaveText('$ 0,00');
-  await page.getByRole('button', { name: 'Guardar pedido' }).click();
+  await expect(page.getByTestId('sale-balance')).not.toHaveText('$0');
+  await page.getByRole('button', { name: 'Generar pedido' }).click();
   await expect(page.locator('#page-title')).toHaveText(/Pedido V-\d+/);
   await expect(page.locator('.page-header').getByText('Por entregar', { exact: true })).toBeVisible();
 
   // Comprobante para el cliente
-  await page.getByRole('button', { name: 'Comprobante' }).click();
+  await page.getByRole('button', { name: 'Descargar recibo' }).click();
   const r = page.getByRole('dialog', { name: /Pedido V-\d+ para el cliente/ });
   const text = (await r.getByLabel('Mensaje (podés editarlo)').inputValue()).replace(/ /g, ' ');
   expect(text).toContain('Seña');
@@ -111,7 +111,7 @@ test('pedido: seña, saldo, envío calculado y comprobante sin datos internos', 
   // Entregado: suma y queda saldado al registrar el saldo
   await page.getByLabel('Estado del pedido').selectOption('entregado');
   await page.getByRole('button', { name: 'Registrar pago' }).click();
-  await expect(page.getByTestId('sale-balance')).toHaveText('$ 0,00');
+  await expect(page.getByTestId('sale-balance')).toHaveText('$0');
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(page.locator('.page-header').getByText('Entregado')).toBeVisible();
 });
@@ -119,7 +119,7 @@ test('pedido: seña, saldo, envío calculado y comprobante sin datos internos', 
 test('menú lateral, panel de gastos, envíos y catálogo en grilla con favoritos', async ({ page }) => {
   await loadDemo(page);
   await nav(page, 'Panel de gastos');
-  await expect(page.locator('#page-title')).toHaveText('Panel de gastos');
+  await expect(page.locator('#page-title')).toHaveText('Panel de Gastos');
   await page.getByText('Quincenal', { exact: true }).click();
   await expect(page.getByTestId('period-label')).toContainText(/al/);
   await page.getByRole('button', { name: 'Período anterior' }).click();
@@ -134,21 +134,21 @@ test('menú lateral, panel de gastos, envíos y catálogo en grilla con favorito
 
   await nav(page, 'Productos');
   await expect(page.getByRole('list', { name: 'Catálogo' })).toBeVisible();
-  await page.getByRole('button', { name: 'Decoración' }).click();
-  await expect(page.getByRole('link', { name: /Mesa de roble/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Velas', exact: true }).click();
+  await expect(page.getByRole('link', { name: /Sábana Ajustable/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Todas' }).click();
-  const fav = page.getByRole('button', { name: 'Favorito: Banco largo' });
+  const fav = page.getByRole('button', { name: 'Favorito: Difusor aromático' });
   await expect(fav).toHaveAttribute('aria-pressed', 'false');
   await fav.click();
   await expect(fav).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Ver en lista' }).click();
   await expect(page.getByRole('list', { name: 'Catálogo' })).toHaveCount(0);
-  // Inicio abre con el catálogo (favoritos primero) y vuelve a la cuadrícula.
+  // Inicio abre con los productos destacados (favoritos primero), como el diseño.
   await page.goto('/#/');
-  await page.getByRole('button', { name: 'Ver en cuadrícula' }).click();
-  await expect(page.getByRole('list', { name: 'Catálogo' })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Catálogo' }).getByRole('link').first()).toContainText(/Banco largo|Lámpara|Mesa/);
-  await expect(page.getByRole('link', { name: /Banco largo/ })).toBeVisible();
+  const featured = page.getByRole('list', { name: 'Productos destacados' });
+  await expect(featured).toBeVisible();
+  await expect(featured.getByRole('link').first()).toContainText(/Difusor|Fundas de Almohada|Velas|Sábana/);
+  await expect(featured.getByRole('link', { name: /Difusor aromático/ })).toBeVisible();
   await noHorizontalScroll(page);
 });
 
@@ -173,26 +173,26 @@ test('eliminar con confirmación: cancelar no borra, confirmar sí (cliente, pro
 
   // Pedido confirmado: al eliminarlo vuelve el stock (terracota 1 → 3)
   await page.goto('/#/ventas?estado=pendientes');
-  await page.getByRole('link', { name: /Estudio Norte/ }).click();
+  await page.getByRole('link', { name: /María González/ }).click();
   await page.getByLabel('Más acciones de la venta').click();
   await page.getByRole('button', { name: 'Borrar' }).click();
   await page.getByRole('dialog', { name: 'Borrar pedido' }).getByRole('button', { name: 'Borrar' }).click();
   await expect(page.getByText('Pedido borrado')).toBeVisible();
   await page.goto('/#/stock');
-  await expect(page.getByRole('link', { name: /Almohadón/ })).toContainText('Terracota: 3');
+  await expect(page.getByRole('link', { name: /Toallitas/ })).toContainText('Topo: 3');
 
   // Producto
   await page.goto('/#/productos');
-  await page.getByRole('link', { name: /Banco largo/ }).click();
+  await page.getByRole('link', { name: /Fundas de Almohada City Blanco/ }).click();
   await page.getByLabel('Más acciones del producto').click();
   await page.getByRole('button', { name: 'Borrar' }).click();
   await page.getByRole('dialog', { name: 'Borrar producto' }).getByRole('button', { name: 'Borrar' }).click();
   await expect(page.locator('#page-title')).toHaveText('Productos');
-  await expect(page.getByRole('link', { name: /Banco largo/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Fundas de Almohada City Blanco/ })).toHaveCount(0);
   // Persiste al recargar
   await page.reload();
-  await expect(page.getByRole('link', { name: /Mesa de roble/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Banco largo/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Sábana Ajustable/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Fundas de Almohada City Blanco/ })).toHaveCount(0);
 });
 
 test('respaldo: muestra el estado y registra la fecha al exportar', async ({ page }) => {
@@ -205,22 +205,22 @@ test('respaldo: muestra el estado y registra la fecha al exportar', async ({ pag
   await expect(page.getByTestId('last-backup')).not.toHaveText('Nunca');
 });
 
-test('pedido desde el catálogo de Inicio: + y −, elegir color, barra «Ver pedido» y pedido nuevo', async ({ page }) => {
+test('pedido desde el catálogo de Productos: + y −, elegir color, barra «Ver pedido» y pedido nuevo', async ({ page }) => {
   await loadDemo(page);
-  await page.goto('/#/');
+  await page.goto('/#/productos');
   const catalog = page.getByRole('list', { name: 'Catálogo' });
   await expect(catalog).toBeVisible();
   // Producto sin variantes: + suma, aparece el contador y la barra
-  await page.getByRole('button', { name: 'Agregar Banco largo al pedido' }).click();
-  await expect(page.getByRole('group', { name: 'Cantidad en el pedido: Banco largo' })).toContainText('1');
-  await page.getByRole('button', { name: 'Sumar una unidad de Banco largo' }).click();
-  await expect(page.getByRole('group', { name: 'Cantidad en el pedido: Banco largo' })).toContainText('2');
-  await page.getByRole('button', { name: 'Restar una unidad de Banco largo' }).click();
-  await expect(page.getByRole('group', { name: 'Cantidad en el pedido: Banco largo' })).toContainText('1');
+  await page.getByRole('button', { name: 'Agregar Fundas de Almohada City Blanco al pedido' }).click();
+  await expect(page.getByRole('group', { name: 'Cantidad en el pedido: Fundas de Almohada City Blanco' })).toContainText('1');
+  await page.getByRole('button', { name: 'Sumar una unidad de Fundas de Almohada City Blanco' }).click();
+  await expect(page.getByRole('group', { name: 'Cantidad en el pedido: Fundas de Almohada City Blanco' })).toContainText('2');
+  await page.getByRole('button', { name: 'Restar una unidad de Fundas de Almohada City Blanco' }).click();
+  await expect(page.getByRole('group', { name: 'Cantidad en el pedido: Fundas de Almohada City Blanco' })).toContainText('1');
   // Producto con colores: el + abre la hoja para elegir
-  await page.getByRole('button', { name: 'Agregar Almohadón 45×45 al pedido' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Almohadón 45×45' });
-  await sheet.getByRole('button', { name: 'Agregar Almohadón 45×45 Verde salvia' }).click();
+  await page.getByRole('button', { name: 'Agregar Toallitas de Mano al pedido' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Toallitas de Mano' });
+  await sheet.getByRole('button', { name: 'Agregar Toallitas de Mano Rosado' }).click();
   await sheet.getByRole('button', { name: 'Listo' }).click();
   const bar = page.getByRole('region', { name: 'Pedido en armado' });
   await expect(bar).toContainText('2');
@@ -228,9 +228,9 @@ test('pedido desde el catálogo de Inicio: + y −, elegir color, barra «Ver pe
   // La barra lleva al pedido nuevo con los renglones cargados
   await bar.getByRole('link', { name: /Ver pedido/ }).click();
   await expect(page.locator('#page-title')).toHaveText('Nuevo pedido');
-  await expect(page.getByLabel('Descripción').nth(0)).toHaveValue('Banco largo');
-  await expect(page.getByLabel('Descripción').nth(1)).toHaveValue('Almohadón 45×45 (Verde salvia)');
-  await page.getByRole('button', { name: 'Guardar pedido' }).click();
+  await expect(page.getByLabel('Descripción').nth(0)).toHaveValue('Fundas de Almohada City Blanco');
+  await expect(page.getByLabel('Descripción').nth(1)).toHaveValue('Toallitas de Mano (Rosado)');
+  await page.getByRole('button', { name: 'Generar pedido' }).click();
   await expect(page.getByText(/Pedido V-\d+ registrado/)).toBeVisible();
   // Guardado: el pedido en armado se vacía
   await page.goto('/#/productos');
@@ -240,12 +240,12 @@ test('pedido desde el catálogo de Inicio: + y −, elegir color, barra «Ver pe
 test('catálogo: filtrar y ordenar en hoja, buscar por color, sin stock en rojo', async ({ page }) => {
   await loadDemo(page);
   await page.goto('/#/productos');
-  await page.getByRole('searchbox', { name: 'Buscar productos' }).fill('salvia');
+  await page.getByRole('searchbox', { name: 'Buscar productos' }).fill('rosado');
   await expect(page.getByRole('list', { name: 'Catálogo' }).getByRole('listitem')).toHaveCount(1);
   await page.getByRole('searchbox', { name: 'Buscar productos' }).fill('');
   await page.getByRole('button', { name: 'Ordenar' }).click();
   await page.getByRole('radio', { name: 'Mayor precio' }).click();
-  await expect(page.getByRole('list', { name: 'Catálogo' }).getByRole('link').first()).toContainText('Mesa de roble');
+  await expect(page.getByRole('list', { name: 'Catálogo' }).getByRole('link').first()).toContainText('Sábana Ajustable');
   await page.getByRole('button', { name: 'Filtrar' }).click();
   const sheet = page.getByRole('dialog', { name: 'Filtrar' });
   await sheet.getByRole('button', { name: 'Poco stock' }).click();

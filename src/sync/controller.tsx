@@ -7,6 +7,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../data/db';
 import { onLocalChange, setCloudActive } from '../data/repo';
 import { enqueueLocalOnly, SyncEngine, type SyncReport } from './engine';
+import { friendlyCloudError } from './friendlyError';
 import { getClient, readCloudConfig, SupabaseRemote } from './supabase';
 
 export interface SyncContextValue {
@@ -62,9 +63,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       const r = await engine.current.sync();
       setLastReport(r);
       setLastSyncAt(new Date().toISOString());
-      setLastError(r.errors ? 'No se pudo completar la sincronización. Se reintentará automáticamente.' : null);
+      setLastError(r.errors ? 'Algunos datos no se pudieron subir. Se vuelve a intentar solo en unos minutos.' : null);
     } catch (e) {
-      setLastError(e instanceof Error ? e.message : String(e));
+      setLastError(friendlyCloudError(e));
     } finally {
       setSyncing(false);
     }
@@ -85,7 +86,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           if (owner && owner !== email) {
             setCloudActive(false);
             engine.current = null;
-            setLastError(`Este dispositivo ya está vinculado a ${owner}. Para usar otra cuenta, exportá un respaldo y restablecé los datos locales.`);
+            setLastError(`Este dispositivo ya está unido a la cuenta ${owner}. Para usar otra cuenta, cerrá sesión y entrá con ${owner}.`);
             return;
           }
           await db.meta.put({ key: 'cloudOwner', value: email });
@@ -146,16 +147,24 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     counts,
     syncNow: runSync,
     signIn: async (email, password) => {
-      if (!cfg) return 'La nube no está configurada.';
-      const client = await getClient(cfg);
-      const { error } = await client.auth.signInWithPassword({ email, password });
-      return error ? error.message : null;
+      if (!cfg) return 'La nube no está activada en esta versión de la app.';
+      try {
+        const client = await getClient(cfg);
+        const { error } = await client.auth.signInWithPassword({ email, password });
+        return error ? friendlyCloudError(error) : null;
+      } catch (e) {
+        return friendlyCloudError(e);
+      }
     },
     signUp: async (email, password) => {
-      if (!cfg) return 'La nube no está configurada.';
-      const client = await getClient(cfg);
-      const { error } = await client.auth.signUp({ email, password });
-      return error ? error.message : null;
+      if (!cfg) return 'La nube no está activada en esta versión de la app.';
+      try {
+        const client = await getClient(cfg);
+        const { error } = await client.auth.signUp({ email, password });
+        return error ? friendlyCloudError(error) : null;
+      } catch (e) {
+        return friendlyCloudError(e);
+      }
     },
     signOut: async () => {
       if (!cfg) return;

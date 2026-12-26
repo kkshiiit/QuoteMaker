@@ -201,7 +201,7 @@ describe('WhatsApp sin filtraciones', () => {
     const doc = buildPublicQuoteDocument(poisoned(quote()), settings());
     const msg = buildWhatsAppMessage(doc);
     expect(msg.text).toContain('P-00042');
-    expect(msg.text).toContain('Hola Lucía');
+    expect(msg.text).toContain('¡Hola, Lucía!');
     expect(msg.text).toMatch(/\*Total: \$\s?570\.650,00\*/);
     expect(msg.text).toContain('Envío');
     expectClean(msg.text, 'mensaje de WhatsApp');

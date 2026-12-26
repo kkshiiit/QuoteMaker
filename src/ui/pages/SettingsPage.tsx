@@ -4,6 +4,8 @@ import { D } from '../../domain/money';
 import { ROUNDING_LABELS, type RoundingRule } from '../../domain/pricing';
 import type { BusinessSettings } from '../../domain/types';
 import { Icon } from '../components/Icon';
+import { SkinPicker } from '../components/QuickTheme';
+import { Link } from 'react-router-dom';
 import { normalizeSocial, SOCIAL_LABELS, SOCIAL_ORDER } from '../../privacy/social';
 import { Check, DecimalField, ErrorSummary, InternalLabel, PageHeader, SelectField, TextField, useToast } from '../components/ui';
 
@@ -47,6 +49,13 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title="Ajustes" subtitle="Datos de tu negocio y valores por defecto." />
+      <section className="card" aria-labelledby="aj-tema" style={{ marginBottom: 16 }}>
+        <h2 id="aj-tema">Tema de la app</h2>
+        <p className="small muted" style={{ marginTop: -4, marginBottom: 12 }}>
+          Se aplica al instante. El modo claro u oscuro y más colores están en <Link to="/personalizacion">Personalización</Link>.
+        </p>
+        <SkinPicker />
+      </section>
       <ErrorSummary errors={errors} />
       <form
         className="stack"

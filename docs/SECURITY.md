@@ -32,7 +32,7 @@
 
 - Lo que se comparte de un producto sale de `buildPublicProduct` (`src/privacy/publicProduct.ts`, armado en Rust), una **allowlist**: nombre, descripción, unidad, precio de venta (opcional), nombre del negocio y links a redes (opcional). `assertPublicProduct` rechaza cualquier clave extra. Pruebas en `tests/unit/sales-share.test.ts` y e2e verifican que costo, margen, proveedor, SKU y notas no aparecen.
 - Los links a Instagram, Facebook y TikTok se normalizan y **sólo** se aceptan dominios de cada red (`src/privacy/social.ts`).
-- Las fotos se re-codifican en el dispositivo (WebP, máx. 1280 px), lo que descarta metadatos EXIF (ubicación, cámara). Los videos se comparten tal cual: si tienen metadatos de ubicación, los conserva el archivo original.
+- Las fotos se re-codifican en el dispositivo (WebP, máx. 1280 px), lo que descarta metadatos EXIF (ubicación, cámara). Lo mismo con las fotos de **comprobantes de compra** (máx. 1600 px, `attachmentFromFile` en `src/platform/image.ts`); los comprobantes en PDF se guardan tal cual. Los videos se comparten tal cual: si tienen metadatos de ubicación, los conserva el archivo original.
 - Videos: tabla local `productVideos`, no se sincronizan ni se incluyen en el respaldo.
 - Chediek Home nunca publica por su cuenta: abre el menú del sistema y la persona elige la app y confirma.
 

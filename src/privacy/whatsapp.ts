@@ -19,16 +19,19 @@ export function buildWhatsAppMessage(doc: PublicQuoteDocument): WhatsAppQuoteMes
   const m = (v: string) => formatMoney(v, doc.currency, doc.locale);
   const firstName = doc.customer.name.trim().split(/\s+/)[0] ?? '';
   const out: string[] = [];
-  out.push(`Hola${firstName ? ` ${firstName}` : ''}! Te comparto el presupuesto *${doc.number}*${doc.business.name ? ` de ${doc.business.name}` : ''}:`);
-  out.push('');
+  out.push(`¡Hola${firstName ? `, ${firstName}` : ''}! Te comparto el presupuesto *${doc.number}*${doc.business.name ? ` de ${doc.business.name}` : ''}:`);
+  // Cada ítem en dos renglones y con un renglón vacío antes (docs/LEYES-DOCUMENTOS.md): sin viñetas ni rayas
+  // largas, que en algunos Android salen como cuadraditos.
   for (const l of doc.lines) {
-    const disc = l.discountPct && l.discountPct !== '0' ? ` (−${formatNumber(l.discountPct, 2, doc.locale)} %)` : '';
-    out.push(`• ${formatNumber(l.quantity, 3, doc.locale)}${l.unit ? ` ${l.unit}` : ''} × ${l.description} — ${m(l.lineTotal)}${disc}`);
+    const disc = l.discountPct && l.discountPct !== '0' ? ` (${formatNumber(l.discountPct, 2, doc.locale)} % de descuento)` : '';
+    out.push('');
+    out.push(`${formatNumber(l.quantity, 3, doc.locale)}${l.unit ? ` ${l.unit}` : ''} × ${l.description}`);
+    out.push(`${m(l.lineTotal)}${disc}`);
   }
   out.push('');
   const t = doc.totals;
   if (t.globalDiscount !== '0.00' || t.tax !== '0.00' || t.shipping !== '0.00') out.push(`Subtotal: ${m(t.subtotal)}`);
-  if (t.globalDiscount !== '0.00') out.push(`Descuento: −${m(t.globalDiscount)}`);
+  if (t.globalDiscount !== '0.00') out.push(`Descuento: -${m(t.globalDiscount)}`);
   if (t.tax !== '0.00') out.push(`${t.taxLabel} (${formatNumber(t.taxPct, 2, doc.locale)} %): ${m(t.tax)}`);
   if (t.shipping !== '0.00') out.push(`Envío: ${m(t.shipping)}`);
   out.push(`*Total: ${m(t.total)}*`);

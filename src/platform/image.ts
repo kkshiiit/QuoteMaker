@@ -27,6 +27,40 @@ export function readFileAsDataUrl(file: File, maxBytes: number): Promise<string>
   });
 }
 
+/** Tope de un comprobante adjunto (se guarda dentro del registro de la compra). */
+export const MAX_ATTACHMENT_BYTES = 900 * 1024;
+
+/**
+ * Nombre del comprobante después de re-codificarlo: misma base, extensión según el formato final.
+ * «ticket.HEIC» + image/webp → «ticket.webp».
+ */
+export function attachmentName(original: string, mime: string): string {
+  const base = (original || 'comprobante').replace(/\.[^./\\]{1,5}$/, '') || 'comprobante';
+  const ext = mime === 'image/webp' ? 'webp' : mime === 'image/jpeg' ? 'jpg' : mime === 'application/pdf' ? 'pdf' : '';
+  return ext ? `${base}.${ext}` : original || 'comprobante';
+}
+
+/** Bytes aproximados de una data URL en base64. */
+export function dataUrlBytes(dataUrl: string): number {
+  const b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+  return Math.floor((b64.length * 3) / 4) - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0);
+}
+
+/**
+ * Comprobante de compra. Las fotos se re-codifican en el dispositivo (hasta 1600 px):
+ * así se descartan los metadatos EXIF (ubicación GPS, modelo del teléfono, fecha) y una
+ * foto de varios MB entra en el tope. Los PDF se guardan tal cual.
+ */
+export async function attachmentFromFile(file: File): Promise<{ name: string; type: string; dataUrl: string }> {
+  if (file.type.startsWith('image/')) {
+    const dataUrl = await resizeImage(file, 1600);
+    if (dataUrlBytes(dataUrl) > MAX_ATTACHMENT_BYTES) throw new Error(`El archivo supera ${Math.round(MAX_ATTACHMENT_BYTES / 1024)} KB.`);
+    const type = dataUrl.slice(5, dataUrl.indexOf(';'));
+    return { name: attachmentName(file.name, type), type, dataUrl };
+  }
+  return { name: file.name, type: file.type, dataUrl: await readFileAsDataUrl(file, MAX_ATTACHMENT_BYTES) };
+}
+
 /** Foto para compartir: hasta 1280 px, WebP (o JPEG si el navegador no codifica WebP). */
 export function resizePhoto(file: File): Promise<string> {
   return resizeImage(file, 1280);

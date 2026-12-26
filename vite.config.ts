@@ -71,7 +71,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,wasm}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,wasm,webp}'],
         // Dependencias opcionales de jsPDF que QuoteMaker no usa (html(), SVG, sanitizado HTML)
         globIgnores: ['**/html2canvas*.js', '**/purify*.js', '**/index.es-*.js'],
         navigateFallback: 'index.html',

@@ -30,7 +30,7 @@ async function seed(page) {
     await start.waitFor({ state: 'detached' });
   }
   await page.getByRole('button', { name: 'Probar con datos de ejemplo' }).click();
-  await page.getByRole('heading', { name: 'Hola, Taller Aurora' }).waitFor({ timeout: 30000 });
+  await page.getByRole('heading', { name: 'Hola, Chediek Home' }).waitFor({ timeout: 30000 });
   await page.getByRole('heading', { name: 'Primeros pasos' }).waitFor({ state: 'detached', timeout: 30000 });
 }
 
@@ -45,31 +45,31 @@ const STEPS = [
   [
     'catalogo-elegir-color',
     async (p) => {
-      await go(p, '/');
-      await p.getByRole('button', { name: /Agregar Almohadón .* al pedido/ }).click();
+      await go(p, '/productos');
+      await p.getByRole('button', { name: /Agregar Toallitas de Mano al pedido/ }).click();
       await p.locator('dialog[open]').waitFor();
-      await p.locator('dialog[open]').getByRole('button', { name: /Agregar Almohadón/ }).first().click();
+      await p.locator('dialog[open]').getByRole('button', { name: /Agregar Toallitas de Mano/ }).first().click();
       await sleep(400);
     },
   ],
   [
     'catalogo-con-pedido',
     async (p) => {
-      await go(p, '/');
-      await p.getByRole('button', { name: 'Agregar Banco largo al pedido' }).click();
-      await p.getByRole('button', { name: 'Sumar una unidad de Banco largo' }).click();
+      await go(p, '/productos');
+      await p.getByRole('button', { name: 'Agregar Fundas de Almohada City Blanco al pedido' }).click();
+      await p.getByRole('button', { name: 'Sumar una unidad de Fundas de Almohada City Blanco' }).click();
       await sleep(400);
     },
   ],
-  ['pedido-desde-catalogo', async (p) => (await go(p, '/'), await clickNav(p, p.getByRole('link', { name: /Ver pedido/ })))],
-  ['producto-detalle', async (p) => (await go(p, '/productos'), await clickNav(p, p.getByRole('link', { name: /Mesa de roble/ }).first()))],
+  ['pedido-desde-catalogo', async (p) => (await go(p, '/productos'), await clickNav(p, p.getByRole('link', { name: /Ver pedido/ })))],
+  ['producto-detalle', async (p) => (await go(p, '/productos'), await clickNav(p, p.getByRole('link', { name: /Sábana Ajustable/ }).first()))],
   ['producto-nuevo', (p) => go(p, '/productos/nuevo')],
   ['compras', (p) => go(p, '/costos/compras')],
   ['compra-detalle', async (p) => (await go(p, '/costos/compras'), await clickNav(p, firstItem(p)))],
   ['gastos', (p) => go(p, '/costos/gastos')],
   ['gasto-detalle', async (p) => (await go(p, '/costos/gastos'), await clickNav(p, firstItem(p)))],
   ['gasto-nuevo', (p) => go(p, '/costos/gastos/nuevo')],
-  ['calculadora', (p) => go(p, '/costos/calculadora')],
+  ['calculadora', (p) => go(p, '/calculadora')],
   ['presupuestos', (p) => go(p, '/presupuestos')],
   ['presupuesto-editor', async (p) => (await go(p, '/presupuestos'), await clickNav(p, firstItem(p)))],
   [
@@ -100,6 +100,9 @@ const STEPS = [
   ['mas', (p) => go(p, '/mas')],
   ['personalizacion', (p) => go(p, '/personalizacion')],
   ['configuracion', (p) => go(p, '/configuracion')],
+  ['tema-shitakoi', async (p) => (await go(p, '/configuracion'), await p.getByRole('radio', { name: /Shitakoi/ }).click(), await sleep(500))],
+  ['inicio-shitakoi', (p) => go(p, '/')],
+  ['tema-chediek', async (p) => (await go(p, '/configuracion'), await p.getByRole('radio', { name: /Chediek Home/ }).click(), await sleep(500))],
   ['respaldo', (p) => go(p, '/respaldo')],
   ['nube', (p) => go(p, '/nube')],
   ['informacion', (p) => go(p, '/informacion')],
@@ -307,6 +310,7 @@ for (const [suffix, opts] of [
       ['96-oscuro-pedidos', '/ventas'],
       ['97-oscuro-presupuestos', '/presupuestos'],
       ['98-oscuro-mas', '/mas'],
+      ['99-oscuro-nube', '/nube'],
     ]) {
       await go(page, hash);
       const issues = await inspect(page);

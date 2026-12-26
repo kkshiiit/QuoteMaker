@@ -61,7 +61,7 @@ test.describe('con datos de ejemplo', () => {
     }
     // Pantallas de detalle reales
     await page.goto('/#/presupuestos');
-    await page.getByRole('link', { name: /Estudio Norte/ }).click();
+    await page.getByRole('link', { name: /María González/ }).click();
     await expect(page.locator('#page-title')).toContainText('Presupuesto');
     await axe(page, 'detalle de presupuesto');
     await noHorizontalScroll(page);
@@ -70,7 +70,7 @@ test.describe('con datos de ejemplo', () => {
     await axe(page, 'documento');
     await noHorizontalScroll(page);
     await page.goto('/#/productos');
-    await page.getByRole('link', { name: /Mesa de roble/ }).click();
+    await page.getByRole('link', { name: /Sábana Ajustable/ }).click();
     await axe(page, 'detalle de producto');
     await noHorizontalScroll(page);
     await page.getByRole('button', { name: 'Compartir' }).click();
@@ -103,7 +103,7 @@ test.describe('con datos de ejemplo', () => {
     await page.goto('/#/personalizacion');
     await page.getByText('Oscuro', { exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    for (const r of ['/', '/productos', '/presupuestos', '/costos/calculadora']) {
+    for (const r of ['/', '/productos', '/presupuestos', '/costos/calculadora', '/gastos', '/ventas/nueva?tipo=pedido']) {
       await page.goto(`/#${r}`);
       await expect(page.locator('#page-title')).toBeVisible();
       await axe(page, `${r} (oscuro)`);
@@ -111,6 +111,27 @@ test.describe('con datos de ejemplo', () => {
     // persiste tras recargar
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('tema Shitakoi (familia) en claro y oscuro: logo QM con sello y contraste AA', async ({ page }) => {
+    await page.goto('/#/configuracion');
+    await page.getByRole('radio', { name: /Shitakoi/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'shitakoi');
+    for (const mode of ['Claro', 'Oscuro']) {
+      await page.goto('/#/personalizacion');
+      await page.getByText(mode, { exact: true }).click();
+      for (const r of ['/', '/productos', '/gastos', '/calculadora', '/configuracion', '/ventas/nueva?tipo=pedido']) {
+        await page.goto(`/#${r}`);
+        await expect(page.locator('#page-title')).toBeAttached();
+        await axe(page, `${r} (Shitakoi, ${mode})`);
+      }
+    }
+    // Volver al diseño de Chediek Home (predeterminado) con el logo CH
+    await page.goto('/#/configuracion');
+    await page.getByRole('radio', { name: /Chediek Home/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'chediek');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'chediek');
   });
 
   test('paleta personalizada: se aplica al instante con contraste ajustado y se puede deshacer', async ({ page }) => {
@@ -133,7 +154,7 @@ test.describe('con datos de ejemplo', () => {
 
   test('modo cliente oculta datos internos en pantalla', async ({ page }) => {
     await page.goto('/#/presupuestos');
-    await page.getByRole('link', { name: /Estudio Norte/ }).click();
+    await page.getByRole('link', { name: /María González/ }).click();
     await expect(page.getByTestId('quote-profit')).toBeVisible();
     await page.getByLabel('Más acciones del presupuesto').click();
     await page.getByRole('button', { name: /Ocultar datos internos/ }).click();
@@ -143,19 +164,19 @@ test.describe('con datos de ejemplo', () => {
 
   test('presupuesto enviado queda congelado aunque cambien los costos', async ({ page }) => {
     await page.goto('/#/presupuestos');
-    await page.getByRole('link', { name: /Estudio Norte/ }).click();
+    await page.getByRole('link', { name: /María González/ }).click();
     const total = await page.getByTestId('quote-total').innerText();
     const profit = await page.getByTestId('quote-profit').innerText();
     // Nueva compra mucho más cara de la mesa
     await page.goto('/#/costos/compras/nueva');
     await page.getByRole('button', { name: 'Agregar artículo' }).click();
-    await page.getByLabel('Producto', { exact: true }).selectOption({ label: 'Mesa de roble 120 cm' });
+    await page.getByLabel('Producto', { exact: true }).selectOption({ label: 'Sábana Ajustable Cásatex' });
     await page.getByLabel('Cantidad').fill('1');
     await page.getByLabel('Precio unit.').fill('999999');
     await page.getByRole('button', { name: 'Guardar compra' }).click();
     await expect(page.getByText('Compra guardada. Costos actualizados.')).toBeVisible();
     await page.goto('/#/presupuestos');
-    await page.getByRole('link', { name: /Estudio Norte/ }).click();
+    await page.getByRole('link', { name: /María González/ }).click();
     await expect(page.getByTestId('quote-total')).toHaveText(total);
     await expect(page.getByTestId('quote-profit')).toHaveText(profit);
   });
@@ -294,13 +315,13 @@ test('recorrido completo sólo con teclado: crear presupuesto y abrir el documen
   await page.keyboard.type('martin');
   await tabTo(/Martín Gómez/);
   await page.keyboard.press('Enter');
-  await expect(page.locator('#page-title')).toContainText('Presupuesto TA-');
+  await expect(page.locator('#page-title')).toContainText('Presupuesto CH-');
   await tabTo(/Agregar producto/);
   await page.keyboard.press('Enter');
-  await page.keyboard.type('Lámpara');
-  await tabTo(/Lámpara de pie/);
+  await page.keyboard.type('Velas');
+  await tabTo(/Velas Aromáticas/);
   await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Descripción comercial')).toHaveValue(/Lámpara de pie/);
+  await expect(page.getByLabel('Descripción comercial')).toHaveValue(/Velas Aromáticas/);
   await tabTo(/^Cant\.$|^1$/, 40).catch(() => {});
   await tabTo(/Guardar borrador/);
   await page.keyboard.press('Enter');
@@ -308,9 +329,9 @@ test('recorrido completo sólo con teclado: crear presupuesto y abrir el documen
   await page.keyboard.press('Shift+Tab');
   await tabTo(/PDF y WhatsApp/);
   await page.keyboard.press('Enter');
-  await expect(page.locator('#page-title')).toContainText('Documento TA-');
+  await expect(page.locator('#page-title')).toContainText('Documento CH-');
   await expect(page.getByRole('article')).toContainText('Martín Gómez');
-  await expect(page.getByRole('article')).toContainText('Lámpara de pie');
+  await expect(page.getByRole('article')).toContainText('Velas Aromáticas');
 });
 
 
@@ -345,7 +366,7 @@ test('seguridad: la Content-Security-Policy está activa y no bloquea ninguna fu
   }
   // PDF real (jsPDF cargado bajo demanda) y apertura de WhatsApp
   await page.goto('/#/presupuestos');
-  await page.getByRole('link', { name: /Estudio Norte/ }).click();
+  await page.getByRole('link', { name: /María González/ }).click();
   await page.getByRole('button', { name: 'PDF y WhatsApp' }).click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar PDF' }).click()]);
   expect(download.suggestedFilename()).toMatch(/\.pdf$/);
@@ -379,11 +400,11 @@ test.describe('núcleo de cálculo lento (WebAssembly)', () => {
       await route.continue();
     });
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Hola, Taller Aurora' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Hola, Chediek Home' })).toBeVisible();
     await expect(page.locator('[aria-busy="true"]').first()).toBeVisible();
     release();
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 20_000 });
-    await expect(page.getByText(/\$\s?[\d.]+,\d{2}/).first()).toBeVisible();
+    await expect(page.getByText(/\$\d[\d.]*(,\d{2})?/).first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

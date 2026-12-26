@@ -1,7 +1,7 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import type { Preferences } from '../../domain/types';
 import { Icon } from '../components/Icon';
-import { THEME_MODES } from '../components/QuickTheme';
+import { SkinPicker, THEME_MODES } from '../components/QuickTheme';
 import { PageHeader } from '../components/ui';
 import { usePrefs } from '../hooks';
 import { contrastRatio, findPalette, hexToRgb, PALETTE_GROUP_LABELS, PALETTES, resolveTheme, type PaletteGroup, type ResolvedTheme } from '../theme/theme';
@@ -59,6 +59,10 @@ export default function Personalize() {
         {said}
       </p>
       <div className="stack">
+        <section className="card" aria-labelledby="p-skin">
+          <h2 id="p-skin">Tema de la app</h2>
+          <SkinPicker />
+        </section>
         <section className="card" aria-labelledby="p-mode">
           <h2 id="p-mode">Modo</h2>
           <fieldset>

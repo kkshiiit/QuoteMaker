@@ -25,7 +25,7 @@ test('ventas: presencial y online, historial con totales por canal y por cliente
   // Venta presencial en el local, consumidor final
   await page.getByRole('link', { name: 'Registrar venta' }).click();
   await expect(page.locator('#page-title')).toHaveText('Registrar venta');
-  await addProductToSale(page, 'Lámpara de pie');
+  await addProductToSale(page, 'Velas Aromáticas');
   await page.getByLabel('Cant.').fill('2');
   await page.getByRole('button', { name: 'Registrar venta' }).click();
   await expect(page.locator('#page-title')).toHaveText('Venta V-00006');
@@ -35,10 +35,10 @@ test('ventas: presencial y online, historial con totales por canal y por cliente
   await page.goto('/#/ventas/nueva');
   await page.getByText('Online', { exact: true }).click();
   await page.getByLabel('Plataforma').selectOption('Facebook');
-  await page.getByRole('button', { name: 'Elegir cliente' }).click();
+  await page.getByRole('button', { name: /^Cliente:/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: /Café Las Palmas/ }).click();
   await expect(page.getByLabel('Nombre del cliente')).toHaveValue('Café Las Palmas');
-  await addProductToSale(page, 'Almohadón');
+  await addProductToSale(page, 'Toallitas de Mano');
   await page.getByLabel('Cant.').fill('3');
   await page.getByRole('button', { name: 'Registrar venta' }).click();
   await expect(page.locator('#page-title')).toHaveText('Venta V-00007');
@@ -70,31 +70,31 @@ test('ventas: presencial y online, historial con totales por canal y por cliente
 test('presupuesto aceptado → registrar venta con los mismos ítems', async ({ page }) => {
   await loadDemo(page);
   await page.goto('/#/presupuestos');
-  await page.getByRole('link', { name: /Estudio Norte/ }).click();
+  await page.getByRole('link', { name: /María González/ }).click();
   const total = await page.getByTestId('quote-total').innerText();
   await page.getByRole('link', { name: 'Registrar venta' }).click();
-  await expect(page.getByLabel('Nombre del cliente')).toHaveValue('Estudio Norte Arquitectura');
+  await expect(page.getByLabel('Nombre del cliente')).toHaveValue('María González');
   await expect(page.getByTestId('sale-total')).toHaveText(total);
   // Un presupuesto aceptado se convierte en pedido confirmado (por entregar, con seña opcional)
   await expect(page.locator('#page-title')).toHaveText('Nuevo pedido');
-  await page.getByRole('button', { name: 'Guardar pedido' }).click();
+  await page.getByRole('button', { name: 'Generar pedido' }).click();
   await expect(page.locator('#page-title')).toHaveText(/Pedido V-\d+/);
   await page.goto('/#/presupuestos');
-  await page.getByRole('link', { name: /Estudio Norte/ }).click();
+  await page.getByRole('link', { name: /María González/ }).click();
   await expect(page.getByRole('link', { name: /Venta V-\d+/ })).toBeVisible();
 });
 
 test('compartir producto: fotos, descripción, precio y links a redes; sin datos internos', async ({ page }) => {
   await loadDemo(page);
   await page.goto('/#/productos');
-  await page.getByRole('link', { name: /Mesa de roble/ }).click();
-  await expect(page.locator('#page-title')).toHaveText('Mesa de roble 120 cm');
+  await page.getByRole('link', { name: /Envoltorio para regalo/ }).click();
+  await expect(page.locator('#page-title')).toHaveText('Envoltorio para regalo');
 
   // Subir una foto (se optimiza en el dispositivo) y guardar
   await page.locator('input[type=file][accept="image/*"]').setInputFiles({ name: 'mesa.png', mimeType: 'image/png', buffer: PNG });
-  await expect(page.getByRole('img', { name: /Foto 1 de Mesa de roble/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Foto 1 de Envoltorio/ })).toBeVisible();
   await expect(page.getByText('Portada')).toBeVisible();
-  await page.getByRole('button', { name: 'Guardar producto' }).click();
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(page.getByText('Producto guardado')).toBeVisible();
 
   await page.getByRole('button', { name: 'Compartir' }).click();
@@ -103,20 +103,20 @@ test('compartir producto: fotos, descripción, precio y links a redes; sin datos
   // Por defecto se incluye todo
   for (const label of [/^Fotos \(1\)/, /^Videos/, /^Precio/, /^Links a mis redes/]) await expect(dialog.getByLabel(label)).toBeChecked();
   const text = (await dialog.getByLabel('Texto (podés editarlo)').inputValue()).replace(/\u00a0/g, ' ');
-  expect(text.split('\n')[0]).toBe('*Mesa de roble 120 cm*');
-  expect(text).toContain('Roble macizo, terminación aceite natural');
+  expect(text.split('\n')[0]).toBe('*Envoltorio para regalo*');
+  expect(text).toContain('Caja, papel y moño');
   expect(text).toMatch(/Precio: \$ [\d.]+,\d\d/);
-  expect(text).toContain('Instagram: https://instagram.com/taller.aurora.ejemplo');
-  expect(text).toContain('Facebook: https://facebook.com/taller.aurora.ejemplo');
-  expect(text).toContain('TikTok: https://tiktok.com/@taller.aurora.ejemplo');
+  expect(text).toContain('Instagram: https://instagram.com/chediek.home.ejemplo');
+  expect(text).toContain('Facebook: https://facebook.com/chediek.home.ejemplo');
+  expect(text).toContain('TikTok: https://tiktok.com/@chediek.home.ejemplo');
   for (const f of INTERNAL) expect(text.toLowerCase()).not.toContain(f.toLowerCase());
-  await expect(dialog.getByRole('img', { name: /Foto de Mesa de roble/ })).toBeVisible();
+  await expect(dialog.getByRole('img', { name: /Foto de Envoltorio/ })).toBeVisible();
 
   // Opciones: sin precio y sin redes
   await dialog.getByLabel(/^Precio/).uncheck();
   await dialog.getByLabel(/^Links a mis redes/).uncheck();
   await expect(dialog.getByLabel('Texto (podés editarlo)')).not.toHaveValue(/Precio|Seguinos|instagram\.com/);
-  await expect(dialog.getByLabel('Texto (podés editarlo)')).toHaveValue(/Mesa de roble 120 cm/);
+  await expect(dialog.getByLabel('Texto (podés editarlo)')).toHaveValue(/Envoltorio para regalo/);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 });
@@ -124,12 +124,12 @@ test('compartir producto: fotos, descripción, precio y links a redes; sin datos
 test('presupuesto: links a redes opcionales en WhatsApp y PDF', async ({ page }) => {
   await loadDemo(page);
   await page.goto('/#/presupuestos');
-  await page.getByRole('link', { name: /Estudio Norte/ }).click();
+  await page.getByRole('link', { name: /María González/ }).click();
   await page.getByRole('button', { name: 'PDF y WhatsApp' }).click();
   const box = page.getByLabel('Incluir links a mis redes (Instagram, Facebook, TikTok)');
   await expect(box).toBeChecked();
-  await expect(page.getByLabel('Texto (editable)')).toHaveValue(/Facebook: https:\/\/facebook\.com\/taller\.aurora\.ejemplo/);
-  await expect(page.getByRole('article')).toContainText('Facebook: facebook.com/taller.aurora.ejemplo');
+  await expect(page.getByLabel('Texto (editable)')).toHaveValue(/Facebook: https:\/\/facebook\.com\/chediek\.home\.ejemplo/);
+  await expect(page.getByRole('article')).toContainText('Facebook: facebook.com/chediek.home.ejemplo');
   await box.uncheck();
   await expect(page.getByLabel('Texto (editable)')).not.toHaveValue(/Seguinos/);
   await expect(page.getByRole('article')).not.toContainText('Facebook:');
@@ -159,7 +159,7 @@ test('personalización: tocar una paleta la aplica al instante a toda la app, en
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-pastel', 'true');
   // Volver a la paleta de la casa y deshacer
-  await page.getByRole('tab', { name: 'QuoteMaker' }).click();
+  await page.getByRole('tab', { name: 'De la casa' }).click();
   await page.getByText('Rosé', { exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-pastel', 'false');
   await page.getByRole('button', { name: 'Deshacer' }).click();

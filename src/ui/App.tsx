@@ -64,6 +64,13 @@ const About = page(() => import('./pages/About'));
 const Stock = page(() => import('./pages/Stock'));
 const ExpensesPanel = page(() => import('./pages/ExpensesPanel'));
 const ShippingPage = page(() => import('./pages/ShippingPage'));
+const CalculatorPage = page(() => import('./pages/CalculatorPage'));
+
+/** La calculadora tiene su propia pantalla (pestaña «Calc.»); la dirección vieja sigue andando. */
+function ToCalculator() {
+  const loc = useLocation();
+  return <Navigate to={`/calculadora${loc.search}`} replace />;
+}
 
 function ThemeApplier() {
   const [prefs] = usePrefs();
@@ -83,17 +90,33 @@ function ThemeApplier() {
 const PRIMARY: Array<{ to: string; label: string; icon: IconName; end?: boolean }> = [
   { to: '/', label: 'Inicio', icon: 'home', end: true },
   { to: '/productos', label: 'Productos', icon: 'box' },
-  { to: '/ventas', label: 'Pedidos', icon: 'receipt' },
+  { to: '/ventas', label: 'Pedidos', icon: 'clipboard' },
   { to: '/clientes', label: 'Clientes', icon: 'users' },
 ];
 
-/** Barra inferior (móvil): sólo los 4 destinos más usados. El resto está en el menú ☰. */
-const BOTTOM = PRIMARY;
+/**
+ * Barra inferior (móvil), como el diseño de referencia: Inicio, Productos, Pedidos, Clientes,
+ * Gastos y Calculadora. El resto está en el menú ☰.
+ */
+const BOTTOM: Array<{ to: string; label: string; aria?: string; icon: IconName; end?: boolean }> = [
+  ...PRIMARY,
+  { to: '/gastos', label: 'Gastos', aria: 'Panel de gastos', icon: 'coins' },
+  { to: '/calculadora', label: 'Calc.', aria: 'Calc. · Calculadora de precios', icon: 'calculator' },
+];
+
+/** Pantallas de detalle: arriba van «volver» y las acciones de la ficha (como el diseño). */
+function detailBack(path: string): string | null {
+  if (/^\/productos\/(?!nuevo$)[^/]+$/.test(path)) return '/productos';
+  if (/^\/ventas\/(?!nueva$)[^/]+$/.test(path)) return '/ventas';
+  return null;
+}
+/** Pantallas sin barra inferior: la ficha de producto tiene su propio botón ancho abajo. */
+const noBottomNav = (path: string) => /^\/productos\/(?!nuevo$)[^/]+$/.test(path);
 
 /** Herramientas del día a día (menú lateral). */
 const TOOLS: Array<{ to: string; label: string; icon: IconName }> = [
   { to: '/gastos', label: 'Panel de gastos', icon: 'wallet' },
-  { to: '/costos/calculadora', label: 'Calculadora de precios', icon: 'calculator' },
+  { to: '/calculadora', label: 'Calculadora de precios', icon: 'calculator' },
   { to: '/presupuestos', label: 'Presupuestos', icon: 'file' },
   { to: '/stock', label: 'Stock', icon: 'layers' },
   { to: '/envios', label: 'Envíos', icon: 'route' },
@@ -143,7 +166,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
         <div className="drawer-body">
           <div className="row-between">
             <span className="brand">
-              <Wordmark size={28} />
+              <Wordmark size={46} />
             </span>
             <button className="btn btn-icon btn-ghost" aria-label="Cerrar menú" onClick={onClose}>
               <Icon name="x" />
@@ -271,14 +294,16 @@ function TopActions() {
 function Shell({ children }: { children: ReactNode }) {
   const loc = useLocation();
   const [menu, setMenu] = useState(false);
+  const back = detailBack(loc.pathname);
+  const hideNav = noBottomNav(loc.pathname);
   return (
-    <div className="app">
+    <div className={`app ${hideNav ? 'no-bottom-nav' : ''}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
         Saltar al contenido
       </a>
       <nav className="sidebar" aria-label="Navegación principal">
         <Link to="/" className="brand sidebar-brand">
-          <Wordmark size={40} />
+          <Wordmark size={58} />
         </Link>
         {PRIMARY.map((l) => (
           <NavLink key={l.to} to={l.to} end={l.end}>
@@ -316,14 +341,20 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
       </nav>
       <header className="topbar">
-        <button type="button" className="btn btn-icon btn-ghost topbar-menu" aria-label="Menú" aria-haspopup="dialog" onClick={() => setMenu(true)}>
-          <Icon name="menu" />
-          <SyncDot />
-        </button>
+        {back ? (
+          <Link to={back} className="btn btn-icon topbar-back" aria-label="Volver">
+            <Icon name="back" />
+          </Link>
+        ) : (
+          <button type="button" className="btn btn-icon btn-ghost topbar-menu" aria-label="Menú" aria-haspopup="dialog" onClick={() => setMenu(true)}>
+            <Icon name="menu" />
+            <SyncDot />
+          </button>
+        )}
         <Link to="/" className="topbar-brand">
-          <Wordmark size={36} />
+          <Wordmark size={60} />
         </Link>
-        <TopActions />
+        {back ? <div id="topbar-slot" className="topbar-actions" /> : <TopActions />}
       </header>
       <main id="main" className="main" tabIndex={-1}>
         <UpdateBanner />
@@ -331,16 +362,18 @@ function Shell({ children }: { children: ReactNode }) {
           {children}
         </div>
       </main>
-      <nav className="bottom-nav" aria-label="Navegación principal">
-        {BOTTOM.map((l) => (
-          <NavLink key={l.to} to={l.to} end={l.end}>
-            <span className="nav-pill">
-              <Icon name={l.icon} />
-            </span>
-            {l.label}
-          </NavLink>
-        ))}
-      </nav>
+      {!hideNav && (
+        <nav className="bottom-nav bottom-nav-6" aria-label="Navegación principal">
+          {BOTTOM.map((l) => (
+            <NavLink key={l.to} to={l.to} end={l.end} aria-label={l.aria}>
+              <span className="nav-pill">
+                <Icon name={l.icon} />
+              </span>
+              <span aria-hidden={l.aria ? true : undefined}>{l.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      )}
       <Drawer open={menu} onClose={() => setMenu(false)} />
     </div>
   );
@@ -369,7 +402,9 @@ export function App() {
                 <Route path="/productos" element={<Products />} />
                 <Route path="/productos/:id" element={<ProductDetail />} />
                 <Route path="/costos" element={<Navigate to="/costos/compras" replace />} />
+                <Route path="/costos/calculadora" element={<ToCalculator />} />
                 <Route path="/costos/:tab" element={<Costs />} />
+                <Route path="/calculadora" element={<CalculatorPage />} />
                 <Route path="/costos/compras/:id" element={<PurchaseEdit />} />
                 <Route path="/costos/gastos/:id" element={<ExpenseEdit />} />
                 <Route path="/presupuestos" element={<Quotes />} />

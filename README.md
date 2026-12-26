@@ -99,7 +99,7 @@ Más detalle en [docs/INSTALLATION.md](docs/INSTALLATION.md).
 - Los PDF y mensajes de WhatsApp salen de un modelo público con lista cerrada de campos: las pruebas automáticas leen el texto y los metadatos del PDF y fallan si aparece cualquier dato interno.
 - Sin publicidad ni estadísticas de uso.
 
-Más en [docs/SECURITY.md](docs/SECURITY.md).
+Más en [docs/SECURITY.md](docs/SECURITY.md) y la [política de privacidad](docs/PRIVACIDAD.md).
 
 ## Qué no hace
 

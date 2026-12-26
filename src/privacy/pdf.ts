@@ -29,6 +29,87 @@ export interface PdfOptions {
   accent?: string; // hex
 }
 
+type RGB = [number, number, number];
+
+/** Insignia de la casa (mismo dibujo en el presupuesto y en el recibo). */
+export function drawBadge(pdf: JsPDFType, x: number, y: number, accent: RGB): void {
+  pdf.setFillColor(...accent);
+  pdf.roundedRect(x, y, 12, 12, 3, 3, 'F');
+  pdf.setDrawColor(255, 255, 255);
+  pdf.setLineWidth(0.9);
+  pdf.setLineCap('round');
+  pdf.setLineJoin('round');
+  pdf.line(x + 2.8, y + 5.6, x + 6, y + 2.9); // techo izq.
+  pdf.line(x + 6, y + 2.9, x + 9.2, y + 5.6); // techo der.
+  pdf.line(x + 3.4, y + 5.2, x + 3.4, y + 9.6); // pared izq.
+  pdf.line(x + 8.6, y + 5.2, x + 8.6, y + 9.6); // pared der.
+  pdf.line(x + 3.4, y + 9.6, x + 8.6, y + 9.6); // piso
+  pdf.line(x + 5.1, y + 9.6, x + 5.1, y + 7.4); // puerta
+  pdf.line(x + 6.9, y + 9.6, x + 6.9, y + 7.4);
+  pdf.line(x + 5.1, y + 7.4, x + 6.9, y + 7.4);
+}
+
+/**
+ * Bloque de totales (docs/LEYES-DOCUMENTOS.md): renglones comunes, un total en negrita con línea
+ * arriba y UN solo destacado lleno (lo que el cliente tiene que pagar). Deja aire para que nada se pise.
+ */
+export type TotalRow = [label: string, value: string, kind?: 'total' | 'hi'];
+export function drawTotals(pdf: JsPDFType, rows: TotalRow[], x0: number, W: number, M: number, y: number, accent: RGB, ink: RGB, muted: RGB): number {
+  for (const [label, value, kind] of rows) {
+    if (kind === 'hi') {
+      y += 2.5;
+      pdf.setFillColor(...accent);
+      pdf.roundedRect(x0, y - 5.6, W - M - x0, 9, 1.5, 1.5, 'F');
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(11);
+      pdf.text(pdfSafe(label), x0 + 4, y + 0.4);
+      pdf.text(value, W - M - 3, y + 0.4, { align: 'right' });
+      y += 10.5;
+    } else if (kind === 'total') {
+      y += 1.5;
+      pdf.setDrawColor(...ink);
+      pdf.setLineWidth(0.3);
+      pdf.line(x0, y - 4.4, W - M, y - 4.4);
+      pdf.setTextColor(...ink);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(10);
+      pdf.text(pdfSafe(label), x0 + 4, y);
+      pdf.text(value, W - M - 3, y, { align: 'right' });
+      y += 6.5;
+    } else {
+      pdf.setTextColor(...muted);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(9);
+      pdf.text(pdfSafe(label), x0 + 4, y);
+      pdf.setTextColor(...ink);
+      pdf.text(value, W - M - 3, y, { align: 'right' });
+      y += 5.5;
+    }
+  }
+  pdf.setFont('helvetica', 'normal');
+  return y;
+}
+
+/** Pie de cada página: el negocio y el número, la app chiquita y «Página X de N». */
+export function drawFooter(pdf: JsPDFType, left: string, W: number, M: number, muted: RGB): void {
+  const pages = pdf.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    pdf.setPage(i);
+    pdf.setDrawColor(230, 230, 232);
+    pdf.setLineWidth(0.2);
+    pdf.line(M, 297 - 14, W - M, 297 - 14);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(7.5);
+    pdf.setTextColor(...muted);
+    pdf.text(pdfSafe(`${left} · Hecho con QuoteMaker, una app de Shitakoi`), M, 297 - 10);
+    pdf.text(`Página ${i} de ${pages}`, W - M, 297 - 10, { align: 'right' });
+  }
+}
+
+/** «5 %» con el espacio argentino antes del signo. */
+export const pct = (v: string, locale: string) => pdfSafe(`${formatNumber(v, 2, locale)} %`);
+
 export function hexToRgb(hex: string): [number, number, number] {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return [20, 83, 45];
@@ -52,28 +133,16 @@ export async function generateQuotePdf(doc: PublicQuoteDocument, opts: PdfOption
     title: pdfSafe(`Presupuesto ${doc.number}`),
     subject: 'Presupuesto comercial',
     author: pdfSafe(doc.business.name),
-    creator: 'QuoteMaker',
-    keywords: '',
+    keywords: 'presupuesto',
+    creator: 'QuoteMaker (Shitakoi)',
   });
+  pdf.setLanguage('es-AR');
 
   // --- Encabezado ---
   pdf.setFillColor(...accent);
   pdf.rect(0, 0, W, 4, 'F');
   // Marca: insignia con una casa de líneas simples (sin imágenes externas)
-  pdf.setFillColor(...accent);
-  pdf.roundedRect(M, y + 2, 12, 12, 3, 3, 'F');
-  pdf.setDrawColor(255, 255, 255);
-  pdf.setLineWidth(0.9);
-  pdf.setLineCap('round');
-  pdf.setLineJoin('round');
-  pdf.line(M + 2.8, y + 7.6, M + 6, y + 4.9); // techo izq.
-  pdf.line(M + 6, y + 4.9, M + 9.2, y + 7.6); // techo der.
-  pdf.line(M + 3.4, y + 7.2, M + 3.4, y + 11.6); // pared izq.
-  pdf.line(M + 8.6, y + 7.2, M + 8.6, y + 11.6); // pared der.
-  pdf.line(M + 3.4, y + 11.6, M + 8.6, y + 11.6); // piso
-  pdf.line(M + 5.1, y + 11.6, M + 5.1, y + 9.4); // puerta
-  pdf.line(M + 6.9, y + 11.6, M + 6.9, y + 9.4);
-  pdf.line(M + 5.1, y + 9.4, M + 6.9, y + 9.4);
+  drawBadge(pdf, M, y + 2, accent);
 
   pdf.setTextColor(...ink);
   pdf.setFont('helvetica', 'bold');
@@ -164,7 +233,7 @@ export async function generateQuotePdf(doc: PublicQuoteDocument, opts: PdfOption
     const qty = `${formatNumber(line.quantity, 3, doc.locale)}${line.unit ? ` ${line.unit}` : ''}`;
     pdf.text(pdfSafe(qty), cols.qty, y, { align: 'right' });
     pdf.text(money(line.unitPrice), cols.price, y, { align: 'right' });
-    pdf.text(line.discountPct && line.discountPct !== '0' ? pdfSafe(`${formatNumber(line.discountPct, 2, doc.locale)}%`) : '-', cols.disc, y, { align: 'right' });
+    pdf.text(line.discountPct && line.discountPct !== '0' ? pct(line.discountPct, doc.locale) : '-', cols.disc, y, { align: 'right' });
     pdf.text(money(line.lineTotal), cols.total - 2, y, { align: 'right' });
     y += h - 3;
     pdf.setDrawColor(236, 236, 238);
@@ -174,40 +243,29 @@ export async function generateQuotePdf(doc: PublicQuoteDocument, opts: PdfOption
 
   // --- Totales ---
   const t = doc.totals;
-  const rows: Array<[string, string, boolean?]> = [['Subtotal', money(t.subtotal)]];
-  if (t.globalDiscount !== '0.00') rows.push([`Descuento (${formatNumber(t.globalDiscountPct, 2, doc.locale)}%)`, `- ${money(t.globalDiscount)}`]);
-  if (t.tax !== '0.00') rows.push([`${t.taxLabel} (${formatNumber(t.taxPct, 2, doc.locale)}%)`, money(t.tax)]);
+  const rows: TotalRow[] = [['Subtotal', money(t.subtotal)]];
+  if (t.globalDiscount !== '0.00') rows.push([`Descuento (${pct(t.globalDiscountPct, doc.locale)})`, `- ${money(t.globalDiscount)}`]);
+  if (t.tax !== '0.00') rows.push([`${t.taxLabel} (${pct(t.taxPct, doc.locale)})`, money(t.tax)]);
   if (t.shipping !== '0.00') rows.push(['Envío', money(t.shipping)]);
-  rows.push(['TOTAL', money(t.total), true]);
-  if (y + rows.length * 6 + 8 > pageBottom) {
+  rows.push(['TOTAL', money(t.total), 'hi']);
+  if (y + rows.length * 6 + 12 > pageBottom) {
     pdf.addPage();
     y = M + 6;
   }
   y += 2;
-  for (const [label, value, strong] of rows) {
-    if (strong) {
-      pdf.setFillColor(...accent);
-      pdf.roundedRect(118, y - 5, W - M - 118, 9, 1.5, 1.5, 'F');
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFont('helvetica', 'bold');
-      pdf.setFontSize(11);
-      pdf.text(label, 122, y + 0.8);
-      pdf.text(value, W - M - 3, y + 0.8, { align: 'right' });
-      y += 10;
-    } else {
-      pdf.setTextColor(...muted);
-      pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(9);
-      pdf.text(pdfSafe(label), 122, y);
-      pdf.setTextColor(...ink);
-      pdf.text(value, W - M - 3, y, { align: 'right' });
-      y += 5.5;
-    }
-  }
+  y = drawTotals(pdf, rows, 118, W, M, y, accent, ink, muted);
 
-  // --- Condiciones y notas ---
+  // --- Condiciones y notas: van juntas si entran (no queda una sola en la última hoja) ---
+  pdf.setFontSize(9);
+  const blockH = (body: string) => (body.trim() ? 8.5 + (pdf.splitTextToSize(pdfSafe(body), W - 2 * M) as string[]).length * 4 : 0);
+  const both = blockH(doc.conditions) + blockH(doc.notes);
+  if (both && y + both > pageBottom && both < pageBottom - M) {
+    pdf.addPage();
+    y = M + 6;
+  }
   const block = (title: string, body: string) => {
     if (!body.trim()) return;
+    pdf.setFontSize(9);
     const lines = pdf.splitTextToSize(pdfSafe(body), W - 2 * M) as string[];
     if (y + 8 + lines.length * 4 > pageBottom) {
       pdf.addPage();
@@ -229,14 +287,7 @@ export async function generateQuotePdf(doc: PublicQuoteDocument, opts: PdfOption
   block('NOTAS', doc.notes);
 
   // --- Pie ---
-  const pages = pdf.getNumberOfPages();
-  for (let i = 1; i <= pages; i++) {
-    pdf.setPage(i);
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(...muted);
-    pdf.text(pdfSafe(`${doc.business.name} · Presupuesto ${doc.number}`), M, 297 - 10);
-    pdf.text(`Página ${i} de ${pages}`, W - M, 297 - 10, { align: 'right' });
-  }
+  drawFooter(pdf, `${doc.business.name} · Presupuesto ${doc.number}`, W, M, muted);
 
   const bytes = new Uint8Array(pdf.output('arraybuffer'));
   return { bytes, fileName: publicFileName(doc) };

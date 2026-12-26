@@ -3,7 +3,7 @@
  * puntos, nombre, descripción, precio, stock, colores con nombre, talles en cápsulas y
  * gestión rápida de inventario (− / + y «Ingresar stock»).
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { addStockMove, adjustStockTo } from '../../data/services';
 import { D, type Dec } from '../../domain/money';
 import { productStock, stockKey, variantLabel } from '../../domain/stock';
@@ -14,7 +14,7 @@ import { productPhotos } from './ShareProduct';
 import { Swatch } from './StockPanel';
 import { InternalLabel, useToast } from './ui';
 
-export function ProductHero({ product, price, suggested, hideInternal }: { product: Product; price: Dec | null; suggested: Dec | null; hideInternal: boolean }) {
+export function ProductHero({ product, price, suggested, hideInternal, header }: { product: Product; price: Dec | null; suggested: Dec | null; hideInternal: boolean; header?: ReactNode }) {
   const money = useMoney();
   const toast = useToast();
   const balances = useStockBalances(product.id);
@@ -67,6 +67,7 @@ export function ProductHero({ product, price, suggested, hideInternal }: { produ
           </div>
         )}
       </div>
+      {header}
       {product.description && <p className="muted hero-desc">{product.description}</p>}
       <div className="hero-row">
         <span className="hero-price num">{price ? money(price) : 'Sin precio'}</span>
@@ -178,7 +179,7 @@ export function ProductHero({ product, price, suggested, hideInternal }: { produ
           <Icon name="tag" />
           <div className="grow">
             <strong className="hero-price-sm">Precio sugerido: {money(suggested)}</strong>
-            <div className="small muted">Basado en el costo real, tus gastos y el margen objetivo.</div>
+            <div className="small muted">Basado en tus gastos y el margen sugerido.</div>
           </div>
           <InternalLabel text="Interno" />
         </div>

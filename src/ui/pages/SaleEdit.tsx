@@ -10,11 +10,14 @@ import { computeSaleTotals, salePayments, saleStatus, validateSale } from '../..
 import { stockBalances, stockShortages, variantLabel } from '../../domain/stock';
 import { ONLINE_PLATFORMS, ORDER_STATUS_LABELS, PAYMENT_METHODS, type OrderStatus, type Product, type Sale, type SaleDelivery, type SaleItem } from '../../domain/types';
 import { Icon } from '../components/Icon';
-import { Check, DecimalField, ErrorSummary, InternalLabel, Menu, PageHeader, Segmented, SelectField, TextField, useConfirm, useToast } from '../components/ui';
+import { Check, DecimalField, ErrorSummary, InternalLabel, Menu, PageHeader, Segmented, SelectField, TextField, TopbarSlot, useConfirm, useToast } from '../components/ui';
 import { todayIso } from '../../data/defaults';
 import { ShippingDialog } from '../components/Shipping';
 import { ReceiptDialog } from '../components/ReceiptDialog';
 import { useMoney, usePrefs, useSettings, useStockBalances } from '../hooks';
+import { openExternal } from '../../platform/share';
+import { buildPublicReceipt, receiptText } from '../../privacy/publicReceipt';
+import { whatsappUrl } from '../../privacy/whatsapp';
 import { ProductPicker } from './QuoteEdit';
 import { CustomerPicker } from './Quotes';
 import { ChannelBadge, OrderBadge } from './Sales';
@@ -38,6 +41,8 @@ function SaleEditForm() {
   const stored = useLiveQuery(async () => (isNew ? null : ((await db.sales.get(id)) ?? null)), [id]);
   const [form, setForm] = useState<Sale | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
+  /** Renglones con el detalle abierto (descripción, precio, descuento, color). */
+  const [openLines, setOpenLines] = useState<Set<string>>(() => new Set());
   const [picking, setPicking] = useState(false);
   const [adding, setAdding] = useState(false);
   const [estimating, setEstimating] = useState(false);
@@ -148,7 +153,7 @@ function SaleEditForm() {
         }
         actions={
           !isNew && (
-            <>
+            <TopbarSlot>
             <Menu label="Más acciones de la venta">
               <button onClick={toggleCancel}>
                 <Icon name="archive" />
@@ -173,7 +178,7 @@ function SaleEditForm() {
                 Borrar
               </button>
             </Menu>
-            </>
+            </TopbarSlot>
           )
         }
       />
@@ -187,90 +192,177 @@ function SaleEditForm() {
             void onSave();
           }}
         >
-          <section className="card" aria-labelledby="sv-cli">
-            <div className="card-header">
-              <h2 id="sv-cli">Cliente</h2>
-              <button type="button" className="btn btn-sm" onClick={() => setPicking(true)}>
-                {form.customerId ? 'Cambiar' : 'Elegir cliente'}
-              </button>
-            </div>
-            <TextField
-              label="Nombre del cliente"
-              value={form.customerName}
-              onChange={(v) => update({ customerName: v, customerId: null })}
-              hint={form.customerId ? 'Cliente registrado. Si escribís otro nombre, la venta queda sin cliente asociado.' : 'Vacío = consumidor final. Elegí un cliente registrado para verlo en su historial.'}
-            />
-          </section>
+          <div className="order-client-wrap">
+            <button type="button" className="order-client" onClick={() => setPicking(true)}>
+              <Icon name="user" />
+              <span className="grow">
+                Cliente: <strong>{form.customerName || 'Consumidor final'}</strong>
+              </span>
+              <Icon name="back" className="flip" />
+            </button>
+            <details className="order-client-name">
+              <summary>Escribir el nombre a mano</summary>
+              <TextField
+                label="Nombre del cliente"
+                value={form.customerName}
+                onChange={(v) => update({ customerName: v, customerId: null })}
+                hint={form.customerId ? 'Cliente registrado. Si escribís otro nombre, la venta queda sin cliente asociado.' : 'Vacío = consumidor final. Elegí un cliente registrado para verlo en su historial.'}
+              />
+            </details>
+          </div>
 
-          <section className="card" aria-labelledby="sv-it">
-            <div className="card-header">
-              <h2 id="sv-it">Productos vendidos</h2>
-              <div className="actions">
-                <button type="button" className="btn btn-sm" onClick={() => setAdding(true)}>
-                  <Icon name="box" />
-                  Agregar producto
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={() => update((s) => ({ items: [...s.items, { id: newId(), productId: null, description: '', unit: 'u', quantity: '1', unitPrice: '', discountPct: '0', unitCost: '0' }] }))}
-                >
-                  <Icon name="plus" />
-                  Concepto libre
-                </button>
-              </div>
-            </div>
-            {form.items.length === 0 && <p className="muted">Agregá los productos que se vendieron. El costo de cada uno queda guardado para calcular la ganancia.</p>}
-            <div className="stack">
-              {form.items.map((it, i) => (
-                <fieldset key={it.id} className="item-row">
+          <section className="card order-lines" aria-labelledby="sv-it">
+            <h2 id="sv-it" className="sr-only">
+              Productos vendidos
+            </h2>
+            {form.items.length === 0 && <p className="muted order-empty">Agregá los productos que se vendieron. El costo de cada uno queda guardado para calcular la ganancia.</p>}
+            {form.items.map((it, i) => {
+              const prod = it.productId ? products?.get(it.productId) : undefined;
+              const key = `${it.productId}|${it.variantId ?? ''}`;
+              const lack = it.productId && short.has(key) ? `Stock insuficiente (hay ${D(balances?.get(key) ?? '0').minus(D(taken?.get(key) ?? '0')).toFixed(0)})` : null;
+              return (
+                <fieldset key={it.id} className="order-line">
                   <legend className="sr-only">Renglón {i + 1}</legend>
-                  <div className="item-head">
-                    {it.productId && products?.get(it.productId)?.image && <img className="item-thumb" src={products.get(it.productId)!.image!} alt="" width={48} height={48} />}
-                    <TextField label="Descripción" value={it.description} onChange={(v) => setItem(i, { description: v })} />
-                  </div>
-                  {it.productId && (products?.get(it.productId)?.variants?.length ?? 0) > 0 && (
-                    <SelectField<string>
-                      label="Color / talle"
-                      value={it.variantId ?? ''}
-                      onChange={(v) => {
-                        const p = products!.get(it.productId!)!;
-                        const lbl = variantLabel(p.variants!.find((x) => x.id === v));
-                        setItem(i, { variantId: v, description: lbl ? `${p.name} (${lbl})` : p.name });
-                      }}
-                      options={[{ value: '', label: 'Elegí…' }, ...products!.get(it.productId)!.variants!.map((v) => ({ value: v.id, label: variantLabel(v) || 'Variante' }))]}
-                    />
-                  )}
-                  <div className="qty-step">
-                    <button type="button" className="btn btn-icon btn-sm" aria-label={`Restar una unidad, renglón ${i + 1}`} onClick={() => setItem(i, { quantity: D(it.quantity || '0').gt(1) ? D(it.quantity).minus(1).toString() : '1' })}>
-                      <Icon name="minus" />
+                  <div className="order-line-main">
+                    {prod?.image ? (
+                      <img className="order-thumb" src={prod.image} alt="" width={52} height={52} />
+                    ) : (
+                      <span className="order-thumb" aria-hidden="true">
+                        <Icon name={it.productId ? 'box' : 'tag'} />
+                      </span>
+                    )}
+                    <div className="order-info">
+                      <span className="order-name">{it.description || 'Concepto sin nombre'}</span>
+                      <span className="order-unit num">{money(it.unitPrice || '0')} c/u</span>
+                      {lack && (
+                        <span className="order-lack" role="alert">
+                          {lack}
+                        </span>
+                      )}
+                    </div>
+                    <div className="order-qty" role="group" aria-label={`Cantidad, renglón ${i + 1}`}>
+                      <button type="button" aria-label={`Restar una unidad, renglón ${i + 1}`} onClick={() => setItem(i, { quantity: D(it.quantity || '0').gt(1) ? D(it.quantity).minus(1).toString() : '1' })}>
+                        <Icon name="minus" />
+                      </button>
+                      <input
+                        aria-label="Cant."
+                        className="num"
+                        inputMode="decimal"
+                        value={it.quantity}
+                        aria-invalid={lack ? true : undefined}
+                        onChange={(e) => setItem(i, { quantity: e.target.value.replace(/[^\d.,]/g, '').replace(',', '.') })}
+                      />
+                      <button type="button" aria-label={`Sumar una unidad, renglón ${i + 1}`} onClick={() => setItem(i, { quantity: D(it.quantity || '0').plus(1).toString() })}>
+                        <Icon name="plus" />
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      className="order-edit"
+                      aria-label={`Editar renglón ${i + 1}`}
+                      aria-expanded={openLines.has(it.id) || (!it.productId && !it.description)}
+                      aria-controls={`line-more-${it.id}`}
+                      onClick={() =>
+                        setOpenLines((o) => {
+                          const n = new Set(o);
+                          if (n.has(it.id)) n.delete(it.id);
+                          else n.add(it.id);
+                          return n;
+                        })
+                      }
+                    >
+                      <Icon name="edit" />
                     </button>
-                  <DecimalField
-                    label="Cant."
-                    value={it.quantity}
-                    onChange={(v) => setItem(i, { quantity: v })}
-                    error={it.productId && short.has(`${it.productId}|${it.variantId ?? ''}`) ? `Stock insuficiente (hay ${D(balances?.get(`${it.productId}|${it.variantId ?? ''}`) ?? '0').minus(D(taken?.get(`${it.productId}|${it.variantId ?? ''}`) ?? '0')).toFixed(0)})` : null}
-                  />
-                    <button type="button" className="btn btn-icon btn-sm" aria-label={`Sumar una unidad, renglón ${i + 1}`} onClick={() => setItem(i, { quantity: D(it.quantity || '0').plus(1).toString() })}>
-                      <Icon name="plus" />
-                    </button>
-                  </div>
-                  <DecimalField label="Precio unit." prefix="$" value={it.unitPrice} onChange={(v) => setItem(i, { unitPrice: v })} />
-                  <DecimalField label="Desc." suffix="%" value={it.discountPct === '0' ? '' : it.discountPct} onChange={(v) => setItem(i, { discountPct: v || '0' })} />
-                  <div className="field">
-                    <span className="label">Importe</span>
-                    <span className="num" style={{ minHeight: 44, display: 'flex', alignItems: 'center', fontWeight: 650 }}>
-                      {money(totals.commercial.lines[i]?.net ?? '0')}
-                    </span>
-                  </div>
-                  <div className="row" style={{ flexWrap: 'nowrap' }}>
-                    <button type="button" className="btn btn-icon btn-ghost" aria-label={`Quitar renglón ${i + 1}`} onClick={() => update((s) => ({ items: s.items.filter((_, j) => j !== i) }))}>
+                    <span className="order-total num">{money(totals.commercial.lines[i]?.net ?? '0')}</span>
+                    <button type="button" className="order-del" aria-label={`Quitar renglón ${i + 1}`} onClick={() => update((s) => ({ items: s.items.filter((_, j) => j !== i) }))}>
                       <Icon name="trash" />
                     </button>
                   </div>
+                  {prod && (prod.variants?.length ?? 0) > 0 && !it.variantId && (
+                    <SelectField<string>
+                      className="order-variant"
+                      label="Color / talle"
+                      value={it.variantId ?? ''}
+                      onChange={(v) => {
+                        const lbl = variantLabel(prod.variants!.find((x) => x.id === v));
+                        setItem(i, { variantId: v, description: lbl ? `${prod.name} (${lbl})` : prod.name });
+                      }}
+                      options={[{ value: '', label: 'Elegí…' }, ...prod.variants!.map((v) => ({ value: v.id, label: variantLabel(v) || 'Variante' }))]}
+                    />
+                  )}
+                  <div className="order-more" id={`line-more-${it.id}`} hidden={!(openLines.has(it.id) || (!it.productId && !it.description))}>
+                    <div className="form-grid cols-2">
+                      {prod && (prod.variants?.length ?? 0) > 0 && it.variantId && (
+                        <SelectField<string>
+                          className="span-all"
+                          label="Color / talle"
+                          value={it.variantId}
+                          onChange={(v) => {
+                            const lbl = variantLabel(prod.variants!.find((x) => x.id === v));
+                            setItem(i, { variantId: v, description: lbl ? `${prod.name} (${lbl})` : prod.name });
+                          }}
+                          options={[{ value: '', label: 'Elegí…' }, ...prod.variants!.map((v) => ({ value: v.id, label: variantLabel(v) || 'Variante' }))]}
+                        />
+                      )}
+                      <TextField className="span-all" label="Descripción" value={it.description} onChange={(v) => setItem(i, { description: v })} />
+                      <DecimalField label="Precio unit." prefix="$" value={it.unitPrice} onChange={(v) => setItem(i, { unitPrice: v })} />
+                      <DecimalField label="Desc." suffix="%" value={it.discountPct === '0' ? '' : it.discountPct} onChange={(v) => setItem(i, { discountPct: v || '0' })} />
+                    </div>
+                  </div>
                 </fieldset>
-              ))}
+              );
+            })}
+            <div className="actions order-add">
+              <button type="button" className="btn btn-sm" onClick={() => setAdding(true)}>
+                <Icon name="box" />
+                Agregar producto
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => update((s) => ({ items: [...s.items, { id: newId(), productId: null, description: '', unit: 'u', quantity: '1', unitPrice: '', discountPct: '0', unitCost: '0' }] }))}
+              >
+                <Icon name="plus" />
+                Concepto libre
+              </button>
             </div>
+          </section>
+
+          <section className="card order-sum" aria-label={form.payments ? 'Total y saldo' : 'Total'}>
+            <dl className="dl">
+              <dt>Subtotal</dt>
+              <dd>{money(totals.commercial.subtotal)}</dd>
+              {totals.commercial.globalDiscount !== '0.00' && (
+                <>
+                  <dt>Descuento</dt>
+                  <dd>−{money(totals.commercial.globalDiscount)}</dd>
+                </>
+              )}
+              {totals.commercial.tax !== '0.00' && (
+                <>
+                  <dt>{settings.taxLabel}</dt>
+                  <dd>{money(totals.commercial.tax)}</dd>
+                </>
+              )}
+              <dt>
+                Envío <span className="small muted">({delivery.mode === 'envio' ? 'envío a domicilio' : 'retira en el local'})</span>
+              </dt>
+              <dd>{money(totals.commercial.shipping)}</dd>
+              <dt className="total">Total</dt>
+              <dd className="total" data-testid="sale-total">
+                {money(totals.total)}
+              </dd>
+              {form.payments && (
+                <>
+                  <dt>Cobrado</dt>
+                  <dd data-testid="sale-paid">{money(pay.paid)}</dd>
+                  <dt className="total">Saldo</dt>
+                  <dd className={`total ${D(pay.balance).gt(0) ? 'warn-text' : ''}`} data-testid="sale-balance">
+                    {money(pay.balance)}
+                  </dd>
+                </>
+              )}
+            </dl>
           </section>
 
           <section className="card" aria-labelledby="sv-cond">
@@ -281,8 +373,18 @@ function SaleEditForm() {
             </div>
           </section>
 
-          <section className="card stack" aria-labelledby="sv-del">
-            <h2 id="sv-del">Entrega</h2>
+          <section className="card stack order-delivery" aria-labelledby="sv-del">
+            <div className="order-delivery-head">
+              <Icon name="truck" />
+              <div className="grow">
+                <h2 id="sv-del">Método de entrega</h2>
+                <span className="small">{delivery.mode === 'envio' ? 'Envío a domicilio' : 'Retira en el local'}</span>
+              </div>
+              <span className="order-pill">
+                <Icon name="checkCircle" />
+                {delivery.mode === 'envio' ? `Entrega gestionada por ${settings.businessName || 'tu negocio'}` : 'Sin costo de envío'}
+              </span>
+            </div>
             <Segmented<SaleDelivery['mode']>
               legend="¿Cómo se entrega?"
               value={delivery.mode}
@@ -391,63 +493,27 @@ function SaleEditForm() {
             </section>
           )}
 
-          <div className="sticky-actions actions">
+          <div className={`sticky-actions order-actions ${isNew ? 'is-new' : ''}`}>
             {!isNew && (
-              <button type="button" className="btn" onClick={() => setReceipt(true)} disabled={!stored}>
-                <Icon name="download" />
-                {status === 'entregado' ? 'Recibo' : 'Comprobante'}
-              </button>
+              <>
+                <button type="button" className="btn order-act" onClick={() => setReceipt(true)} disabled={!stored}>
+                  <Icon name="download" />
+                  <span>Descargar recibo</span>
+                </button>
+                <button type="button" className="btn order-act" disabled={!stored} onClick={() => stored && openExternal(whatsappUrl(receiptText(buildPublicReceipt(stored, settings, { includeSocials: true }), money), customerPhone ?? ''))}>
+                  <Icon name="message" />
+                  <span>WhatsApp</span>
+                </button>
+              </>
             )}
-            <button className="btn btn-primary" type="submit">
-              <Icon name="check" />
-              {isNew ? (isOrder ? 'Guardar pedido' : 'Registrar venta') : 'Guardar'}
+            <button className="btn btn-primary order-go" type="submit">
+              <Icon name="checkCircle" />
+              {isNew ? (isOrder ? 'Generar pedido' : 'Registrar venta') : 'Guardar'}
             </button>
-            <Link className="btn btn-ghost" to="/ventas">
-              Cancelar
-            </Link>
           </div>
         </form>
 
         <aside className="stack" aria-label="Totales de la venta">
-          <section className="card">
-            <h2>{form.payments ? 'Total y saldo' : 'Total cobrado'}</h2>
-            <dl className="dl">
-              <dt>Subtotal</dt>
-              <dd>{money(totals.commercial.subtotal)}</dd>
-              {totals.commercial.globalDiscount !== '0.00' && (
-                <>
-                  <dt>Descuento</dt>
-                  <dd>−{money(totals.commercial.globalDiscount)}</dd>
-                </>
-              )}
-              {totals.commercial.tax !== '0.00' && (
-                <>
-                  <dt>{settings.taxLabel}</dt>
-                  <dd>{money(totals.commercial.tax)}</dd>
-                </>
-              )}
-              {totals.commercial.shipping !== '0.00' && (
-                <>
-                  <dt>Envío</dt>
-                  <dd>{money(totals.commercial.shipping)}</dd>
-                </>
-              )}
-              <dt className="total">Total</dt>
-              <dd className="total" data-testid="sale-total">
-                {money(totals.total)}
-              </dd>
-              {form.payments && (
-                <>
-                  <dt>Cobrado</dt>
-                  <dd data-testid="sale-paid">{money(pay.paid)}</dd>
-                  <dt className="total">Saldo</dt>
-                  <dd className={`total ${D(pay.balance).gt(0) ? 'warn-text' : ''}`} data-testid="sale-balance">
-                    {money(pay.balance)}
-                  </dd>
-                </>
-              )}
-            </dl>
-          </section>
           {!hideInternal && (
             <section className="card">
               <div className="card-header">

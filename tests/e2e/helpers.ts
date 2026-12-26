@@ -23,13 +23,16 @@ export async function skipWelcome(page: Page) {
 export async function loadDemo(page: Page) {
   await fresh(page);
   await page.getByRole('button', { name: 'Probar con datos de ejemplo' }).click();
-  await expect(page.getByRole('heading', { name: 'Hola, Taller Aurora' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: 'Hola, Chediek Home' })).toBeVisible({ timeout: 20_000 });
   // La carga termina cuando se crea el último presupuesto: ahí desaparece «Primeros pasos».
   await expect(page.getByRole('heading', { name: 'Primeros pasos' })).toHaveCount(0, { timeout: 20_000 });
 }
 
 /** Navega usando la UI real: sidebar en escritorio, barra inferior / "Más" en móvil. */
 export async function nav(page: Page, label: string) {
+  // La ficha de producto no tiene barra inferior en el celular (como el diseño): se vuelve con «Volver».
+  const back = page.locator('header.topbar .topbar-back');
+  if ((await back.isVisible().catch(() => false)) && !(await page.locator('nav.sidebar').isVisible().catch(() => false)) && !(await page.locator('nav.bottom-nav').isVisible().catch(() => false))) await back.click();
   // La app se dibuja recién cuando carga el núcleo en WebAssembly: esperar a que haya navegación.
   await page.locator('nav.sidebar:visible, nav.bottom-nav:visible').first().waitFor();
   const sidebar = page.locator('nav.sidebar');

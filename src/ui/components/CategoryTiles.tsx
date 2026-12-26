@@ -4,12 +4,13 @@ import { Icon, type IconName } from './Icon';
 
 const RULES: Array<[RegExp, IconName]> = [
   [/blanquer|s[aá]bana|acolch|edred|almohad|cama/i, 'bed'],
-  [/beb[eé]/i, 'baby'],
+  [/beb[eé]/i, 'onesie'],
   [/media|calcet/i, 'sock'],
-  [/ropa|remera|prenda|indument|niñ|adult/i, 'shirt'],
+  [/adult|campera|vestido|camisa/i, 'hanger'],
+  [/ropa|remera|prenda|indument|niñ/i, 'shirt'],
   [/vela/i, 'candle'],
   [/sahum|incienso|difus/i, 'incense'],
-  [/hornill|aroma/i, 'flame'],
+  [/hornill|aroma/i, 'burner'],
   [/ba[ñn]o|toall/i, 'bath'],
   [/mueble|silla|mesa/i, 'chair'],
   [/deco|l[aá]mpara|ilumin/i, 'lamp'],

@@ -29,7 +29,7 @@ async function seed(page) {
   await start.click();
   await start.waitFor({ state: 'detached' });
   await page.getByRole('button', { name: 'Probar con datos de ejemplo' }).click();
-  await page.getByRole('heading', { name: 'Hola, Taller Aurora' }).waitFor({ timeout: 30000 });
+  await page.getByRole('heading', { name: 'Hola, Chediek Home' }).waitFor({ timeout: 30000 });
   await page.getByRole('heading', { name: 'Primeros pasos' }).waitFor({ state: 'detached', timeout: 30000 });
 }
 const go = async (page, hash) => {
@@ -58,23 +58,23 @@ for (const [suffix, opts] of [
   await shot('01-inicio');
   await go(page, '/productos');
   await shot('02-productos');
-  await page.getByRole('link', { name: /Mesa de roble/ }).click();
+  await page.getByRole('link', { name: /Sábana Ajustable/ }).click();
   await page.locator('#page-title').waitFor();
   await sleep(400);
   await shot('03-detalle-producto', suffix === 'escritorio');
   await go(page, '/costos/compras');
-  await page.getByRole('link', { name: /Maderera/ }).first().click();
+  await page.getByRole('link', { name: /Textil Cásatex/ }).first().click();
   await sleep(500);
   await shot('04-registro-compra', suffix === 'escritorio');
   await go(page, '/costos/gastos');
   await shot('05-costos-gastos');
-  await page.getByRole('link', { name: /Combustible/ }).click();
+  await page.getByRole('link', { name: /Viáticos/ }).click();
   await page.getByText(/Desglose listo/).waitFor();
   await page.getByText(/Desglose listo/).scrollIntoViewIfNeeded();
   await sleep(300);
   await shot('06-distribucion-gastos');
   await go(page, '/costos/calculadora?producto=');
-  await page.getByLabel('Producto (opcional)').selectOption({ label: 'Silla tapizada' });
+  await page.getByLabel('Producto', { exact: true }).selectOption({ label: 'Sahumerios' });
   await sleep(400);
   await shot('07-calculadora-precios', suffix === 'escritorio');
   await go(page, '/clientes');
@@ -98,7 +98,7 @@ for (const [suffix, opts] of [
   await go(page, '/ventas');
   await shot('15-ventas');
   await go(page, '/productos');
-  await page.getByRole('link', { name: /Mesa de roble/ }).click();
+  await page.getByRole('link', { name: /Sábana Ajustable/ }).click();
   await page.locator('#page-title').waitFor();
   await page.getByRole('button', { name: 'Compartir' }).click();
   await sleep(400);
@@ -174,11 +174,12 @@ await record('03-cargar-gasto', async (p) => {
 });
 await record('04-calcular-precio', async (p) => {
   await go(p, '/costos/calculadora');
-  await p.getByLabel('Producto (opcional)').selectOption({ label: 'Mesa de roble 120 cm' });
+  await p.getByLabel('Producto', { exact: true }).selectOption({ label: 'Sábana Ajustable Cásatex' });
   await sleep(800);
-  await p.getByLabel('Margen objetivo').fill('');
-  await type(p.getByLabel('Margen objetivo'), '45');
+  await p.getByLabel('Margen deseado').fill('');
+  await type(p.getByLabel('Margen deseado'), '45');
   await sleep(800);
+  await p.getByText('Más opciones').click();
   await p.getByLabel('Redondeo').selectOption('thousand');
   await sleep(1500);
 });
@@ -190,7 +191,7 @@ await record('05-crear-presupuesto', async (p) => {
   await sleep(800);
   await p.getByRole('button', { name: 'Agregar producto' }).click();
   await sleep(400);
-  await p.getByRole('dialog').getByRole('button', { name: /Silla tapizada/ }).click();
+  await p.getByRole('dialog').getByRole('button', { name: /Sahumerios/ }).click();
   await p.getByLabel('Cant.').fill('');
   await type(p.getByLabel('Cant.'), '6');
   await sleep(600);
@@ -226,7 +227,7 @@ await record('07-registrar-venta', async (p) => {
   await sleep(400);
   await p.getByRole('button', { name: 'Agregar producto' }).click();
   await type(p.getByRole('dialog').getByRole('searchbox'), 'Silla');
-  await p.getByRole('dialog').getByRole('button', { name: /Silla tapizada/ }).click();
+  await p.getByRole('dialog').getByRole('button', { name: /Sahumerios/ }).click();
   await sleep(500);
   await p.getByRole('button', { name: 'Registrar venta' }).click();
   await sleep(900);

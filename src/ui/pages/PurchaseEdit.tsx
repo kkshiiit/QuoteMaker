@@ -7,7 +7,7 @@ import { emptyPurchase, savePurchase, setPurchaseVoided, deletePurchase } from '
 import { itemNet, lotCosts, purchaseRate, purchaseTotals, validatePurchase } from '../../domain/costing';
 import { toDec } from '../../domain/money';
 import type { Purchase, PurchaseItem } from '../../domain/types';
-import { readFileAsDataUrl } from '../../platform/image';
+import { attachmentFromFile } from '../../platform/image';
 import { Icon } from '../components/Icon';
 import { DecimalField, ErrorSummary, InternalLabel, Menu, PageHeader, SelectField, TextField, useConfirm, useToast } from '../components/ui';
 import { useMoney, useSettings } from '../hooks';
@@ -246,7 +246,7 @@ export default function PurchaseEdit() {
                   e.target.value = '';
                   if (!f) return;
                   try {
-                    set('attachment', { name: f.name, type: f.type, dataUrl: await readFileAsDataUrl(f, 900 * 1024) });
+                    set('attachment', await attachmentFromFile(f));
                   } catch (err) {
                     toast((err as Error).message, 'error');
                   }

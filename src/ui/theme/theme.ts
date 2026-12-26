@@ -7,6 +7,12 @@ import type { Preferences } from '../../domain/types';
 
 export type PaletteGroup = 'firma' | 'clasicos' | 'pasteles';
 
+/**
+ * Aspecto general de la app. «chediek» es el diseño rosa de Chediek Home (monograma CH);
+ * «shitakoi» es el estilo de la familia Shitakoi 下恋 (papel, tinta y sello rojo, logo QM).
+ */
+export type Skin = 'chediek' | 'shitakoi';
+
 export interface Palette {
   id: string;
   name: string;
@@ -14,6 +20,10 @@ export interface Palette {
   group: PaletteGroup;
   /** Segundo tono para los brillos de fondo (estilo Spatial). */
   glow: string;
+  /** Estilo general (logo y detalles). Sin valor = «chediek». */
+  skin?: Skin;
+  /** Acento para texto chico en modo oscuro (si no, se usa `glow`). */
+  accentDark?: string;
   /**
    * Paleta de firma (Rosé): fondos y superficies propios y botones principales de
    * otro tono (marrón cacao en claro, rosa empolvado en oscuro), como en el diseño de referencia.
@@ -37,7 +47,8 @@ export const PALETTES: Palette[] = [
     glow: '#e7b9b1',
     group: 'firma',
     signature: {
-      light: { bg: '#efe1db', surface: '#fbf6f3', surface2: '#f3e7e2', ink: '#2e2624', muted: '#6b5b56', line: '#e2d0c9', fill: '#3a2f2c', soft: '#efd3cc', glow2: '#f6e3dc' },
+      // Colores tomados del diseño de referencia (rosa empolvado, vidrio claro, botones cacao).
+      light: { bg: '#f1e6e2', surface: '#fbf4f2', surface2: '#f4e8e5', ink: '#2b2321', muted: '#6b5c58', line: '#e8d8d3', fill: '#3b302c', soft: '#ebcfc8', glow2: '#f8ece8' },
       dark: { bg: '#1b1615', surface: '#251f1e', surface2: '#2f2726', ink: '#f4ebe7', muted: '#bfaca6', line: '#3d3331', fill: '#e6c1b9', soft: '#4a3532', glow2: '#5a3d39' },
     },
   },
@@ -74,6 +85,20 @@ export const PALETTES: Palette[] = [
       dark: { bg: '#18151f', surface: '#211d2b', surface2: '#2a2536', ink: '#eeeaf6', muted: '#b4abc8', line: '#383146', fill: '#cdbef0', soft: '#3d3352', glow2: '#463b5e' },
     },
   },
+  {
+    id: 'shitakoi',
+    name: 'Shitakoi',
+    accent: '#b81d33',
+    accentDark: '#ff616d',
+    glow: '#f1c9a6',
+    group: 'firma',
+    skin: 'shitakoi',
+    // Paleta de la familia Shitakoi 下恋 (docs/LEYES-UX.md): papel, tinta y sello rojo.
+    signature: {
+      light: { bg: '#f7f1e5', surface: '#fffbf3', surface2: '#efe6d6', ink: '#1b1b1b', muted: '#5c554c', line: '#e2d7c4', fill: '#d7263d', soft: '#f5dcd5', glow2: '#f4e8d2' },
+      dark: { bg: '#151312', surface: '#1f1c1a', surface2: '#29251f', ink: '#f3ece0', muted: '#b5aa9b', line: '#3a342e', fill: '#d7263d', soft: '#45201f', glow2: '#3a2b20' },
+    },
+  },
   { id: 'bosque', name: 'Bosque', accent: '#1f6f43', glow: '#7cc6a0', group: 'clasicos' },
   { id: 'oceano', name: 'Océano', accent: '#1d5fa8', glow: '#79b4f0', group: 'clasicos' },
   { id: 'terracota', name: 'Terracota', accent: '#b4532a', glow: '#f2a57b', group: 'clasicos' },
@@ -92,7 +117,7 @@ export const PALETTES: Palette[] = [
 ];
 
 export const PALETTE_GROUP_LABELS: Record<PaletteGroup, string> = {
-  firma: 'QuoteMaker',
+  firma: 'De la casa',
   clasicos: 'Clásicos',
   pasteles: '(+) Pasteles',
 };
@@ -152,6 +177,7 @@ export const SURFACES = {
 
 export interface ResolvedTheme {
   mode: 'light' | 'dark';
+  skin: Skin;
   pastel: boolean;
   vars: Record<string, string>;
 }
@@ -160,6 +186,10 @@ const rgba = (hex: string, a: number) => {
   const c = hexToRgb(hex)!;
   return `rgb(${Math.round(c[0])} ${Math.round(c[1])} ${Math.round(c[2])} / ${a})`;
 };
+
+export function skinOf(prefs: Pick<Preferences, 'paletteId' | 'customAccent'>): Skin {
+  return (!prefs.customAccent && findPalette(prefs.paletteId).skin) || 'chediek';
+}
 
 export function findPalette(id: string): Palette {
   return PALETTES.find((p) => p.id === id) ?? PALETTES[0]!;
@@ -175,12 +205,14 @@ export function resolveTheme(prefs: Pick<Preferences, 'themeMode' | 'paletteId' 
   const pastel = custom ? luminance(baseRgb) > 0.55 : palette.group === 'pasteles';
   const glow = custom ? rgbToHex(mix(baseRgb, [255, 255, 255], 0.45)) : palette.glow;
 
+  const skin: Skin = (!custom && palette.skin) || 'chediek';
   const sig = !custom ? palette.signature?.[mode] : undefined;
   if (sig) {
-    const accentSig = ensureContrast(mode === 'light' ? base : palette.glow, sig.surface, 4.5);
+    const accentSig = ensureContrast(mode === 'light' ? base : (palette.accentDark ?? palette.glow), sig.surface, 4.5);
     const onFill = contrastRatio('#111111', sig.fill) >= contrastRatio('#ffffff', sig.fill) ? '#1e1716' : '#ffffff';
     return {
       mode,
+      skin,
       pastel: false,
       vars: {
         '--bg': sig.bg,
@@ -221,6 +253,7 @@ export function resolveTheme(prefs: Pick<Preferences, 'themeMode' | 'paletteId' 
   const soft = rgbToHex(mix(pastel ? baseRgb : accentRgb, hexToRgb(s.surface)!, mode === 'light' ? (pastel ? 0.55 : 0.88) : 0.78));
   return {
     mode,
+    skin,
     pastel,
     vars: {
       '--bg': s.bg,
@@ -254,6 +287,7 @@ export function applyTheme(t: ResolvedTheme, el: HTMLElement = document.document
     animTimer = setTimeout(() => el.classList.remove('theme-anim'), 360);
   }
   el.dataset.theme = t.mode;
+  el.dataset.skin = t.skin;
   for (const [k, v] of Object.entries(t.vars)) el.style.setProperty(k, v);
   el.dataset.pastel = t.pastel ? 'true' : 'false';
   const meta = document.querySelector('meta[name="theme-color"]');

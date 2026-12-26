@@ -112,7 +112,7 @@ export function Catalog({ preview, empty }: { preview?: number; empty?: ReactNod
   const coreReady = useCoreReady();
   const products = useLiveQuery(() => db.products.toArray(), []);
   const categories = useLiveQuery(() => db.categories.toArray(), []);
-  const activeCats = useMemo(() => (categories ?? []).filter((c) => !c.archived).sort((a, b) => a.name.localeCompare(b.name, 'es')), [categories]);
+  const activeCats = useMemo(() => (categories ?? []).filter((c) => !c.archived).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name, 'es')), [categories]);
   const catName = useMemo(() => new Map((categories ?? []).map((c) => [c.id, c.name])), [categories]);
   // Los saldos los suma el núcleo (WebAssembly): Inicio se dibuja antes de que cargue.
   const moves = useLiveQuery(() => db.stockMoves.toArray(), []);
@@ -266,7 +266,13 @@ export function Catalog({ preview, empty }: { preview?: number; empty?: ReactNod
             <li key={p.id} className="catalog-card">
               <Link to={`/productos/${p.id}`} className="catalog-link">
                 <span className="catalog-img">
-                  {p.image ? <img src={p.image} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{p.name.slice(0, 1).toUpperCase()}</span>}
+                  {p.image ? (
+                    <img src={p.image} alt="" loading="lazy" decoding="async" />
+                  ) : (
+                    <span className="catalog-ph" aria-hidden="true">
+                      <Icon name={categoryIcon(p.categoryId ? (catName.get(p.categoryId) ?? p.name) : p.name)} />
+                    </span>
+                  )}
                   {stock && D(stock.total).lte(0) && <span className="catalog-flag">Sin stock</span>}
                 </span>
                 <span className="catalog-body">

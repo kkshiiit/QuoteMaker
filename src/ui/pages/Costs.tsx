@@ -7,7 +7,6 @@ import { Icon } from '../components/Icon';
 import { EmptyState, InternalLabel, PageHeader } from '../components/ui';
 import { useMoney, useSettings } from '../hooks';
 import { toDec } from '../../domain/money';
-import Calculator from './Calculator';
 
 const TARGET_LABEL = { unassigned: 'Sin asignar', purchase: 'A una compra', products: 'A productos' } as const;
 const STATUS_BADGE = { unassigned: 'badge-warn', allocated: 'badge-ok', void: '' } as const;
@@ -15,7 +14,7 @@ const STATUS_LABEL = { unassigned: 'Sin asignar', allocated: 'En costos', void: 
 
 export default function Costs() {
   const { tab = 'compras' } = useParams();
-  if (!['compras', 'gastos', 'calculadora'].includes(tab)) return <Navigate to="/costos/compras" replace />;
+  if (!['compras', 'gastos'].includes(tab)) return <Navigate to="/costos/compras" replace />;
   const action =
     tab === 'compras' ? (
       <Link className="btn btn-primary" to="/costos/compras/nueva">
@@ -34,7 +33,7 @@ export default function Costs() {
       <nav className="tabs" aria-label="Secciones de costos">
         <NavLink to="/costos/compras">Compras</NavLink>
         <NavLink to="/costos/gastos">Gastos</NavLink>
-        <NavLink to="/costos/calculadora">
+        <NavLink to="/calculadora">
           {/* Un solo elemento: dentro del flex de la pestaña, el espacio antes de «de» se perdía. */}
           <span>
             Calculadora<span className="tab-long"> de precios</span>
@@ -43,7 +42,6 @@ export default function Costs() {
       </nav>
       {tab === 'compras' && <PurchasesList />}
       {tab === 'gastos' && <ExpensesList />}
-      {tab === 'calculadora' && <Calculator />}
     </>
   );
 }

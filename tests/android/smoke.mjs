@@ -259,7 +259,7 @@ if (phase === 'phase1') {
   await withPage(async () => {
     const comenzar = page.getByRole('button', { name: 'Comenzar' });
     const ejemplo = page.getByRole('button', { name: 'Probar con datos de ejemplo' });
-    const hola = page.getByRole('heading', { name: 'Hola, Taller Aurora' });
+    const hola = page.getByRole('heading', { name: 'Hola, Chediek Home' });
     await comenzar.or(ejemplo).or(hola).first().waitFor({ timeout: 30_000 });
     if (await comenzar.isVisible()) {
       shot('00-bienvenida');
@@ -279,7 +279,7 @@ if (phase === 'phase1') {
     ['#/productos', '03-productos'],
     ['#/costos/compras', '04-compras'],
     ['#/costos/gastos', '05-gastos'],
-    ['#/costos/calculadora', '06-calculadora'],
+    ['#/calculadora', '06-calculadora'],
     ['#/presupuestos', '07-presupuestos'],
     ['#/clientes', '08-clientes'],
     ['#/estadisticas', '09-estadisticas'],
@@ -298,7 +298,7 @@ if (phase === 'phase1') {
   // Presupuesto → documento como una unidad: si Android recrea el WebView en el medio, se repite entero.
   await withPage(async () => {
     await goOnce('#/presupuestos');
-    await page.getByRole('link', { name: /Estudio Norte/ }).dispatchEvent('click');
+    await page.getByRole('link', { name: /María González/ }).dispatchEvent('click');
     await page.waitForSelector('[data-testid="quote-total"]');
     await settle(/^Presupuesto /);
     shot('11-presupuesto');
@@ -324,10 +324,10 @@ if (phase === 'phase1') {
   await sleep(1500);
   const cached = execFileSync('adb', ['shell', 'run-as', 'app.quotemaker.mobile', 'ls', '-l', 'cache']).toString();
   console.log(cached);
-  assert(/Presupuesto-TA-00001\.pdf/.test(cached), 'el PDF existe en la caché privada con nombre sin datos sensibles');
-  const size = Number(cached.match(/\s(\d+)\s+\S+\s+\S+\s+Presupuesto-TA-00001\.pdf/)?.[1] ?? 0);
+  assert(/Presupuesto-CH-00001\.pdf/.test(cached), 'el PDF existe en la caché privada con nombre sin datos sensibles');
+  const size = Number(cached.match(/\s(\d+)\s+\S+\s+\S+\s+Presupuesto-CH-00001\.pdf/)?.[1] ?? 0);
   assert(size > 1000, `el PDF tiene contenido (${size} bytes)`);
-  const pdfBytes = execFileSync('adb', ['exec-out', 'run-as', 'app.quotemaker.mobile', 'cat', 'cache/Presupuesto-TA-00001.pdf'], { maxBuffer: 32 * 1024 * 1024 });
+  const pdfBytes = execFileSync('adb', ['exec-out', 'run-as', 'app.quotemaker.mobile', 'cat', 'cache/Presupuesto-CH-00001.pdf'], { maxBuffer: 32 * 1024 * 1024 });
   writeFileSync(`${out}/android-presupuesto.pdf`, pdfBytes);
   // El PDF generado EN el dispositivo tampoco filtra datos internos
   const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
@@ -335,7 +335,7 @@ if (phase === 'phase1') {
   let text = '';
   for (let i = 1; i <= pdf.numPages; i++) text += (await (await pdf.getPage(i)).getTextContent()).items.map((it) => it.str ?? '').join(' ');
   const meta = JSON.stringify((await pdf.getMetadata()).info).toLowerCase();
-  assert(text.includes('Estudio Norte Arquitectura') && text.includes('TOTAL'), 'el PDF generado en Android tiene el contenido comercial');
+  assert(text.includes('María González') && text.includes('TOTAL'), 'el PDF generado en Android tiene el contenido comercial');
   for (const f of ['costo', 'margen', 'markup', 'ganancia', 'proveedor', 'maderera', 'combustible', 'peaje', 'paga a 30']) {
     assert(!text.toLowerCase().includes(f) && !meta.includes(f), `el PDF generado en Android no contiene "${f}"`);
   }
@@ -355,7 +355,7 @@ if (phase === 'phase1') {
 }
 
 if (phase === 'phase2') {
-  await withPage(() => page.getByRole('heading', { name: 'Hola, Taller Aurora' }).waitFor({ timeout: 30_000 }));
+  await withPage(() => page.getByRole('heading', { name: 'Hola, Chediek Home' }).waitFor({ timeout: 30_000 }));
   console.log('✓ los datos persisten tras cerrar y reabrir la app (IndexedDB en el dispositivo)');
   const n = await withPage(async () => {
     await go('#/presupuestos');
@@ -363,7 +363,7 @@ if (phase === 'phase2') {
     return page.locator('ul.list > li').count();
   });
   assert(n === 4, `4 presupuestos persistidos (${n})`);
-  const accepted = await withPage(() => page.getByRole('link', { name: /Estudio Norte/ }).innerText());
+  const accepted = await withPage(() => page.getByRole('link', { name: /María González/ }).innerText());
   assert(/Aceptado/.test(accepted), 'el estado manual "Aceptado" persiste');
   await withPage(async () => {
     await page.locator('#page-title').waitFor();
