@@ -1,13 +1,15 @@
 import { Icon } from '../components/Icon';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import { saveProduct } from '../../data/services';
 import { overheadPerUnit } from '../../domain/costing';
 import { D, type Dec, toDec } from '../../domain/money';
 import { analyzePrice, applyRounding, buildScenarios, ROUNDING_LABELS, solvePrice, type PriceAnalysis, type RoundingRule } from '../../domain/pricing';
-import { Check, DecimalField, InternalLabel, SelectField, useToast } from '../components/ui';
+import { Check, DecimalField, InternalLabel, SelectField, TextField, useToast } from '../components/ui';
+import { productColors } from '../components/Catalog';
+import { Swatch } from '../components/StockPanel';
 import { pct, useMoney, useSettings } from '../hooks';
 
 const REASON = {
@@ -15,6 +17,9 @@ const REASON = {
   'negative-cost': 'El costo no puede ser negativo.',
   'invalid-margin': 'El margen y los cargos deben ser positivos.',
 } as const;
+
+/** El costo real puede tener hasta 4 decimales: en el campo se muestra con 2. */
+const costOf = (c: Dec | null): Dec | '' => (c ? toDec(D(c).round(2), 2) : '');
 
 export default function Calculator() {
   const settings = useSettings();
@@ -35,6 +40,8 @@ export default function Calculator() {
   const [rounding, setRounding] = useState<RoundingRule>(settings.rounding);
   const [useOverhead, setUseOverhead] = useState(false);
   const [init, setInit] = useState(false);
+  const [notes, setNotes] = useState('');
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (init || !products) return;
@@ -45,9 +52,10 @@ export default function Calculator() {
     setRounding(settings.rounding);
     const p = products.find((x) => x.id === productId);
     if (p) {
-      setCost(p.currentCost ?? '');
+      setCost(costOf(p.currentCost));
       if (p.targetMarginPct) setMargin(p.targetMarginPct);
       setCurrent(p.manualPrice ?? '');
+      setNotes(p.internalNotes ?? '');
     }
     setInit(true);
   }, [init, products, productId, settings]);
@@ -69,97 +77,156 @@ export default function Calculator() {
   }, [cost, fixedTotal, pctCharges, margin, rounding, tax, qty, discount, current]);
 
   const product = products?.find((p) => p.id === productId);
+  const colors = product ? productColors(product) : [];
+
+  const saveProductPrice = async () => {
+    if (!result?.recommended) return;
+    const price = result.recommended.toFixed(2);
+    if (product) {
+      await saveProduct({ ...product, manualPrice: price, targetMarginPct: margin || null, internalNotes: notes.trim() ? notes : product.internalNotes });
+      setCurrent(price);
+      toast(`Precio de ${product.name} actualizado`);
+      return;
+    }
+    const q = new URLSearchParams({ precio: price });
+    if (cost) q.set('costo', String(cost));
+    if (margin) q.set('margen', String(margin));
+    if (notes.trim()) q.set('notas', notes.trim());
+    navigate(`/productos/nuevo?${q.toString()}`);
+  };
 
   return (
-    <div className="grid grid-main-aside">
-      <section className="card" aria-labelledby="calc-in">
-        <div className="card-header">
-          <h2 id="calc-in">Variables</h2>
-          <InternalLabel text="Interno" />
-        </div>
-        <div className="form-grid cols-2">
+    <div className="grid grid-main-aside calc">
+      <div className="stack">
+        <section className="card calc-product" aria-labelledby="calc-in">
+          <div className="calc-product-head">
+            {product?.image ? (
+              <img className="calc-thumb" src={product.image} alt="" width={64} height={64} />
+            ) : (
+              <span className="calc-thumb" aria-hidden="true">
+                <Icon name="tag" />
+              </span>
+            )}
+            <div className="grow">
+              <h2 id="calc-in">{product ? product.name : 'Producto nuevo'}</h2>
+              <p className="small muted">{product ? 'Calculá el precio de venta de este producto.' : 'Crear producto y calcular precio de venta.'}</p>
+            </div>
+            <InternalLabel text="Interno" />
+          </div>
           <SelectField<string>
-            className="span-all"
-            label="Producto (opcional)"
+            label="Producto"
             value={productId}
             onChange={(v) => {
               setProductId(v);
               const p = products?.find((x) => x.id === v);
               if (p) {
-                setCost(p.currentCost ?? '');
+                setCost(costOf(p.currentCost));
                 setMargin(p.targetMarginPct ?? settings.defaultTargetMarginPct);
                 setCurrent(p.manualPrice ?? '');
-              }
+                setNotes(p.internalNotes ?? '');
+              } else setNotes('');
             }}
-            options={[{ value: '', label: 'Cálculo libre' }, ...(products ?? []).map((p) => ({ value: p.id, label: p.name }))]}
+            options={[{ value: '', label: 'Producto nuevo (cálculo libre)' }, ...(products ?? []).map((p) => ({ value: p.id, label: p.name }))]}
           />
-          <DecimalField label="Costo unitario real" prefix="$" value={cost} onChange={setCost} hint="Compra + gastos asignados." />
-          <DecimalField label="Costos fijos por unidad" prefix="$" value={fixed} onChange={setFixed} hint="Comisión fija, embalaje, envío no cobrado…" />
-          <DecimalField label="Cargos % sobre el precio" suffix="%" value={pctCharges} onChange={setPctCharges} hint="Comisiones de cobro o de plataforma." />
-          <DecimalField label="Margen objetivo" suffix="%" value={margin} onChange={setMargin} hint="Sobre el precio de venta (no es markup)." />
-          <DecimalField label="Impuesto para el cliente" suffix="%" value={tax} onChange={setTax} />
-          <DecimalField label="Descuento a aplicar" suffix="%" value={discount} onChange={setDiscount} />
-          <DecimalField label="Cantidad" value={qty} onChange={setQty} />
-          <DecimalField label="Precio actual" prefix="$" value={current} onChange={setCurrent} hint="Para comparar con el recomendado." />
-          <SelectField<RoundingRule>
-            className="span-all"
-            label="Redondeo"
-            value={rounding}
-            onChange={setRounding}
-            options={(Object.keys(ROUNDING_LABELS) as RoundingRule[]).map((r) => ({ value: r, label: ROUNDING_LABELS[r] }))}
-          />
-          <div className="span-all">
-            <Check
-              label={`Sumar gastos generales por unidad${overheadUnit ? ` (${money(overheadUnit)})` : ''}`}
-              checked={useOverhead}
-              onChange={setUseOverhead}
-              hint={overheadUnit ? 'Gastos generales marcados para prorratear ÷ unidades estimadas por mes (Ajustes).' : 'Configurá las unidades estimadas por mes y marcá gastos generales para prorratear.'}
-            />
+        </section>
+
+        <section className="card calc-inputs" aria-label="Variables del cálculo">
+          <div className="form-grid cols-2">
+            <DecimalField label="Costo del producto" prefix="$" value={cost} onChange={setCost} />
+            <DecimalField label="Gastos asignados" prefix="$" value={fixed} onChange={setFixed} />
+            <DecimalField className="span-all" label="Margen deseado" suffix="%" value={margin} onChange={setMargin} />
           </div>
-        </div>
-      </section>
+          <p className="small muted calc-note">Gastos asignados: lo que le toca a cada unidad de embalaje, comisiones fijas o envío no cobrado. El margen es sobre el precio de venta.</p>
+          <details className="calc-more">
+            <summary>Más opciones</summary>
+            <div className="form-grid cols-2">
+              <DecimalField label="Cargos % sobre el precio" suffix="%" value={pctCharges} onChange={setPctCharges} hint="Comisiones de cobro o de plataforma." />
+              <DecimalField label="Impuesto para el cliente" suffix="%" value={tax} onChange={setTax} />
+              <DecimalField label="Descuento a aplicar" suffix="%" value={discount} onChange={setDiscount} />
+              <DecimalField label="Cantidad" value={qty} onChange={setQty} />
+              <DecimalField label="Precio actual" prefix="$" value={current} onChange={setCurrent} hint="Para comparar con el recomendado." />
+              <SelectField<RoundingRule>
+                label="Redondeo"
+                value={rounding}
+                onChange={setRounding}
+                options={(Object.keys(ROUNDING_LABELS) as RoundingRule[]).map((r) => ({ value: r, label: ROUNDING_LABELS[r] }))}
+              />
+              <div className="span-all">
+                <Check
+                  label={`Sumar gastos generales por unidad${overheadUnit ? ` (${money(overheadUnit)})` : ''}`}
+                  checked={useOverhead}
+                  onChange={setUseOverhead}
+                  hint={overheadUnit ? 'Gastos generales marcados para prorratear ÷ unidades estimadas por mes (Ajustes).' : 'Configurá las unidades estimadas por mes y marcá gastos generales para prorratear.'}
+                />
+              </div>
+            </div>
+          </details>
+        </section>
+      </div>
 
       <aside className="stack" aria-label="Resultados">
-        <section className="card price-card" aria-live="polite">
-          <h2>
-            <Icon name="tag" /> Precio recomendado
-          </h2>
+        <section className="card calc-result" aria-live="polite">
           {!result ? (
-            <p className="muted">Ingresá el costo unitario para calcular.</p>
+            <p className="muted">Ingresá el costo del producto para calcular.</p>
           ) : !result.solved.ok ? (
             <p className="danger-text">{REASON[result.solved.reason]}</p>
           ) : (
-            <>
-              <p className="num price-big">
-                {money(result.recommended)}
-              </p>
-              <p className="small muted">
-                Sin redondeo: {money(result.solved.price)} · Con impuesto: {result.atRec ? money(result.atRec.priceWithTax) : '—'}
-              </p>
-              <p className="small muted" style={{ marginTop: 8 }}>
-                Fórmula: (costo {money(cost || '0')} + fijos {money(fixedTotal)}) ÷ (1 − cargos {pctCharges || 0} % − margen {margin || 0} %)
-              </p>
-              {product && result.recommended && (
-                <button
-                  className="btn btn-sm"
-                  style={{ marginTop: 10 }}
-                  onClick={async () => {
-                    await saveProduct({ ...product, manualPrice: result.recommended!.toFixed(2), targetMarginPct: margin || null });
-                    setCurrent(result.recommended!.toFixed(2));
-                    toast(`Precio de ${product.name} actualizado`);
-                  }}
-                >
-                  Usar como precio de {product.name}
-                </button>
-              )}
-            </>
+            <div className="calc-result-grid">
+              <div className="calc-rec">
+                <h2>
+                  <Icon name="tag" /> Precio recomendado:
+                </h2>
+                <p className="num price-big">{money(result.recommended)}</p>
+              </div>
+              <dl className="calc-break">
+                <dt>Costo producto:</dt>
+                <dd className="num">{money(cost || '0')}</dd>
+                <dt>Gastos asignados:</dt>
+                <dd className="num">{money(fixedTotal)}</dd>
+                <dt>Margen sugerido:</dt>
+                <dd className="num">{margin || 0} %</dd>
+              </dl>
+            </div>
           )}
-          {result?.breakEven.ok && (
-            <p style={{ marginTop: 10 }}>
-              Precio mínimo (equilibrio): <strong className="num">{money(result.breakEven.price)}</strong>
+          {result?.solved.ok && (
+            <p className="small muted calc-formula">
+              Sin redondeo: {money(result.solved.price)} · Con impuesto: {result.atRec ? money(result.atRec.priceWithTax) : '—'}
+              {result.breakEven.ok && (
+                <>
+                  {' '}
+                  · Precio mínimo: <strong className="num">{money(result.breakEven.price)}</strong>
+                </>
+              )}
             </p>
           )}
         </section>
+        <p className="calc-hint">
+          <Icon name="sparkle" />
+          La sugerencia usa tu costo, tus gastos asignados y el margen que elegís para ayudarte a mantener ganancia.
+        </p>
+        {product && colors.length > 0 && (
+          <section className="calc-colors" aria-labelledby="calc-col">
+            <div className="row-between">
+              <h3 id="calc-col">Colores del producto</h3>
+              <Link className="small" to={`/productos/${product.id}#sec-stock`}>
+                Editar colores <Icon name="edit" />
+              </Link>
+            </div>
+            <ul className="calc-swatches">
+              {colors.map((c) => (
+                <li key={c.id}>
+                  <Swatch hex={c.hex} size={30} />
+                  <span>{c.name}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <TextField label="Notas del producto" multiline value={notes} onChange={setNotes} placeholder="Ej.: vela aromática de soja, 250 g. Variedades: vainilla, lavanda, floral." hint="Notas internas: nunca aparecen en documentos." />
+        <button type="button" className="btn btn-primary btn-block calc-save" disabled={!result?.recommended} onClick={() => void saveProductPrice()}>
+          <Icon name="checkCircle" />
+          {product ? 'Guardar precio en el producto' : 'Guardar Producto'}
+        </button>
         {result && (result.atRec || result.atCurrent) && (
           <section className="card">
             <h2>Comparación</h2>

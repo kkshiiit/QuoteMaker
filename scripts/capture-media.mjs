@@ -74,7 +74,7 @@ for (const [suffix, opts] of [
   await sleep(300);
   await shot('06-distribucion-gastos');
   await go(page, '/costos/calculadora?producto=');
-  await page.getByLabel('Producto (opcional)').selectOption({ label: 'Silla tapizada' });
+  await page.getByLabel('Producto', { exact: true }).selectOption({ label: 'Silla tapizada' });
   await sleep(400);
   await shot('07-calculadora-precios', suffix === 'escritorio');
   await go(page, '/clientes');
@@ -174,11 +174,12 @@ await record('03-cargar-gasto', async (p) => {
 });
 await record('04-calcular-precio', async (p) => {
   await go(p, '/costos/calculadora');
-  await p.getByLabel('Producto (opcional)').selectOption({ label: 'Mesa de roble 120 cm' });
+  await p.getByLabel('Producto', { exact: true }).selectOption({ label: 'Mesa de roble 120 cm' });
   await sleep(800);
-  await p.getByLabel('Margen objetivo').fill('');
-  await type(p.getByLabel('Margen objetivo'), '45');
+  await p.getByLabel('Margen deseado').fill('');
+  await type(p.getByLabel('Margen deseado'), '45');
   await sleep(800);
+  await p.getByText('Más opciones').click();
   await p.getByLabel('Redondeo').selectOption('thousand');
   await sleep(1500);
 });

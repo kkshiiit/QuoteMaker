@@ -103,7 +103,7 @@ test.describe('con datos de ejemplo', () => {
     await page.goto('/#/personalizacion');
     await page.getByText('Oscuro', { exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    for (const r of ['/', '/productos', '/presupuestos', '/costos/calculadora']) {
+    for (const r of ['/', '/productos', '/presupuestos', '/costos/calculadora', '/gastos', '/ventas/nueva?tipo=pedido']) {
       await page.goto(`/#${r}`);
       await expect(page.locator('#page-title')).toBeVisible();
       await axe(page, `${r} (oscuro)`);
@@ -111,6 +111,27 @@ test.describe('con datos de ejemplo', () => {
     // persiste tras recargar
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('tema Shitakoi (familia) en claro y oscuro: logo QM con sello y contraste AA', async ({ page }) => {
+    await page.goto('/#/configuracion');
+    await page.getByRole('radio', { name: /Shitakoi/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'shitakoi');
+    for (const mode of ['Claro', 'Oscuro']) {
+      await page.goto('/#/personalizacion');
+      await page.getByText(mode, { exact: true }).click();
+      for (const r of ['/', '/productos', '/gastos', '/calculadora', '/configuracion', '/ventas/nueva?tipo=pedido']) {
+        await page.goto(`/#${r}`);
+        await expect(page.locator('#page-title')).toBeAttached();
+        await axe(page, `${r} (Shitakoi, ${mode})`);
+      }
+    }
+    // Volver al diseño de Chediek Home (predeterminado) con el logo CH
+    await page.goto('/#/configuracion');
+    await page.getByRole('radio', { name: /Chediek Home/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'chediek');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'chediek');
   });
 
   test('paleta personalizada: se aplica al instante con contraste ajustado y se puede deshacer', async ({ page }) => {
@@ -383,7 +404,7 @@ test.describe('núcleo de cálculo lento (WebAssembly)', () => {
     await expect(page.locator('[aria-busy="true"]').first()).toBeVisible();
     release();
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 20_000 });
-    await expect(page.getByText(/\$\s?[\d.]+,\d{2}/).first()).toBeVisible();
+    await expect(page.getByText(/\$\d[\d.]*(,\d{2})?/).first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

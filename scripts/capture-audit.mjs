@@ -45,7 +45,7 @@ const STEPS = [
   [
     'catalogo-elegir-color',
     async (p) => {
-      await go(p, '/');
+      await go(p, '/productos');
       await p.getByRole('button', { name: /Agregar Almohadón .* al pedido/ }).click();
       await p.locator('dialog[open]').waitFor();
       await p.locator('dialog[open]').getByRole('button', { name: /Agregar Almohadón/ }).first().click();
@@ -55,13 +55,13 @@ const STEPS = [
   [
     'catalogo-con-pedido',
     async (p) => {
-      await go(p, '/');
+      await go(p, '/productos');
       await p.getByRole('button', { name: 'Agregar Banco largo al pedido' }).click();
       await p.getByRole('button', { name: 'Sumar una unidad de Banco largo' }).click();
       await sleep(400);
     },
   ],
-  ['pedido-desde-catalogo', async (p) => (await go(p, '/'), await clickNav(p, p.getByRole('link', { name: /Ver pedido/ })))],
+  ['pedido-desde-catalogo', async (p) => (await go(p, '/productos'), await clickNav(p, p.getByRole('link', { name: /Ver pedido/ })))],
   ['producto-detalle', async (p) => (await go(p, '/productos'), await clickNav(p, p.getByRole('link', { name: /Mesa de roble/ }).first()))],
   ['producto-nuevo', (p) => go(p, '/productos/nuevo')],
   ['compras', (p) => go(p, '/costos/compras')],
@@ -69,7 +69,7 @@ const STEPS = [
   ['gastos', (p) => go(p, '/costos/gastos')],
   ['gasto-detalle', async (p) => (await go(p, '/costos/gastos'), await clickNav(p, firstItem(p)))],
   ['gasto-nuevo', (p) => go(p, '/costos/gastos/nuevo')],
-  ['calculadora', (p) => go(p, '/costos/calculadora')],
+  ['calculadora', (p) => go(p, '/calculadora')],
   ['presupuestos', (p) => go(p, '/presupuestos')],
   ['presupuesto-editor', async (p) => (await go(p, '/presupuestos'), await clickNav(p, firstItem(p)))],
   [
@@ -100,6 +100,9 @@ const STEPS = [
   ['mas', (p) => go(p, '/mas')],
   ['personalizacion', (p) => go(p, '/personalizacion')],
   ['configuracion', (p) => go(p, '/configuracion')],
+  ['tema-shitakoi', async (p) => (await go(p, '/configuracion'), await p.getByRole('radio', { name: /Shitakoi/ }).click(), await sleep(500))],
+  ['inicio-shitakoi', (p) => go(p, '/')],
+  ['tema-chediek', async (p) => (await go(p, '/configuracion'), await p.getByRole('radio', { name: /Chediek Home/ }).click(), await sleep(500))],
   ['respaldo', (p) => go(p, '/respaldo')],
   ['nube', (p) => go(p, '/nube')],
   ['informacion', (p) => go(p, '/informacion')],

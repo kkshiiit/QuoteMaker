@@ -30,6 +30,9 @@ export async function loadDemo(page: Page) {
 
 /** Navega usando la UI real: sidebar en escritorio, barra inferior / "Más" en móvil. */
 export async function nav(page: Page, label: string) {
+  // La ficha de producto no tiene barra inferior en el celular (como el diseño): se vuelve con «Volver».
+  const back = page.locator('header.topbar .topbar-back');
+  if ((await back.isVisible().catch(() => false)) && !(await page.locator('nav.sidebar').isVisible().catch(() => false)) && !(await page.locator('nav.bottom-nav').isVisible().catch(() => false))) await back.click();
   // La app se dibuja recién cuando carga el núcleo en WebAssembly: esperar a que haya navegación.
   await page.locator('nav.sidebar:visible, nav.bottom-nav:visible').first().waitFor();
   const sidebar = page.locator('nav.sidebar');

@@ -1,3 +1,4 @@
+import { useSkin } from '../hooks';
 /** Íconos de trazo propios (24×24, stroke 2). Decorativos por defecto (aria-hidden). */
 const P: Record<string, string> = {
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
@@ -64,6 +65,23 @@ const P: Record<string, string> = {
   chair: 'M7 3h10v9H7zM5 12h14v3H5zM7 15v6M17 15v6',
   lamp: 'M8 3h8l3 8H5zM12 11v8M8 21h8',
   bath: 'M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V5a2 2 0 0 1 4 0M7 20l-1 2M17 20l1 2',
+  hanger: 'M12 6.5a2 2 0 1 1 2-2c0 1.2-2 1.6-2 3.2v.8M12 8.5 2.8 15.6A1.3 1.3 0 0 0 3.6 18h16.8a1.3 1.3 0 0 0 .8-2.4z',
+  onesie: 'M9 3h6l5 3-2 4-2-1v7l-2 4h-4l-2-4V9l-2 1-2-4zM10 3a2 2 0 0 0 4 0M10 20h4',
+  burner: 'M6 21h12M7 21l1-7h8l1 7M8 14V9h8v5M12 9V6M12 2.5c1.3 1.3 1.3 2.7 0 4-1.3-1.3-1.3-2.7 0-4zM10 17h4',
+  scan: 'M3 7V4a1 1 0 0 1 1-1h3M17 3h3a1 1 0 0 1 1 1v3M21 17v3a1 1 0 0 1-1 1h-3M7 21H4a1 1 0 0 1-1-1v-3M7 8v8M10 8v8M13 8v8M16 8v8',
+  coins: 'M12 7c3.9 0 7-1.1 7-2.5S15.9 2 12 2 5 3.1 5 4.5 8.1 7 12 7zM5 4.5v4C5 9.9 8.1 11 12 11s7-1.1 7-2.5v-4M5 8.5v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 12.5v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4',
+  clipboard: 'M9 3h6v3H9zM7 4.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-1M8.5 11h7M8.5 14.5h7M8.5 18h4',
+  calendar: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+  pie: 'M21.2 15.9A10 10 0 1 1 8 2.8M22 12A10 10 0 0 0 12 2v10z',
+  barsUp: 'M5 20v-6M12 20V9M19 20V4',
+  zap: 'M13 2 3 14h9l-1 8 10-12h-9z',
+  car: 'M5 17h14M3 13l2-6h14l2 6v5h-3v-2H6v2H3zM7 13h.01M17 13h.01',
+  paint: 'M4 4h13v5H4zM17 6.5h3V12h-8v3M11 15h2v6h-2z',
+  shelf: 'M3 7h18M3 7v3M21 7v3M7 10l-2 6M17 10l2 6M3 18h18',
+  wood: 'M4 8l12-4 4 4-12 4zM4 8v4l4 4 12-4V8M8 12v4',
+  user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
+  checkCircle: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 12.5l2.5 2.5L16 9.5',
+  arrowRight: 'M5 12h14M13 6l6 6-6 6',
   sock: 'M9 2h6v9l3 4a3.5 3.5 0 0 1-5 5l-4-4V2zM9 6h6',
 };
 
@@ -90,19 +108,34 @@ export function Icon({ name, label, className }: { name: IconName; label?: strin
 }
 
 export const APP_NAME = 'QuoteMaker';
+/** Nombre que muestra el logo del diseño Chediek Home. */
+export const BRAND_CH = 'Chediek Home';
 
 /**
- * Logotipo tipográfico «QM · QUOTEMAKER» (monograma serif con el nombre en versalitas
- * cruzando las letras). Hereda el color del texto.
+ * Logotipo tipográfico: monograma serif con el nombre en versalitas cruzando las letras.
+ * Con el tema de Chediek Home dice «CH · CHEDIEK HOME» (como el diseño de referencia); con
+ * el tema de la familia Shitakoi lleva el sello rojo y «QM · QUOTEMAKER». Hereda el color del texto.
  */
 export function Wordmark({ size = 34, className = '' }: { size?: number; className?: string }) {
+  const skin = useSkin();
+  if (skin === 'shitakoi') {
+    return (
+      <span className={`wordmark wm-shitakoi ${className}`} style={{ fontSize: size }} role="img" aria-label={APP_NAME}>
+        <LogoMark size={Math.round(size * 0.78)} />
+        <span className="wm-mono" aria-hidden="true">
+          <span className="wm-ch">QM</span>
+          <span className="wm-name">QUOTEMAKER</span>
+        </span>
+      </span>
+    );
+  }
   return (
-    <span className={`wordmark ${className}`} style={{ fontSize: size }} role="img" aria-label={APP_NAME}>
+    <span className={`wordmark ${className}`} style={{ fontSize: size }} role="img" aria-label={BRAND_CH}>
       <span className="wm-ch" aria-hidden="true">
-        QM
+        CH
       </span>
       <span className="wm-name" aria-hidden="true">
-        QUOTEMAKER
+        CHEDIEK HOME
       </span>
     </span>
   );

@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import { createBase, putRecord } from '../../data/repo';
 import { emptyProduct, saveProduct, suggestedPrice, validateProduct, deleteProduct } from '../../data/services';
@@ -13,7 +13,7 @@ import { ShareProductDialog, productPhotos } from '../components/ShareProduct';
 import { StockPanel } from '../components/StockPanel';
 import { ProductHero } from '../components/ProductHero';
 import { Icon } from '../components/Icon';
-import { Check, DecimalField, ErrorSummary, InternalLabel, Menu, PageHeader, SelectField, TextField, useConfirm, useToast } from '../components/ui';
+import { Check, DecimalField, ErrorSummary, InternalLabel, Menu, PageHeader, SelectField, TextField, TopbarSlot, useConfirm, useToast } from '../components/ui';
 import { pct, useMoney, usePrefs, useSettings } from '../hooks';
 
 const SOURCE_LABEL = { purchase: 'Compra', expense: 'Gasto asignado', manual: 'Carga manual', recalc: 'Recalculado' } as const;
@@ -28,6 +28,7 @@ function ProductDetailForm() {
   const { id = 'nuevo' } = useParams();
   const isNew = id === 'nuevo';
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const toast = useToast();
   const money = useMoney();
   const settings = useSettings();
@@ -53,11 +54,22 @@ function ProductDetailForm() {
   useEffect(() => () => videoUrls.forEach((x) => URL.revokeObjectURL(x.url)), [videoUrls]);
 
   useEffect(() => {
-    if (isNew) setForm((f) => f ?? emptyProduct());
+    // Desde la calculadora llega el producto nuevo con costo, precio, margen y notas cargados.
+    if (isNew)
+      setForm(
+        (f) =>
+          f ?? {
+            ...emptyProduct(),
+            ...(params.get('costo') ? { manualCost: params.get('costo') } : {}),
+            ...(params.get('precio') ? { manualPrice: params.get('precio') } : {}),
+            ...(params.get('margen') ? { targetMarginPct: params.get('margen') } : {}),
+            ...(params.get('notas') ? { internalNotes: params.get('notas')! } : {}),
+          },
+      );
     else if (stored && !form) setForm(stored);
     // Sincroniza campos calculados (costo) sin pisar ediciones en curso
     else if (stored && form && stored.currentCost !== form.currentCost) setForm({ ...form, currentCost: stored.currentCost, costUpdatedAt: stored.costUpdatedAt, costSource: stored.costSource });
-  }, [isNew, stored, form]);
+  }, [isNew, stored, form, params]);
 
   const set = <K extends keyof Product>(k: K, v: Product[K]) => setForm((f) => (f ? { ...f, [k]: v } : f));
   const suggested = useMemo(() => (form ? suggestedPrice(form, settings) : null), [form, settings]);
@@ -103,19 +115,7 @@ function ProductDetailForm() {
     toast(saved.archived ? 'Producto archivado' : 'Producto restaurado');
   };
 
-  return (
-    <>
-      <PageHeader
-        title={isNew ? 'Nuevo producto' : form.name || 'Producto'}
-        back={{ to: '/productos', label: 'Productos' }}
-        subtitle={form.archived ? 'Archivado' : undefined}
-        actions={
-          !isNew && (
-            <>
-            <button className="btn btn-icon-m" onClick={() => setSharing(true)}>
-              <Icon name="share" />
-              <span className="btn-label">Compartir</span>
-            </button>
+  const moreMenu = (
             <Menu label="Más acciones del producto">
               <Link to={`/costos/calculadora?producto=${form.id}`}>
                 <Icon name="calculator" />
@@ -142,12 +142,48 @@ function ProductDetailForm() {
                 Borrar
               </button>
             </Menu>
-            </>
-          )
-        }
-      />
+  );
+  const toggleFav = async () => {
+    if (!stored) return;
+    const on = !stored.favorite;
+    await putRecord('products', { ...stored, favorite: on });
+    set('favorite', on);
+    toast(on ? 'Agregado a favoritos' : 'Quitado de favoritos');
+  };
+  const header = (
+    <PageHeader
+      title={isNew ? 'Nuevo producto' : form.name || 'Producto'}
+      back={{ to: '/productos', label: 'Productos' }}
+      subtitle={form.archived ? 'Archivado' : undefined}
+      actions={
+        !isNew && (
+          <>
+            <button className="btn btn-icon-m only-desktop" onClick={() => setSharing(true)}>
+              <Icon name="share" />
+              <span className="btn-label">Compartir</span>
+            </button>
+            {moreMenu}
+          </>
+        )
+      }
+    />
+  );
+
+  return (
+    <>
+      {!isNew && (
+        <TopbarSlot>
+          <button type="button" className={`btn btn-icon topbar-round ${stored?.favorite ? 'is-fav' : ''}`} aria-pressed={!!stored?.favorite} aria-label={`Favorito: ${form.name}`} onClick={() => void toggleFav()}>
+            <Icon name="heart" />
+          </button>
+          <button type="button" className="btn btn-icon topbar-round" aria-label="Compartir producto" aria-haspopup="dialog" onClick={() => setSharing(true)}>
+            <Icon name="upload" />
+          </button>
+        </TopbarSlot>
+      )}
+      {(isNew || !stored) && header}
       <ErrorSummary errors={errors} />
-      {!isNew && stored && <ProductHero product={stored} price={stored.manualPrice || suggestedPrice(stored, settings)} suggested={suggestedPrice(stored, settings)} hideInternal={prefs.hideInternalByDefault} />}
+      {!isNew && stored && <ProductHero product={stored} header={header} price={stored.manualPrice || suggestedPrice(stored, settings)} suggested={suggestedPrice(stored, settings)} hideInternal={prefs.hideInternalByDefault} />}
       <div className="grid grid-main-aside">
         <form
           className="stack"
@@ -344,14 +380,16 @@ function ProductDetailForm() {
               <TextField className="span-all" label="Notas internas" multiline value={form.internalNotes} onChange={(v) => set('internalNotes', v)} hint="Nunca aparecen en documentos." />
             </div>
           </section>
-          <div className="sticky-actions actions">
+          <div className={`sticky-actions actions ${isNew ? '' : 'save-bar'}`}>
             <button className="btn btn-primary" type="submit">
-              <Icon name="check" />
-              Guardar producto
+              <Icon name={isNew ? 'check' : 'edit'} />
+              {isNew ? 'Guardar producto' : 'Guardar cambios'}
             </button>
-            <Link className="btn btn-ghost" to="/productos">
-              Cancelar
-            </Link>
+            {isNew && (
+              <Link className="btn btn-ghost" to="/productos">
+                Cancelar
+              </Link>
+            )}
           </div>
         </form>
 

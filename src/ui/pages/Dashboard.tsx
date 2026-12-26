@@ -9,7 +9,7 @@ import { isPastValidity, quoteTotals } from '../../domain/quote';
 import { saleStatus, summarizeSales } from '../../domain/sales';
 import { productStock, stockBalances } from '../../domain/stock';
 import { APP_NAME, Icon, Wordmark } from '../components/Icon';
-import { Catalog } from '../components/Catalog';
+import { HomeCatalog } from '../components/HomeCatalog';
 import { BackupReminder } from '../components/BackupReminder';
 import { InternalLabel, PageHeader, StatusBadge } from '../components/ui';
 import { useCoreReady, useMoney, usePrefs, useSettings, pct, plural } from '../hooks';
@@ -85,19 +85,10 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader
-        title={settings.businessName ? `Hola, ${settings.businessName}` : 'Inicio'}
-        subtitle="Lo que necesita tu atención hoy."
-        actions={
-          <Link className="btn btn-primary" to="/presupuestos?nuevo=1">
-            <Icon name="plus" />
-            Nuevo presupuesto
-          </Link>
-        }
-      />
+      {/* Como el diseño: el inicio arranca con el buscador y el catálogo; el título queda para lectores de pantalla. */}
+      <PageHeader hidden title={settings.businessName ? `Hola, ${settings.businessName}` : 'Inicio'} />
 
-      <Catalog
-        preview={12}
+      <HomeCatalog
         empty={
           <section className="card catalog-empty" aria-labelledby="cat-empty-h">
             <span className="catalog-empty-icon" aria-hidden="true">
@@ -253,9 +244,15 @@ export default function Dashboard() {
       </section>
 
       <section aria-labelledby="k2" style={{ marginTop: 16 }}>
-        <h2 id="k2" className="section-title">
-          Presupuestos y costos
-        </h2>
+        <div className="row-between section-head">
+          <h2 id="k2" className="section-title">
+            Presupuestos y costos
+          </h2>
+          <Link className="btn btn-sm" to="/presupuestos?nuevo=1">
+            <Icon name="plus" />
+            Nuevo presupuesto
+          </Link>
+        </div>
         <div className="kpis">
           <Link className="kpi" to="/presupuestos?estado=sent">
             <div className="label">Presupuestos enviados</div>

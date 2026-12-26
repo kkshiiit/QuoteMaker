@@ -35,7 +35,7 @@ test('ventas: presencial y online, historial con totales por canal y por cliente
   await page.goto('/#/ventas/nueva');
   await page.getByText('Online', { exact: true }).click();
   await page.getByLabel('Plataforma').selectOption('Facebook');
-  await page.getByRole('button', { name: 'Elegir cliente' }).click();
+  await page.getByRole('button', { name: /^Cliente:/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: /Café Las Palmas/ }).click();
   await expect(page.getByLabel('Nombre del cliente')).toHaveValue('Café Las Palmas');
   await addProductToSale(page, 'Almohadón');
@@ -77,7 +77,7 @@ test('presupuesto aceptado → registrar venta con los mismos ítems', async ({ 
   await expect(page.getByTestId('sale-total')).toHaveText(total);
   // Un presupuesto aceptado se convierte en pedido confirmado (por entregar, con seña opcional)
   await expect(page.locator('#page-title')).toHaveText('Nuevo pedido');
-  await page.getByRole('button', { name: 'Guardar pedido' }).click();
+  await page.getByRole('button', { name: 'Generar pedido' }).click();
   await expect(page.locator('#page-title')).toHaveText(/Pedido V-\d+/);
   await page.goto('/#/presupuestos');
   await page.getByRole('link', { name: /Estudio Norte/ }).click();
@@ -94,7 +94,7 @@ test('compartir producto: fotos, descripción, precio y links a redes; sin datos
   await page.locator('input[type=file][accept="image/*"]').setInputFiles({ name: 'mesa.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByRole('img', { name: /Foto 1 de Mesa de roble/ })).toBeVisible();
   await expect(page.getByText('Portada')).toBeVisible();
-  await page.getByRole('button', { name: 'Guardar producto' }).click();
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(page.getByText('Producto guardado')).toBeVisible();
 
   await page.getByRole('button', { name: 'Compartir' }).click();
@@ -159,7 +159,7 @@ test('personalización: tocar una paleta la aplica al instante a toda la app, en
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-pastel', 'true');
   // Volver a la paleta de la casa y deshacer
-  await page.getByRole('tab', { name: 'QuoteMaker' }).click();
+  await page.getByRole('tab', { name: 'De la casa' }).click();
   await page.getByText('Rosé', { exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-pastel', 'false');
   await page.getByRole('button', { name: 'Deshacer' }).click();

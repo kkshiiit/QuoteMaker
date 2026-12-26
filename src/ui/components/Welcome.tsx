@@ -9,8 +9,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
 import { db } from '../../data/db';
 import { isDatabaseEmpty } from '../../data/demo';
-import { usePrefs } from '../hooks';
-import { Icon, Wordmark } from './Icon';
+import { usePrefs, useSkin } from '../hooks';
+import { APP_NAME, BRAND_CH, Icon, Wordmark } from './Icon';
 
 const SLIDES = [
   { title: 'Stock, pedidos y envíos en un solo lugar.', text: 'Colores, talles y existencias al día, en el local y online.' },
@@ -19,7 +19,7 @@ const SLIDES = [
 ];
 
 /** Escena ilustrada (SVG en línea, colores del tema). */
-function Scene() {
+function Scene({ mark }: { mark: string }) {
   return (
     <svg className="w-scene" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
       <defs>
@@ -85,7 +85,7 @@ function Scene() {
         <rect x="112" y="298" width="80" height="76" rx="14" fill="url(#w-glass)" stroke="var(--line)" strokeWidth="2" />
         <rect x="118" y="316" width="68" height="52" rx="10" fill="var(--surface)" />
         <text x="152" y="352" textAnchor="middle" className="w-candle-ch">
-          QM
+          {mark}
         </text>
         <path d="M152 316v-9" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" />
         <path className="w-flame2" d="M152 284c7 9 9 15 5 21-3 4-7 4-10 0-4-6-2-12 5-21z" fill="url(#w-flame)" />
@@ -131,6 +131,7 @@ export function Welcome() {
   const stored = useLiveQuery(async () => ({ prefs: await db.prefs.get('prefs'), empty: await isDatabaseEmpty() }), []);
   const show = !!stored && loc.pathname === '/' && !prefs.onboardingDone && !stored.prefs?.onboardingDone && stored.empty;
   const [slide, setSlide] = useState(0);
+  const skin = useSkin();
   const touch = useRef<number | null>(null);
   const root = useRef<HTMLElement>(null);
 
@@ -186,17 +187,17 @@ export function Welcome() {
     >
       <div className="welcome-sky" aria-hidden="true" />
       <div className="welcome-art" aria-hidden="true">
-        <Scene />
+        <Scene mark={skin === 'shitakoi' ? 'QM' : 'CH'} />
       </div>
       <div className="welcome-body">
         <h1 id="welcome-title" className="sr-only">
-          QuoteMaker
+          {skin === 'shitakoi' ? APP_NAME : BRAND_CH}
         </h1>
-        <Wordmark size={92} className="welcome-mark w-in w-in-1" />
+        <Wordmark size={118} className="welcome-mark w-in w-in-1" />
         <hr className="welcome-rule w-in w-in-2" />
         <div className="welcome-copy" aria-live="polite" key={slide}>
           <p className="welcome-tagline">{s.title}</p>
-          <p className="welcome-sub">{s.text}</p>
+          <p className="sr-only">{s.text}</p>
         </div>
         <div className="welcome-foot w-in w-in-3">
           <div className="welcome-dots" role="group" aria-label="Pantallas de bienvenida">
@@ -206,7 +207,7 @@ export function Welcome() {
           </div>
           <button className="btn btn-primary welcome-cta" onClick={() => void setPrefs({ onboardingDone: true })}>
             Comenzar
-            <Icon name="back" className="flip" />
+            <Icon name="arrowRight" />
           </button>
         </div>
       </div>

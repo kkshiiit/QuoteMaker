@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { parseDecimalInput, type Dec } from '../../domain/money';
 import { QUOTE_STATUS_LABELS, type QuoteStatus } from '../../domain/types';
@@ -46,7 +47,7 @@ function isEditingControl(el: Element | null): boolean {
   return !!el && (el.matches('input, textarea, select, [contenteditable="true"]') || !!el.closest('dialog'));
 }
 
-export function PageHeader({ title, subtitle, back, actions }: { title: string; subtitle?: ReactNode; back?: { to: string; label: string }; actions?: ReactNode }) {
+export function PageHeader({ title, subtitle, back, actions, hidden }: { title: string; subtitle?: ReactNode; back?: { to: string; label: string }; actions?: ReactNode; hidden?: boolean }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     document.title = `${title} · QuoteMaker`;
@@ -64,7 +65,7 @@ export function PageHeader({ title, subtitle, back, actions }: { title: string; 
           {back.label}
         </Link>
       )}
-      <header className="page-header">
+      <header className={hidden ? 'page-header sr-only' : 'page-header'}>
         <div>
           <h1 tabIndex={-1} id="page-title" ref={h1}>
             {title}
@@ -296,7 +297,7 @@ export function Check({ label, checked, onChange, hint }: { label: string; check
   );
 }
 
-export function Segmented<T extends string>({ legend, value, onChange, options, hideLegend = false }: { legend: string; value: T; onChange: (v: T) => void; options: Array<{ value: T; label: string }>; hideLegend?: boolean }) {
+export function Segmented<T extends string>({ legend, value, onChange, options, hideLegend = false }: { legend: string; value: T; onChange: (v: T) => void; options: Array<{ value: T; label: string; icon?: IconName }>; hideLegend?: boolean }) {
   const name = useId();
   return (
     <fieldset>
@@ -305,6 +306,7 @@ export function Segmented<T extends string>({ legend, value, onChange, options, 
         {options.map((o) => (
           <label key={o.value}>
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
+            {o.icon && <Icon name={o.icon} />}
             {o.label}
           </label>
         ))}
@@ -462,4 +464,11 @@ export function InternalLabel({ text = 'Interno · no se comparte' }: { text?: s
       {text}
     </span>
   );
+}
+
+/** Pone su contenido en la barra de arriba (pantallas de detalle en el celular, como el diseño). */
+export function TopbarSlot({ children }: { children: ReactNode }) {
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  useEffect(() => setEl(document.getElementById('topbar-slot')), []);
+  return el ? createPortal(children, el) : null;
 }

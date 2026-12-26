@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [Sin publicar]
+
+### Cambiado
+- **Tema Chediek Home (predeterminado) igual al diseño de referencia:** fondo rosa empolvado con luz arriba, tarjetas de vidrio claro, logo «CH · CHEDIEK HOME», botones cacao en píldora y barra inferior de 6 pestañas (Inicio, Productos, Pedidos, Clientes, Gastos y Calc.).
+- **Inicio:** buscador con botón para escanear códigos (cámara, donde el dispositivo lo permite), mosaicos de categorías con ícono y «Productos destacados» en 3 columnas (corazón, colores y precio). El catálogo completo, con stock y botones para armar pedidos, sigue en Productos.
+- **Ficha de producto:** volver, favorito y compartir arriba; título debajo de la foto; precio y stock en una fila; botón ancho «Guardar cambios» siempre a mano.
+- **Pedido:** renglones compactos con foto, − / + y tacho; subtotal, envío y total; método de entrega; «Descargar recibo», «WhatsApp» y «Generar pedido» abajo.
+- **Panel de Gastos:** pestañas Diario / Quincenal / Mensual con ícono, tres tarjetas y detalle por rubro (con gastos generales) que se abre para ver cada gasto.
+- **Calculadora de Precios:** pantalla propia (pestaña «Calc.»), producto arriba, costo, gastos asignados y margen deseado, precio recomendado grande con su desglose, colores y notas del producto, y «Guardar Producto» (crea el producto nuevo con costo, precio y notas).
+- Los importes en pantalla se ven como en el diseño: «$24.990» (sin «,00» cuando no hay centavos). Los PDF y el mensaje de presupuesto no cambian.
+
+### Agregado
+- **Tema de la app en Ajustes y Personalización:** «Chediek Home» (predeterminado) o «Shitakoi», el estilo de la familia (papel, tinta y sello rojo, con el logo QM y el sello), en claro y oscuro.
+- Prueba de accesibilidad (axe) del tema Shitakoi en claro y oscuro.
+
+### Corregido
+- Las pastillas de filtros (Presupuestos, Pedidos) se achicaban y cortaban el texto: ahora la fila se desliza.
+
 ## [1.3.0] — 2026-12-06
 
 ### Cambiado

@@ -16,6 +16,7 @@
           var p = JSON.parse(localStorage.getItem('qm-theme') || '{}');
           var dark = p.themeMode === 'dark' || ((!p.themeMode || p.themeMode === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.dataset.skin = p.paletteId === 'shitakoi' && !p.customAccent ? 'shitakoi' : 'chediek';
           if (dark) { document.documentElement.style.background = '#121314'; }
         } catch (e) {}
       })();

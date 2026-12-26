@@ -33,7 +33,7 @@ test('stock por variante: ingreso, ajuste, venta que descuenta y cancelación qu
 
   // Nueva variante con muestra de color: se guarda con el producto
   await page.getByRole('button', { name: 'Agregar color Lavanda' }).click();
-  await page.getByRole('button', { name: 'Guardar producto' }).click();
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(page.getByText('Producto guardado')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stock de Lavanda' })).toBeEnabled();
 
@@ -82,21 +82,21 @@ test('pedido: seña, saldo, envío calculado y comprobante sin datos internos', 
   await ship.getByText('Valores de cálculo').click();
   await ship.getByLabel('Nafta / diésel por litro').fill('1250');
   await ship.getByLabel('Valor de tu hora').fill('6000');
-  await expect(ship.getByTestId('ship-cost')).toHaveText('$ 6.780,00');
-  await expect(ship.getByTestId('ship-suggested')).toHaveText('$ 6.800,00');
+  await expect(ship.getByTestId('ship-cost')).toHaveText('$6.780');
+  await expect(ship.getByTestId('ship-suggested')).toHaveText('$6.800');
   await ship.getByRole('button', { name: 'Aplicar precio al pedido' }).click();
   await expect(page.getByLabel('Envío cobrado')).toHaveValue(/^6\.?800,00$/);
 
   // Seña del 50 %
   await page.getByRole('button', { name: 'Registrar seña' }).click();
   const total = await page.getByTestId('sale-total').innerText();
-  await expect(page.getByTestId('sale-balance')).not.toHaveText('$ 0,00');
-  await page.getByRole('button', { name: 'Guardar pedido' }).click();
+  await expect(page.getByTestId('sale-balance')).not.toHaveText('$0');
+  await page.getByRole('button', { name: 'Generar pedido' }).click();
   await expect(page.locator('#page-title')).toHaveText(/Pedido V-\d+/);
   await expect(page.locator('.page-header').getByText('Por entregar', { exact: true })).toBeVisible();
 
   // Comprobante para el cliente
-  await page.getByRole('button', { name: 'Comprobante' }).click();
+  await page.getByRole('button', { name: 'Descargar recibo' }).click();
   const r = page.getByRole('dialog', { name: /Pedido V-\d+ para el cliente/ });
   const text = (await r.getByLabel('Mensaje (podés editarlo)').inputValue()).replace(/ /g, ' ');
   expect(text).toContain('Seña');
@@ -111,7 +111,7 @@ test('pedido: seña, saldo, envío calculado y comprobante sin datos internos', 
   // Entregado: suma y queda saldado al registrar el saldo
   await page.getByLabel('Estado del pedido').selectOption('entregado');
   await page.getByRole('button', { name: 'Registrar pago' }).click();
-  await expect(page.getByTestId('sale-balance')).toHaveText('$ 0,00');
+  await expect(page.getByTestId('sale-balance')).toHaveText('$0');
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(page.locator('.page-header').getByText('Entregado')).toBeVisible();
 });
@@ -119,7 +119,7 @@ test('pedido: seña, saldo, envío calculado y comprobante sin datos internos', 
 test('menú lateral, panel de gastos, envíos y catálogo en grilla con favoritos', async ({ page }) => {
   await loadDemo(page);
   await nav(page, 'Panel de gastos');
-  await expect(page.locator('#page-title')).toHaveText('Panel de gastos');
+  await expect(page.locator('#page-title')).toHaveText('Panel de Gastos');
   await page.getByText('Quincenal', { exact: true }).click();
   await expect(page.getByTestId('period-label')).toContainText(/al/);
   await page.getByRole('button', { name: 'Período anterior' }).click();
@@ -143,12 +143,12 @@ test('menú lateral, panel de gastos, envíos y catálogo en grilla con favorito
   await expect(fav).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Ver en lista' }).click();
   await expect(page.getByRole('list', { name: 'Catálogo' })).toHaveCount(0);
-  // Inicio abre con el catálogo (favoritos primero) y vuelve a la cuadrícula.
+  // Inicio abre con los productos destacados (favoritos primero), como el diseño.
   await page.goto('/#/');
-  await page.getByRole('button', { name: 'Ver en cuadrícula' }).click();
-  await expect(page.getByRole('list', { name: 'Catálogo' })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Catálogo' }).getByRole('link').first()).toContainText(/Banco largo|Lámpara|Mesa/);
-  await expect(page.getByRole('link', { name: /Banco largo/ })).toBeVisible();
+  const featured = page.getByRole('list', { name: 'Productos destacados' });
+  await expect(featured).toBeVisible();
+  await expect(featured.getByRole('link').first()).toContainText(/Banco largo|Lámpara|Mesa/);
+  await expect(featured.getByRole('link', { name: /Banco largo/ })).toBeVisible();
   await noHorizontalScroll(page);
 });
 
@@ -205,9 +205,9 @@ test('respaldo: muestra el estado y registra la fecha al exportar', async ({ pag
   await expect(page.getByTestId('last-backup')).not.toHaveText('Nunca');
 });
 
-test('pedido desde el catálogo de Inicio: + y −, elegir color, barra «Ver pedido» y pedido nuevo', async ({ page }) => {
+test('pedido desde el catálogo de Productos: + y −, elegir color, barra «Ver pedido» y pedido nuevo', async ({ page }) => {
   await loadDemo(page);
-  await page.goto('/#/');
+  await page.goto('/#/productos');
   const catalog = page.getByRole('list', { name: 'Catálogo' });
   await expect(catalog).toBeVisible();
   // Producto sin variantes: + suma, aparece el contador y la barra
@@ -230,7 +230,7 @@ test('pedido desde el catálogo de Inicio: + y −, elegir color, barra «Ver pe
   await expect(page.locator('#page-title')).toHaveText('Nuevo pedido');
   await expect(page.getByLabel('Descripción').nth(0)).toHaveValue('Banco largo');
   await expect(page.getByLabel('Descripción').nth(1)).toHaveValue('Almohadón 45×45 (Verde salvia)');
-  await page.getByRole('button', { name: 'Guardar pedido' }).click();
+  await page.getByRole('button', { name: 'Generar pedido' }).click();
   await expect(page.getByText(/Pedido V-\d+ registrado/)).toBeVisible();
   // Guardado: el pedido en armado se vacía
   await page.goto('/#/productos');
