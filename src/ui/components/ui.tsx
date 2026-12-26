@@ -467,8 +467,22 @@ export function InternalLabel({ text = 'Interno · no se comparte' }: { text?: s
 }
 
 /** Pone su contenido en la barra de arriba (pantallas de detalle en el celular, como el diseño). */
-export function TopbarSlot({ children }: { children: ReactNode }) {
+/**
+ * Botones de la barra de arriba (celular). En la compu esa barra no existe:
+ * se muestran en su lugar dentro de la página, así no se pierde ninguna acción.
+ */
+export function TopbarSlot({ children, desktop = true }: { children: ReactNode; /** En la compu, mostrarlo dentro de la página (false: la página ya tiene ese botón). */ desktop?: boolean }) {
+  const wide = () => typeof matchMedia !== 'undefined' && matchMedia('(min-width: 900px)').matches;
+  const [desk, setDesk] = useState(wide);
   const [el, setEl] = useState<HTMLElement | null>(null);
-  useEffect(() => setEl(document.getElementById('topbar-slot')), []);
+  useEffect(() => {
+    setEl(document.getElementById('topbar-slot'));
+    if (typeof matchMedia === 'undefined') return;
+    const mq = matchMedia('(min-width: 900px)');
+    const on = () => setDesk(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  if (desk) return desktop ? <div className="topbar-slot-inline">{children}</div> : null;
   return el ? createPortal(children, el) : null;
 }

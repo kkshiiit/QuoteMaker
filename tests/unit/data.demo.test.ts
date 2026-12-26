@@ -13,9 +13,9 @@ describe('datos de ejemplo', () => {
     expect(await isDatabaseEmpty()).toBe(false);
     const products = await db.products.toArray();
     expect(products.filter((p) => p.currentCost).length).toBe(6);
-    const mesa = products.find((p) => p.sku === 'MES-120')!;
-    // Último lote: 2 × 165.000 sin gastos
-    expect(mesa.currentCost).toBe('165000.0000');
+    const mesa = products.find((p) => p.sku === 'SAB-AJ')!;
+    // Último lote: 6 × 11.200 sin gastos
+    expect(mesa.currentCost).toBe('11200.0000');
     const quotes = await db.quotes.toArray();
     expect(quotes).toHaveLength(4);
     expect(quotes.filter((q) => q.frozen).length).toBe(3);

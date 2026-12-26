@@ -7,10 +7,13 @@ import { saveProduct } from '../../data/services';
 import { overheadPerUnit } from '../../domain/costing';
 import { D, type Dec, toDec } from '../../domain/money';
 import { analyzePrice, applyRounding, buildScenarios, ROUNDING_LABELS, solvePrice, type PriceAnalysis, type RoundingRule } from '../../domain/pricing';
-import { Check, DecimalField, InternalLabel, SelectField, TextField, useToast } from '../components/ui';
+import { DecimalField, InternalLabel, SelectField, TextField, useToast } from '../components/ui';
 import { productColors } from '../components/Catalog';
 import { Swatch } from '../components/StockPanel';
 import { pct, useMoney, useSettings } from '../hooks';
+
+/** Gastos generales del período ÷ unidades estimadas del mismo período (por unidad da lo mismo en los tres). */
+const PERIODS = ['Mensual', 'Quincenal', 'Diario'] as const;
 
 const REASON = {
   denominator: 'Cargos porcentuales + margen suman 100 % o más: no existe un precio que lo logre. Bajá el margen o los cargos.',
@@ -38,7 +41,7 @@ export default function Calculator() {
   const [discount, setDiscount] = useState<Dec | ''>('');
   const [current, setCurrent] = useState<Dec | ''>('');
   const [rounding, setRounding] = useState<RoundingRule>(settings.rounding);
-  const [useOverhead, setUseOverhead] = useState(false);
+  const [period, setPeriod] = useState<string>('');
   const [init, setInit] = useState(false);
   const [notes, setNotes] = useState('');
   const navigate = useNavigate();
@@ -61,7 +64,7 @@ export default function Calculator() {
   }, [init, products, productId, settings]);
 
   const overheadUnit = useMemo(() => (overheads ? overheadPerUnit(overheads, settings.estimatedMonthlyUnits) : null), [overheads, settings.estimatedMonthlyUnits]);
-  const fixedTotal = D(fixed || '0').plus(useOverhead && overheadUnit ? overheadUnit : 0);
+  const fixedTotal = D(fixed || '0');
 
   const result = useMemo(() => {
     if (cost === '') return null;
@@ -131,12 +134,23 @@ export default function Calculator() {
         </section>
 
         <section className="card calc-inputs" aria-label="Variables del cálculo">
-          <div className="form-grid cols-2">
+          <div className="form-grid calc-row3">
+            <SelectField<string>
+              label="Período de gastos"
+              value={period}
+              onChange={(v) => {
+                setPeriod(v);
+                if (v && overheadUnit) setFixed(toDec(D(overheadUnit).round(0), 2));
+              }}
+              options={[{ value: '', label: 'Sin gastos' }, ...PERIODS.map((p) => ({ value: p, label: p }))]}
+            />
             <DecimalField label="Costo del producto" prefix="$" value={cost} onChange={setCost} />
             <DecimalField label="Gastos asignados" prefix="$" value={fixed} onChange={setFixed} />
             <DecimalField className="span-all" label="Margen deseado" suffix="%" value={margin} onChange={setMargin} />
           </div>
-          <p className="small muted calc-note">Gastos asignados: lo que le toca a cada unidad de embalaje, comisiones fijas o envío no cobrado. El margen es sobre el precio de venta.</p>
+          <p className="small muted calc-note">
+            Al elegir un período, los gastos generales se reparten entre las unidades que estimás vender{overheadUnit ? '' : ' (configuralo en Ajustes)'}. El margen es sobre el precio de venta.
+          </p>
           <details className="calc-more">
             <summary>Más opciones</summary>
             <div className="form-grid cols-2">
@@ -151,14 +165,6 @@ export default function Calculator() {
                 onChange={setRounding}
                 options={(Object.keys(ROUNDING_LABELS) as RoundingRule[]).map((r) => ({ value: r, label: ROUNDING_LABELS[r] }))}
               />
-              <div className="span-all">
-                <Check
-                  label={`Sumar gastos generales por unidad${overheadUnit ? ` (${money(overheadUnit)})` : ''}`}
-                  checked={useOverhead}
-                  onChange={setUseOverhead}
-                  hint={overheadUnit ? 'Gastos generales marcados para prorratear ÷ unidades estimadas por mes (Ajustes).' : 'Configurá las unidades estimadas por mes y marcá gastos generales para prorratear.'}
-                />
-              </div>
             </div>
           </details>
         </section>
@@ -179,6 +185,12 @@ export default function Calculator() {
                 <p className="num price-big">{money(result.recommended)}</p>
               </div>
               <dl className="calc-break">
+                {period && (
+                  <>
+                    <dt>Período:</dt>
+                    <dd>{period}</dd>
+                  </>
+                )}
                 <dt>Costo producto:</dt>
                 <dd className="num">{money(cost || '0')}</dd>
                 <dt>Gastos asignados:</dt>

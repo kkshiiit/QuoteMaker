@@ -176,6 +176,10 @@ function ProductDetailForm() {
           <button type="button" className={`btn btn-icon topbar-round ${stored?.favorite ? 'is-fav' : ''}`} aria-pressed={!!stored?.favorite} aria-label={`Favorito: ${form.name}`} onClick={() => void toggleFav()}>
             <Icon name="heart" />
           </button>
+        </TopbarSlot>
+      )}
+      {!isNew && stored && (
+        <TopbarSlot desktop={false}>
           <button type="button" className="btn btn-icon topbar-round" aria-label="Compartir producto" aria-haspopup="dialog" onClick={() => setSharing(true)}>
             <Icon name="upload" />
           </button>

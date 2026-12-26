@@ -54,7 +54,7 @@ export default function Categories() {
         <EmptyState icon="tag" title="Sin categorías" text="Creá categorías como «Muebles» o «Iluminación»." />
       ) : (
         <ul className="list">
-          {(cats ?? []).sort((a, b) => Number(a.archived) - Number(b.archived) || a.name.localeCompare(b.name, 'es')).map((c) => (
+          {(cats ?? []).sort((a, b) => Number(a.archived) - Number(b.archived) || a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name, 'es')).map((c) => (
             <li key={c.id} className="list-item">
               <div className="grow field">
                 <label htmlFor={`c-${c.id}`} className="sr-only">Nombre de la categoría</label>

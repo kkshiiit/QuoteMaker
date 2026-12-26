@@ -166,7 +166,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
         <div className="drawer-body">
           <div className="row-between">
             <span className="brand">
-              <Wordmark size={28} />
+              <Wordmark size={46} />
             </span>
             <button className="btn btn-icon btn-ghost" aria-label="Cerrar menú" onClick={onClose}>
               <Icon name="x" />

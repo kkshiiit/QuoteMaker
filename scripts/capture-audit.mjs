@@ -30,7 +30,7 @@ async function seed(page) {
     await start.waitFor({ state: 'detached' });
   }
   await page.getByRole('button', { name: 'Probar con datos de ejemplo' }).click();
-  await page.getByRole('heading', { name: 'Hola, Taller Aurora' }).waitFor({ timeout: 30000 });
+  await page.getByRole('heading', { name: 'Hola, Chediek Home' }).waitFor({ timeout: 30000 });
   await page.getByRole('heading', { name: 'Primeros pasos' }).waitFor({ state: 'detached', timeout: 30000 });
 }
 
@@ -46,9 +46,9 @@ const STEPS = [
     'catalogo-elegir-color',
     async (p) => {
       await go(p, '/productos');
-      await p.getByRole('button', { name: /Agregar Almohadón .* al pedido/ }).click();
+      await p.getByRole('button', { name: /Agregar Toallitas de Mano al pedido/ }).click();
       await p.locator('dialog[open]').waitFor();
-      await p.locator('dialog[open]').getByRole('button', { name: /Agregar Almohadón/ }).first().click();
+      await p.locator('dialog[open]').getByRole('button', { name: /Agregar Toallitas de Mano/ }).first().click();
       await sleep(400);
     },
   ],
@@ -56,13 +56,13 @@ const STEPS = [
     'catalogo-con-pedido',
     async (p) => {
       await go(p, '/productos');
-      await p.getByRole('button', { name: 'Agregar Banco largo al pedido' }).click();
-      await p.getByRole('button', { name: 'Sumar una unidad de Banco largo' }).click();
+      await p.getByRole('button', { name: 'Agregar Fundas de Almohada City Blanco al pedido' }).click();
+      await p.getByRole('button', { name: 'Sumar una unidad de Fundas de Almohada City Blanco' }).click();
       await sleep(400);
     },
   ],
   ['pedido-desde-catalogo', async (p) => (await go(p, '/productos'), await clickNav(p, p.getByRole('link', { name: /Ver pedido/ })))],
-  ['producto-detalle', async (p) => (await go(p, '/productos'), await clickNav(p, p.getByRole('link', { name: /Mesa de roble/ }).first()))],
+  ['producto-detalle', async (p) => (await go(p, '/productos'), await clickNav(p, p.getByRole('link', { name: /Sábana Ajustable/ }).first()))],
   ['producto-nuevo', (p) => go(p, '/productos/nuevo')],
   ['compras', (p) => go(p, '/costos/compras')],
   ['compra-detalle', async (p) => (await go(p, '/costos/compras'), await clickNav(p, firstItem(p)))],

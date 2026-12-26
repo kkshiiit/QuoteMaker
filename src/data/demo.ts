@@ -34,6 +34,14 @@ export async function isDatabaseEmpty(): Promise<boolean> {
   return counts.every((c) => c === 0);
 }
 
+const SAB_COLORS: Array<[string, string]> = [
+  ['Blanco', '#ffffff'],
+  ['Gris', '#bdbabb'],
+  ['Rosa', '#e7b7b9'],
+  ['Beige', '#eedcc6'],
+  ['Negro', '#2a2526'],
+];
+
 export async function loadDemoData(): Promise<void> {
   await initCore(); // los costos y precios de ejemplo se calculan con el núcleo
   const today = todayIso();
@@ -41,54 +49,89 @@ export async function loadDemoData(): Promise<void> {
   const s = await getSettings();
   await saveSettings({
     ...s,
-    businessName: 'Taller Aurora',
-    legalName: 'Aurora Muebles (ejemplo)',
+    businessName: 'Chediek Home',
+    legalName: 'Chediek Home (ejemplo)',
     phone: '+54 9 11 5555-0100',
-    email: 'hola@taller-aurora.example',
+    email: 'hola@chediek-home.example',
     address: 'Av. Ficticia 1234, Buenos Aires',
-    website: 'taller-aurora.example',
-    instagram: '@taller.aurora.ejemplo',
-    facebook: 'facebook.com/taller.aurora.ejemplo',
-    tiktok: '@taller.aurora.ejemplo',
+    website: 'chediek-home.example',
+    instagram: '@chediek.home.ejemplo',
+    facebook: 'facebook.com/chediek.home.ejemplo',
+    tiktok: '@chediek.home.ejemplo',
     defaultTaxPct: '21',
     defaultTargetMarginPct: '40',
     defaultPctCharges: '4',
-    estimatedMonthlyUnits: '60',
-    quotePrefix: 'TA-',
+    estimatedMonthlyUnits: '170',
+    quotePrefix: 'CH-',
     defaultConditions: 'Seña del 50 % para confirmar. Entrega en 10 días hábiles. Precios válidos hasta la fecha indicada.',
   });
 
   const cat = async (name: string) => putRecord('categories', { ...createBase(), name, archived: false });
-  const [muebles, deco] = [await cat('Muebles'), await cat('Decoración')];
+  // Las 7 categorías del diseño de Chediek Home (fotos: recortes del diseño de referencia).
+  const muebles = await cat('Blanquería');
+  for (const n of ['Ropa Niño', 'Ropa Adulto', 'Ropa Bebé']) await cat(n);
+  const sahum = await cat('Sahumerios');
+  await cat('Hornillos');
+  const deco = await cat('Velas');
+  const photo = async (name: string): Promise<Partial<Product>> => {
+    try {
+      const r = await fetch(`${import.meta.env.BASE_URL}demo/${name}.webp`);
+      if (!r.ok) return {};
+      const b = await r.blob();
+      const url = await new Promise<string>((ok, ko) => { const f = new FileReader(); f.onload = () => ok(String(f.result)); f.onerror = ko; f.readAsDataURL(b); });
+      return { image: url, photos: [url] };
+    } catch {
+      return {}; // sin red (pruebas unitarias): productos sin foto
+    }
+  };
 
   const sup = async (x: Partial<Supplier>) => putRecord('suppliers', { ...emptySupplier(), ...x });
-  const maderera = await sup({ name: 'Maderera del Norte (ejemplo)', contactName: 'Ramiro', phone: '11 4000-0001', notes: 'Paga a 30 días.' });
-  const textil = await sup({ name: 'Textiles Sur (ejemplo)', contactName: 'Paula', phone: '11 4000-0002' });
+  const maderera = await sup({ name: 'Textil Cásatex (ejemplo)', contactName: 'Ramiro', phone: '11 4000-0001', notes: 'Paga a 30 días.' });
+  const textil = await sup({ name: 'Aromas del Sur (ejemplo)', contactName: 'Paula', phone: '11 4000-0002' });
 
   const prod = async (x: Partial<Product>) => saveProduct({ ...emptyProduct(), ...x });
-  const mesa = await prod({ favorite: true, name: 'Mesa de roble 120 cm', description: 'Roble macizo, terminación aceite natural', categoryId: muebles.id, supplierId: maderera.id, sku: 'MES-120', unitWeight: '22', unitVolume: '180' });
-  const silla = await prod({ name: 'Silla tapizada', description: 'Estructura de roble, tapizado lino gris', categoryId: muebles.id, supplierId: textil.id, sku: 'SIL-01', unitWeight: '6', unitVolume: '90' });
-  const banco = await prod({ name: 'Banco largo', description: 'Para mesa de 120 cm', categoryId: muebles.id, supplierId: maderera.id, sku: 'BAN-01', unitWeight: '9', unitVolume: '60' });
-  const lampara = await prod({ name: 'Lámpara de pie', description: 'Pantalla de lino', categoryId: deco.id, sku: 'LAM-01', unitWeight: '3', unitVolume: '40', manualCost: '28000', favorite: true });
+  const mesa = await prod({
+    ...(await photo('sabana')),
+    favorite: true,
+    name: 'Sábana Ajustable Cásatex',
+    description: 'Sábana ajustable de excelente calidad, suave, resistente y de fácil cuidado. Ideal para uso diario.',
+    categoryId: muebles.id,
+    supplierId: maderera.id,
+    sku: 'SAB-AJ',
+    unitWeight: '0.9',
+    unitVolume: '6',
+    manualPrice: '24990',
+    trackStock: true,
+    variants: SAB_COLORS.flatMap(([color, colorHex]) => ['Full', 'Queen', 'King'].map((size) => ({ id: `sab-${color.toLowerCase()}-${size.toLowerCase()}`, color, colorHex, size }))),
+  });
+  // 43 sábanas, repartidas entre colores y medidas (42 tras el pedido confirmado)
+  for (const [i, v] of (mesa.variants ?? []).entries()) await addStockMove(mesa.id, v.id, String([3, 4, 2][i % 3]! - (i < 2 ? 1 : 0)), 'in', 'Compra a Textil Cásatex');
+  const silla = await prod({ ...(await photo('sahumerios')), favorite: true, name: 'Sahumerios', description: 'Varias fragancias, caja de 20 varillas', categoryId: sahum.id, supplierId: textil.id, sku: 'SAH-20', unitWeight: '0.1', unitVolume: '1', manualPrice: '3990' });
+  const banco = await prod({ ...(await photo('fundas')), favorite: true, name: 'Fundas de Almohada City Blanco', description: 'Par de fundas 50 × 70 cm, algodón', categoryId: muebles.id, supplierId: maderera.id, sku: 'FUN-CITY', unitWeight: '0.4', unitVolume: '3', manualPrice: '7990' });
+  const lampara = await prod({ ...(await photo('velas')), name: 'Velas Aromáticas', description: 'Vela aromática de soja, 250 g', categoryId: deco.id, sku: 'VEL-250', unitWeight: '0.3', unitVolume: '1', manualCost: '4200', manualPrice: '9990', targetMarginPct: '50', favorite: true });
   const cojin = await prod({
-    name: 'Almohadón 45×45',
-    categoryId: deco.id,
+    ...(await photo('toallitas')),
+    favorite: true,
+    name: 'Toallitas de Mano',
+    categoryId: muebles.id,
     supplierId: textil.id,
-    sku: 'ALM-45',
-    unitWeight: '0.5',
-    unitVolume: '10',
+    sku: 'TOA-MANO',
+    unitWeight: '0.2',
+    unitVolume: '2',
+    manualPrice: '4990',
     trackStock: true,
     lowStockAt: '2',
     variants: [
-      { id: 'alm-crudo', color: 'Crudo', colorHex: '#efe6d2', size: '' },
-      { id: 'alm-salvia', color: 'Verde salvia', colorHex: '#9cb59a', size: '' },
-      { id: 'alm-terracota', color: 'Terracota', colorHex: '#c0643f', size: '' },
+      { id: 'alm-crudo', color: 'Natural', colorHex: '#efe6d2', size: '' },
+      { id: 'alm-salvia', color: 'Rosado', colorHex: '#e3b5b0', size: '' },
+      { id: 'alm-terracota', color: 'Topo', colorHex: '#a8958c', size: '' },
     ],
   });
-  await addStockMove(cojin.id, 'alm-crudo', '8', 'in', 'Compra a Textiles Sur');
-  await addStockMove(cojin.id, 'alm-salvia', '6', 'in', 'Compra a Textiles Sur');
-  await addStockMove(cojin.id, 'alm-terracota', '3', 'in', 'Compra a Textiles Sur');
-  await prod({ name: 'Servicio de armado', description: 'Armado e instalación en domicilio', unit: 'servicio', manualCost: '8000', manualPrice: '15000' });
+  await addStockMove(cojin.id, 'alm-crudo', '8', 'in', 'Compra a Aromas del Sur');
+  await addStockMove(cojin.id, 'alm-salvia', '6', 'in', 'Compra a Aromas del Sur');
+  await addStockMove(cojin.id, 'alm-terracota', '3', 'in', 'Compra a Aromas del Sur');
+  const difusor = await prod({ ...(await photo('difusor')), name: 'Difusor aromático', description: 'Difusor de varillas, 100 ml', categoryId: sahum.id, supplierId: textil.id, sku: 'DIF-100', manualPrice: '8990' });
+  await prod({ name: 'Envoltorio para regalo', description: 'Caja, papel y moño', unit: 'servicio', manualCost: '800', manualPrice: '1500' });
 
   const purchase = async (date: string, supplierId: string, items: Array<[Product, string, string]>, extra = '0', ref = '') => {
     const p = emptyPurchase(s.currency);
@@ -97,31 +140,31 @@ export async function loadDemoData(): Promise<void> {
     await savePurchase(p);
     return p;
   };
-  const p1 = await purchase(d(40), maderera.id, [[mesa, '4', '150000'], [banco, '6', '38000']], '12000', 'FC A-0001-0042');
-  const p2 = await purchase(d(25), textil.id, [[silla, '12', '42000'], [cojin, '20', '6500']], '0', 'FC B-0003-0107');
-  await purchase(d(5), maderera.id, [[mesa, '2', '165000']], '0', 'FC A-0001-0058');
+  const p1 = await purchase(d(40), maderera.id, [[mesa, '10', '10500'], [banco, '12', '3600']], '12000', 'FC A-0001-0042');
+  const p2 = await purchase(d(25), textil.id, [[silla, '40', '1500'], [cojin, '20', '2100']], '0', 'FC B-0003-0107');
+  await purchase(d(5), maderera.id, [[mesa, '6', '11200']], '0', 'FC A-0001-0058');
 
-  await saveExpense({ ...emptyExpense(), date: d(40), category: 'Combustible', description: 'Viaje a la maderera', amount: '24000', target: 'purchase', purchaseId: p1.id, method: 'weight' });
-  await saveExpense({ ...emptyExpense(), date: d(40), category: 'Peajes', description: 'Autopista ida y vuelta', amount: '6800', target: 'purchase', purchaseId: p1.id, method: 'units' });
-  await saveExpense({ ...emptyExpense(), date: d(25), category: 'Envío de compra', description: 'Flete de tela', amount: '18000', target: 'purchase', purchaseId: p2.id, method: 'value' });
-  await saveExpense({ ...emptyExpense(), date: d(20), category: 'Embalaje', description: 'Film y cartón', amount: '9600', target: 'products', productIds: [silla.id, banco.id], method: 'units' });
-  await saveExpense({ ...emptyExpense(), date: d(3), category: 'Estacionamiento', description: 'Feria de diseño', amount: '4500' });
+  await saveExpense({ ...emptyExpense(), date: d(40), category: 'Viáticos', description: 'Viaje al proveedor textil', amount: '8500', target: 'purchase', purchaseId: p1.id, method: 'weight' });
+  await saveExpense({ ...emptyExpense(), date: d(40), category: 'Pintura', description: 'Pintura para el local', amount: '6800', target: 'purchase', purchaseId: p1.id, method: 'units' });
+  await saveExpense({ ...emptyExpense(), date: d(25), category: 'Envíos', description: 'Flete de la mercadería', amount: '31260', target: 'purchase', purchaseId: p2.id, method: 'value' });
+  await saveExpense({ ...emptyExpense(), date: d(20), category: 'Ménsulas', description: 'Ménsulas para estantes', amount: '9600', target: 'products', productIds: [silla.id, banco.id], method: 'units' });
+  await saveExpense({ ...emptyExpense(), date: d(3), category: 'Etiquetas para precio', description: 'Rollo de etiquetas', amount: '4500' });
 
   const oh = async (name: string, category: string, amount: string, include: boolean, frequency: 'monthly' | 'yearly' = 'monthly') =>
     putRecord('overheads', { ...createBase(), name, category, amount, currency: s.currency, frequency, kind: 'fixed' as const, startDate: d(120), endDate: null, active: true, includeInUnitCost: include, notes: '' });
-  await oh('Alquiler del taller', 'Alquiler', '180000', true);
-  await oh('Internet', 'Internet', '22000', true);
+  await oh('Alquiler del local', 'Alquiler', '180000', true);
+  await oh('Luz / Electricidad', 'Servicios', '12800', true);
   await oh('Publicidad en redes', 'Publicidad', '35000', false);
 
   const cust = async (x: Partial<Customer>) => putRecord('customers', { ...emptyCustomer(), ...x });
   const lucia = await cust({ name: 'Lucía Fernández', phone: '+54 9 11 5555-0201', email: 'lucia@example.com', address: 'Calle Imaginaria 742', notes: 'Prefiere entregas por la tarde.' });
-  const estudio = await cust({ name: 'Estudio Norte Arquitectura', phone: '+54 9 11 5555-0202', email: 'compras@estudionorte.example', taxId: '30-00000000-0' });
+  const estudio = await cust({ name: 'María González', phone: '+54 9 11 5555-0202', email: 'maria@example.com', taxId: '27-00000000-0' });
   const martin = await cust({ name: 'Martín Gómez', phone: '+54 9 11 5555-0203' });
   await cust({ name: 'Café Las Palmas', phone: '+54 9 11 5555-0204', email: 'contacto@laspalmas.example' });
 
   const settings = await getSettings();
   const fresh = async (p: Product) => (await db.products.get(p.id))!;
-  const item = async (p: Product, qty: string, disc = '0') => ({ ...itemFromProduct(await fresh(p), suggestedPrice(await fresh(p), settings)), quantity: qty, discountPct: disc });
+  const item = async (p: Product, qty: string, disc = '0') => { const f = await fresh(p); return { ...itemFromProduct(f, f.manualPrice ?? suggestedPrice(f, settings)), quantity: qty, discountPct: disc }; };
 
   const quote = async (c: Customer, items: Awaited<ReturnType<typeof item>>[], extra: Record<string, string> = {}, statuses: Array<'sent' | 'accepted' | 'rejected'> = [], daysAgo = 0) => {
     let q = await createQuote(c);
@@ -138,9 +181,9 @@ export async function loadDemoData(): Promise<void> {
   const sale = async (x: Partial<Sale>, items: Awaited<ReturnType<typeof item>>[]) => saveSale({ ...emptySale(), ...x, items: items.map((it) => ({ ...it, description: it.description.split(' — ')[0] ?? it.description })) });
   await sale({ date: d(9), channel: 'presencial', customerId: martin.id, customerName: martin.name, paymentMethod: 'Efectivo' }, [await item(lampara, '1')]);
   const v = async (p: Product, qty: string, variantId: string, label: string) => ({ ...(await item(p, qty)), variantId, description: `${p.name} (${label})` });
-  await sale({ date: d(4), channel: 'online', platform: 'Instagram', customerId: lucia.id, customerName: lucia.name, paymentMethod: 'Transferencia', shippingCharged: '6000' }, [await v(cojin, '4', 'alm-crudo', 'Crudo')]);
+  await sale({ date: d(4), channel: 'online', platform: 'Instagram', customerId: lucia.id, customerName: lucia.name, paymentMethod: 'Transferencia', shippingCharged: '6000' }, [await v(cojin, '4', 'alm-crudo', 'Natural')]);
   await sale({ date: d(2), channel: 'online', platform: 'WhatsApp', customerName: 'Sofía R.', paymentMethod: 'Mercado Pago' }, [await item(silla, '2')]);
-  await sale({ date: d(0), channel: 'presencial', paymentMethod: 'Débito' }, [await v(cojin, '2', 'alm-salvia', 'Verde salvia')]);
+  await sale({ date: d(0), channel: 'presencial', paymentMethod: 'Débito' }, [await v(cojin, '2', 'alm-salvia', 'Rosado')]);
   // Pedido confirmado con seña, envío a domicilio y saldo pendiente
   await sale(
     {
@@ -155,6 +198,11 @@ export async function loadDemoData(): Promise<void> {
       payments: [{ id: newId(), date: d(1), amount: '30000', method: 'Transferencia', note: 'Seña' }],
       delivery: { mode: 'envio', address: 'Av. Corrientes 1234, CABA', date: d(-3), internalCost: '2400', internalNote: '8,5 km ida y vuelta en Auto · 51 min' },
     },
-    [await v(cojin, '2', 'alm-terracota', 'Terracota'), await item(lampara, '1')],
+    [await v(cojin, '2', 'alm-terracota', 'Topo'), await item(banco, '1'), await v(mesa, '1', 'sab-gris-queen', 'Gris · Queen'), await item(silla, '1')],
   );
+  // Orden de «Productos destacados» en Inicio (como el diseño): el último tocado va primero.
+  for (const p of [difusor, silla, lampara, cojin, banco, mesa]) {
+    await putRecord('products', await fresh(p));
+    await new Promise((r) => setTimeout(r, 4));
+  }
 }

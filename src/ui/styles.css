@@ -21,7 +21,7 @@
   --radius: 12px;
   --radius-sm: 8px;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 16px rgb(0 0 0 / 0.04);
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --sidebar: 248px;
   --bottom-nav: 64px;
@@ -5764,4 +5764,197 @@ html:not(#\#) .order-del {
   width: 34%;
   height: 34%;
   stroke-width: 1.3;
+}
+
+/* =====================================================================
+   Tema Chediek Home · 2.ª vuelta de fidelidad con el diseño de referencia
+   (logo más grueso, barra de abajo flotante, foto en la bienvenida).
+   ===================================================================== */
+:root[data-skin='chediek'] .wordmark .wm-ch {
+  font-weight: 700;
+  letter-spacing: -0.075em;
+}
+:root[data-skin='chediek'] .wordmark .wm-name {
+  font-weight: 600;
+  font-size: 0.155em;
+  letter-spacing: 0.26em;
+  padding: 0.05em 0.2em;
+}
+@media (max-width: 899px) {
+  :root[data-skin='chediek'] {
+    --bottom-nav: 80px;
+  }
+  :root[data-skin='chediek'] .bottom-nav.bottom-nav-6 {
+    inset: auto 10px calc(10px + env(safe-area-inset-bottom)) 10px;
+    height: 68px;
+    padding: 5px;
+    border: 1px solid var(--glass-edge, var(--line));
+    border-radius: 24px;
+    background: rgb(251 245 243 / 0.84);
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+    backdrop-filter: blur(18px) saturate(1.15);
+    box-shadow: 0 12px 30px -10px rgb(94 60 54 / 0.28), 0 1px 0 rgb(255 255 255 / 0.7) inset;
+  }
+  :root[data-skin='chediek'][data-theme='dark'] .bottom-nav.bottom-nav-6 {
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+  }
+  :root[data-skin='chediek'] .bottom-nav.bottom-nav-6 a {
+    min-height: 56px;
+    border-radius: 18px;
+    font-size: 0.7rem;
+  }
+}
+.w-photo {
+  position: absolute;
+  inset: auto 0 0 0;
+  margin: 0 auto;
+  width: min(100%, 560px);
+  height: auto;
+  display: block;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 80%, transparent 100%);
+  transform: translate(calc(var(--px) * 8px), calc(var(--py) * 5px));
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:root[data-skin='chediek'] .welcome-art {
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  height: min(52vh, 460px);
+}
+:root[data-skin='chediek'] .welcome-cta {
+  background: #3b302c;
+  color: #fbf4f2;
+}
+/* Renglón del pedido: el lápiz abre descripción, precio, descuento y color. */
+.order-line-main {
+  grid-template-columns: 52px minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'thumb info info del'
+    'thumb qty edit total';
+}
+html:not(#\#) .order-edit {
+  grid-area: edit;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  padding: 0;
+  cursor: pointer;
+  border-radius: 999px;
+}
+.order-edit[aria-expanded='true'] {
+  color: var(--accent-ink);
+  background: var(--accent-soft) !important;
+}
+.order-edit svg {
+  width: 17px;
+  height: 17px;
+}
+.order-more {
+  margin: 8px 0 0 60px;
+}
+@media (min-width: 640px) {
+  .order-line-main {
+    grid-template-columns: 52px minmax(0, 1fr) auto auto auto auto;
+    grid-template-areas: 'thumb info qty edit total del';
+  }
+}
+/* Ficha: el menú «⋯» queda a la derecha del nombre, sin dejar un hueco debajo. */
+.product-hero .page-header {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.product-hero .page-header > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.product-hero .page-header > .actions {
+  flex: none;
+  margin: 0;
+  width: auto;
+}
+/* Inicio: la foto de cada tarjeta respeta su proporción aunque la imagen sea alta. */
+.home-img {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+.home-img img {
+  position: absolute;
+  inset: 0;
+}
+/* Inicio (celular): las 7 categorías del diseño entran en una fila. */
+@media (max-width: 639px) {
+  .home-catalog .cat-tiles {
+    gap: 3px;
+  }
+  .home-catalog .cat-tile {
+    flex: 1 0 48px;
+    width: auto;
+    min-width: 48px;
+    min-height: 66px;
+    padding: 6px 1px;
+    font-size: 0.54rem;
+    letter-spacing: -0.02em;
+    gap: 5px;
+  }
+  .home-catalog .cat-tile svg {
+    width: 22px;
+    height: 22px;
+  }
+  .home-catalog .cat-tile span {
+    overflow-wrap: normal;
+  }
+}
+/* Calculadora: período, costo y gastos en una fila, como el diseño. */
+.form-grid.calc-row3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+.calc-row3 > .span-all {
+  grid-column: 1 / -1;
+}
+.form-grid.calc-row3 {
+  align-items: end;
+}
+.calc-row3 label,
+.calc-row3 .field > span:first-child {
+  font-size: 0.74rem;
+  line-height: 1.2;
+}
+html:not(#\#) .calc-row3 .input,
+html:not(#\#) .calc-row3 select {
+  font-size: 0.86rem;
+  padding-inline: 8px;
+}
+html:not(#\#) .calc-row3 .input.has-start {
+  padding-left: 22px;
+}
+.calc-row3 .affix-start {
+  left: 8px;
+  font-size: 0.86rem;
+}
+.calc-row3 label,
+.calc-row3 .field > span:first-child {
+  font-size: 0.7rem;
+}
+/* En la compu, los botones de la barra de arriba quedan dentro de la página. */
+.topbar-slot-inline {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.page-header .actions > .topbar-slot-inline {
+  display: contents;
+}
+html:not(#\#) .topbar-slot-inline .topbar-round {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
 }

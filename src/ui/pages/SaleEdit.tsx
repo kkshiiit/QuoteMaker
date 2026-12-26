@@ -10,7 +10,7 @@ import { computeSaleTotals, salePayments, saleStatus, validateSale } from '../..
 import { stockBalances, stockShortages, variantLabel } from '../../domain/stock';
 import { ONLINE_PLATFORMS, ORDER_STATUS_LABELS, PAYMENT_METHODS, type OrderStatus, type Product, type Sale, type SaleDelivery, type SaleItem } from '../../domain/types';
 import { Icon } from '../components/Icon';
-import { Check, DecimalField, ErrorSummary, InternalLabel, Menu, PageHeader, Segmented, SelectField, TextField, useConfirm, useToast } from '../components/ui';
+import { Check, DecimalField, ErrorSummary, InternalLabel, Menu, PageHeader, Segmented, SelectField, TextField, TopbarSlot, useConfirm, useToast } from '../components/ui';
 import { todayIso } from '../../data/defaults';
 import { ShippingDialog } from '../components/Shipping';
 import { ReceiptDialog } from '../components/ReceiptDialog';
@@ -41,6 +41,8 @@ function SaleEditForm() {
   const stored = useLiveQuery(async () => (isNew ? null : ((await db.sales.get(id)) ?? null)), [id]);
   const [form, setForm] = useState<Sale | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
+  /** Renglones con el detalle abierto (descripción, precio, descuento, color). */
+  const [openLines, setOpenLines] = useState<Set<string>>(() => new Set());
   const [picking, setPicking] = useState(false);
   const [adding, setAdding] = useState(false);
   const [estimating, setEstimating] = useState(false);
@@ -151,7 +153,7 @@ function SaleEditForm() {
         }
         actions={
           !isNew && (
-            <>
+            <TopbarSlot>
             <Menu label="Más acciones de la venta">
               <button onClick={toggleCancel}>
                 <Icon name="archive" />
@@ -176,7 +178,7 @@ function SaleEditForm() {
                 Borrar
               </button>
             </Menu>
-            </>
+            </TopbarSlot>
           )
         }
       />
@@ -254,12 +256,29 @@ function SaleEditForm() {
                         <Icon name="plus" />
                       </button>
                     </div>
+                    <button
+                      type="button"
+                      className="order-edit"
+                      aria-label={`Editar renglón ${i + 1}`}
+                      aria-expanded={openLines.has(it.id) || (!it.productId && !it.description)}
+                      aria-controls={`line-more-${it.id}`}
+                      onClick={() =>
+                        setOpenLines((o) => {
+                          const n = new Set(o);
+                          if (n.has(it.id)) n.delete(it.id);
+                          else n.add(it.id);
+                          return n;
+                        })
+                      }
+                    >
+                      <Icon name="edit" />
+                    </button>
                     <span className="order-total num">{money(totals.commercial.lines[i]?.net ?? '0')}</span>
                     <button type="button" className="order-del" aria-label={`Quitar renglón ${i + 1}`} onClick={() => update((s) => ({ items: s.items.filter((_, j) => j !== i) }))}>
                       <Icon name="trash" />
                     </button>
                   </div>
-                  {prod && (prod.variants?.length ?? 0) > 0 && (
+                  {prod && (prod.variants?.length ?? 0) > 0 && !it.variantId && (
                     <SelectField<string>
                       className="order-variant"
                       label="Color / talle"
@@ -271,14 +290,25 @@ function SaleEditForm() {
                       options={[{ value: '', label: 'Elegí…' }, ...prod.variants!.map((v) => ({ value: v.id, label: variantLabel(v) || 'Variante' }))]}
                     />
                   )}
-                  <details className="order-more" open={!it.productId && !it.description}>
-                    <summary>Editar renglón</summary>
+                  <div className="order-more" id={`line-more-${it.id}`} hidden={!(openLines.has(it.id) || (!it.productId && !it.description))}>
                     <div className="form-grid cols-2">
+                      {prod && (prod.variants?.length ?? 0) > 0 && it.variantId && (
+                        <SelectField<string>
+                          className="span-all"
+                          label="Color / talle"
+                          value={it.variantId}
+                          onChange={(v) => {
+                            const lbl = variantLabel(prod.variants!.find((x) => x.id === v));
+                            setItem(i, { variantId: v, description: lbl ? `${prod.name} (${lbl})` : prod.name });
+                          }}
+                          options={[{ value: '', label: 'Elegí…' }, ...prod.variants!.map((v) => ({ value: v.id, label: variantLabel(v) || 'Variante' }))]}
+                        />
+                      )}
                       <TextField className="span-all" label="Descripción" value={it.description} onChange={(v) => setItem(i, { description: v })} />
                       <DecimalField label="Precio unit." prefix="$" value={it.unitPrice} onChange={(v) => setItem(i, { unitPrice: v })} />
                       <DecimalField label="Desc." suffix="%" value={it.discountPct === '0' ? '' : it.discountPct} onChange={(v) => setItem(i, { discountPct: v || '0' })} />
                     </div>
-                  </details>
+                  </div>
                 </fieldset>
               );
             })}

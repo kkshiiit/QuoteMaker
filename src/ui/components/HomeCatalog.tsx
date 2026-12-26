@@ -122,7 +122,7 @@ export function HomeCatalog({ empty }: { empty: ReactNode }) {
   const products = useLiveQuery(() => db.products.toArray(), []);
   const categories = useLiveQuery(() => db.categories.toArray(), []);
   const catName = useMemo(() => new Map((categories ?? []).map((c) => [c.id, c.name])), [categories]);
-  const activeCats = useMemo(() => (categories ?? []).filter((c) => !c.archived).sort((a, b) => a.name.localeCompare(b.name, 'es')), [categories]);
+  const activeCats = useMemo(() => (categories ?? []).filter((c) => !c.archived).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name, 'es')), [categories]);
 
   const list = useMemo(() => {
     if (!products) return [];

@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import { todayIso } from '../../data/defaults';
 import { expenseLedger } from '../../domain/costing';
-import { D, sum, toDec } from '../../domain/money';
+import { D, round, sum, toDec } from '../../domain/money';
 import { elapsedDays, periodOf, shiftPeriod, type PeriodKind } from '../../domain/periods';
 import type { Expense } from '../../domain/types';
 import { Icon, type IconName } from '../components/Icon';
@@ -63,7 +63,7 @@ export default function ExpensesPanel() {
     const recorded = toDec(sum(list.map((e) => e.amount)));
     const cats = [...byCat.entries()].sort((a, b) => D(b[1].total).cmp(D(a[1].total)));
     const days = elapsedDays(period, todayIso()) || period.days;
-    return { list, ledger, cats, recorded, overhead: toDec(ledger.overhead), total: toDec(ledger.total), daily: toDec(D(ledger.total).div(days)), days };
+    return { list, ledger, cats, recorded, overhead: toDec(ledger.overhead), total: toDec(ledger.total), daily: toDec(round(D(ledger.total).div(days), 0)), days };
   }, [data, period]);
 
   const top = view?.cats[0];

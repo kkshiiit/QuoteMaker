@@ -112,7 +112,7 @@ export function Catalog({ preview, empty }: { preview?: number; empty?: ReactNod
   const coreReady = useCoreReady();
   const products = useLiveQuery(() => db.products.toArray(), []);
   const categories = useLiveQuery(() => db.categories.toArray(), []);
-  const activeCats = useMemo(() => (categories ?? []).filter((c) => !c.archived).sort((a, b) => a.name.localeCompare(b.name, 'es')), [categories]);
+  const activeCats = useMemo(() => (categories ?? []).filter((c) => !c.archived).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name, 'es')), [categories]);
   const catName = useMemo(() => new Map((categories ?? []).map((c) => [c.id, c.name])), [categories]);
   // Los saldos los suma el núcleo (WebAssembly): Inicio se dibuja antes de que cargue.
   const moves = useLiveQuery(() => db.stockMoves.toArray(), []);

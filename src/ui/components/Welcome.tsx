@@ -2,7 +2,8 @@
  * Bienvenida inmersiva (primera apertura, base vacía): escena ilustrada en capas —ventana en
  * arco con luz, toallas tejidas, vela QM encendida y difusor— con movimiento suave, tres
  * pantallas para deslizar y «Comenzar». Toma los colores del tema (claro / oscuro / paletas) y
- * queda quieta si el sistema pide «reducir movimiento». Sin imágenes externas.
+ * queda quieta si el sistema pide «reducir movimiento». Con el tema Chediek Home usa la foto
+ * del diseño de referencia (incluida en la app, sin descargas).
  */
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -11,6 +12,7 @@ import { db } from '../../data/db';
 import { isDatabaseEmpty } from '../../data/demo';
 import { usePrefs, useSkin } from '../hooks';
 import { APP_NAME, BRAND_CH, Icon, Wordmark } from './Icon';
+import welcomeImg from '../assets/welcome-chediek.webp';
 
 const SLIDES = [
   { title: 'Stock, pedidos y envíos en un solo lugar.', text: 'Colores, talles y existencias al día, en el local y online.' },
@@ -187,13 +189,13 @@ export function Welcome() {
     >
       <div className="welcome-sky" aria-hidden="true" />
       <div className="welcome-art" aria-hidden="true">
-        <Scene mark={skin === 'shitakoi' ? 'QM' : 'CH'} />
+        {skin === 'shitakoi' ? <Scene mark="QM" /> : <img className="w-photo" src={welcomeImg} alt="" width={700} height={500} decoding="async" />}
       </div>
       <div className="welcome-body">
         <h1 id="welcome-title" className="sr-only">
           {skin === 'shitakoi' ? APP_NAME : BRAND_CH}
         </h1>
-        <Wordmark size={118} className="welcome-mark w-in w-in-1" />
+        <Wordmark size={142} className="welcome-mark w-in w-in-1" />
         <hr className="welcome-rule w-in w-in-2" />
         <div className="welcome-copy" aria-live="polite" key={slide}>
           <p className="welcome-tagline">{s.title}</p>
