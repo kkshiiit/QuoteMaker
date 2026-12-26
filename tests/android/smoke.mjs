@@ -279,7 +279,7 @@ if (phase === 'phase1') {
     ['#/productos', '03-productos'],
     ['#/costos/compras', '04-compras'],
     ['#/costos/gastos', '05-gastos'],
-    ['#/costos/calculadora', '06-calculadora'],
+    ['#/calculadora', '06-calculadora'],
     ['#/presupuestos', '07-presupuestos'],
     ['#/clientes', '08-clientes'],
     ['#/estadisticas', '09-estadisticas'],
