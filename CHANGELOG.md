@@ -2,7 +2,7 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
-## [Sin publicar]
+## [1.4.0] — 2026-12-26
 
 ### Cambiado
 - **Tema Chediek Home (predeterminado) igual al diseño de referencia:** fondo rosa empolvado con luz arriba, tarjetas de vidrio claro, logo «CH · CHEDIEK HOME», botones cacao en píldora y barra inferior de 6 pestañas (Inicio, Productos, Pedidos, Clientes, Gastos y Calc.).
