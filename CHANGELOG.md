@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [Sin publicar]
+
+### Agregado
+- **Sincronización:** para crear una cuenta hay que aceptar que la copia se guarda en Estados Unidos, con la política de privacidad a mano. Quien ya tiene cuenta entra igual que antes.
+- **Información:** enlace a la política de privacidad y a las licencias completas de las librerías y las letras que trae la app.
+
+### Corregido
+- **Política de privacidad:** decía que las versiones publicadas no traen nube, y sí la traen. Ahora explica qué se sube, dónde queda, quién lo ve, cómo pedir que se borre y a qué correo escribir.
+
+### Seguridad
+- `serde_json` 1.0.158, con la corrección de la serie 1.0.157.
+- Las acciones de terceros de la CI quedan fijadas a un commit exacto.
+
 ## [1.4.0] — 2026-12-26
 
 ### Cambiado

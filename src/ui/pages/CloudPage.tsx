@@ -7,7 +7,8 @@ import { resolveConflict } from '../../sync/engine';
 import { useSync } from '../../sync/controller';
 import { exportBackupNow } from '../backupActions';
 import { Icon } from '../components/Icon';
-import { ErrorSummary, PageHeader, TextField, useToast } from '../components/ui';
+import { PRIVACY_URL } from '../links';
+import { Check, ErrorSummary, PageHeader, TextField, useToast } from '../components/ui';
 
 const COLL_LABEL: Record<string, string> = {
   settings: 'Ajustes',
@@ -33,6 +34,7 @@ export default function CloudPage() {
   const toast = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const conflicts = useLiveQuery(() => db.syncState.where('status').equals('conflict').toArray(), []);
@@ -60,6 +62,7 @@ export default function CloudPage() {
     const e: string[] = [];
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.push('Ingresá un email válido.');
     if (password.length < 8) e.push('La contraseña debe tener al menos 8 caracteres.');
+    if (kind === 'up' && !accepted) e.push('Para crear la cuenta, aceptá que la copia se guarde en Estados Unidos.');
     setErrors(e);
     if (e.length) return;
     setBusy(true);
@@ -161,6 +164,14 @@ export default function CloudPage() {
           >
             <TextField label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
             <TextField label="Contraseña" type="password" value={password} onChange={setPassword} autoComplete="current-password" />
+            <div className="span-all">
+              <Check
+                label="Acepto que la copia de mis datos se guarde en Estados Unidos"
+                hint="Solo hace falta para crear una cuenta. La guarda Supabase, el servidor de la nube."
+                checked={accepted}
+                onChange={setAccepted}
+              />
+            </div>
             <div className="actions span-all">
               <button className="btn btn-primary" type="submit" disabled={busy}>
                 Iniciar sesión
@@ -171,7 +182,10 @@ export default function CloudPage() {
             </div>
           </form>
           <p className="small muted" style={{ marginTop: 8 }}>
-            La cuenta es sólo tuya (el emprendedor). Tus clientes nunca tienen acceso.
+            La cuenta es sólo tuya (el emprendedor). Tus clientes nunca tienen acceso.{' '}
+            <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
+              Política de privacidad
+            </a>
           </p>
         </section>
       )}

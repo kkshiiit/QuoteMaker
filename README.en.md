@@ -20,8 +20,6 @@ Purchases, expenses, sales and quotes as PDF or WhatsApp, on your computer or ph
 <a href="https://github.com/kkshiiit/QuoteMaker/releases/latest"><img src="https://img.shields.io/badge/Download_APK-Android-d7263d?style=for-the-badge&logo=android&logoColor=white" alt="Download the QuoteMaker APK" height="44"></a>
 &nbsp;
 <a href="https://kkshiiit.github.io/QuoteMaker/"><img src="https://img.shields.io/badge/Open_in_browser-Web-1b1b1b?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open QuoteMaker in the browser" height="44"></a>
-&nbsp;
-<a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Buy_me_a_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Buy me a cafecito" height="44"></a>
 
 </div>
 
@@ -58,7 +56,7 @@ Purchases, expenses, sales and quotes as PDF or WhatsApp, on your computer or ph
 
 ## Privacy
 
-- Everything stays on your device (IndexedDB). Sync with Supabase is **optional** and only runs if you set it up.
+- Everything stays on your device (IndexedDB). Sync with Supabase is **optional**: a copy is uploaded only if you create an account (the servers are in the United States).
 - No ads and no usage analytics.
 
 ## For developers
@@ -87,9 +85,7 @@ Docs (Spanish): [User guide](docs/USER_GUIDE.md) · [Installation](docs/INSTALLA
 
 ## Support
 
-QuoteMaker is **free and open source**. If it helps you, you can buy me a cafecito:
-
-<a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Buy_me_a_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Buy me a cafecito" height="40"></a>
+QuoteMaker is **free and open source**.
 
 ## Author
 

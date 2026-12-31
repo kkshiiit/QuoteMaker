@@ -52,7 +52,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'licencias.txt'],
       manifest: {
         name: 'QuoteMaker',
         short_name: 'QuoteMaker',

@@ -32,6 +32,7 @@
     "media": "node scripts/capture-media.mjs",
     "perf": "node scripts/measure-perf.mjs",
     "build:wasm": "bash scripts/build-wasm.sh",
+    "licencias": "node scripts/licencias.mjs",
     "test:rust": "npm run build:wasm && cd crates/qm-core && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked && cd ../.. && vitest run tests/rust"
   },
   "dependencies": {

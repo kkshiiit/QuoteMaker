@@ -1,14 +1,17 @@
 # Política de privacidad de QuoteMaker
 
-Última actualización: 25 de diciembre de 2026.
+Última actualización: 31 de diciembre de 2026.
 
 QuoteMaker (Chediek Home) es una herramienta para tu negocio: costos, precios, ventas, compras, stock y presupuestos. Es de la familia Shitakoi.
 
-Contacto: [CORREO DE CONTACTO]
+**Responsable:** Shitakoi, proyecto personal de [kkshiiit](https://github.com/kkshiiit), Argentina.
+**Contacto:** [shitakoi@proton.me](mailto:shitakoi@proton.me)
 
 ## En pocas palabras
 
-Todo se guarda en tu dispositivo. No hay publicidad, estadísticas ni rastreadores, y la app no carga nada de servidores ajenos (ni fuentes, ni librerías). Nada sale sin que vos lo pidas.
+Todo se guarda en tu dispositivo. Si además creás una cuenta, se guarda una copia en la nube, en un servidor de Estados Unidos. La cuenta es opcional: sin ella, la app anda completa.
+
+No hay publicidad, estadísticas ni rastreadores, y la app no carga nada de servidores ajenos (ni fuentes, ni librerías). Nada sale sin que vos lo pidas.
 
 ## Qué datos guarda y dónde
 
@@ -30,19 +33,36 @@ Solo cuando vos lo pedís:
 
 ## Nube (opcional)
 
-Las versiones publicadas de QuoteMaker **no** traen nube. Si alguien arma su propia versión con Supabase:
+La web y el APK publicados permiten crear una cuenta en **Menú → Sincronización**. Hasta que no la creás, nada se sube.
 
-- Se crea una cuenta con correo y contraseña. La contraseña la guarda Supabase, no QuoteMaker.
-- Cada cuenta solo puede ver y cambiar sus propios datos (seguridad por fila en la base).
+- **Qué se guarda:** tu correo y una copia de lo que cargaste en la app: productos, costos, proveedores, ventas, compras, gastos, presupuestos, los datos de tus clientes, las fotos de productos y los comprobantes. Los videos quedan solo en tu dispositivo.
+- **Para qué:** para tener los mismos datos en otro celular o compu. No se usan para nada más ni se venden.
+- **Dónde:** en [Supabase](https://supabase.com/privacy), que guarda los datos por cuenta de QuoteMaker, en servidores de **Estados Unidos** (Oregón). Ese país no está en la lista argentina de países con protección adecuada, por eso la app te pide que lo aceptes antes de crear la cuenta.
+- **Quién los ve:** cada cuenta solo puede ver y cambiar sus propios datos (seguridad por fila en la base). Quien administra el servidor puede técnicamente acceder a la base y lo hace solo para mantenerla o para cumplir un pedido tuyo.
+- **Contraseña:** la guarda Supabase cifrada. QuoteMaker no la conoce.
 - La conexión es cifrada (HTTPS).
+
+Quien arma su propia versión con su propio Supabase es responsable de los datos que guarde ahí.
 
 ## Permisos
 
-En Android solo pide **Internet**, que se usa únicamente para la nube opcional y para abrir los links que tocás. La copia automática de Google está apagada.
+En Android solo pide **Internet**, que se usa únicamente para la nube, si creaste una cuenta, y para abrir los links que tocás. La copia automática de Google está apagada.
 
 ## Borrar tus datos
 
 Podés borrar cada registro desde la app. Para borrar todo: desinstalá la app (Android) o borrá los datos del sitio en tu navegador (web). Las copias que exportaste quedan donde las guardaste.
+
+**Si creaste una cuenta,** desinstalar la app no borra la copia de la nube. Escribí a [shitakoi@proton.me](mailto:shitakoi@proton.me) desde el correo de la cuenta y se borran la cuenta y todo lo que subió.
+
+## Los datos de tus clientes
+
+Los cargás vos y vos decidís para qué: frente a tus clientes, el responsable de esos datos sos vos. Cargá solo lo que necesites, y si un cliente te pide verlos, corregirlos o borrarlos, podés hacerlo desde su ficha.
+
+## Tus derechos
+
+Podés pedir gratis ver, corregir, actualizar o borrar tus datos escribiendo a [shitakoi@proton.me](mailto:shitakoi@proton.me). La Ley 25.326 da 10 días corridos para responder un pedido de acceso y 5 días hábiles para corregir o borrar.
+
+LA AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.
 
 ## Menores
 

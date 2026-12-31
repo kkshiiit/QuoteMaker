@@ -21,8 +21,6 @@ Compras, gastos, ventas y presupuestos en PDF o WhatsApp, en la compu o en el te
 <a href="https://github.com/kkshiiit/QuoteMaker/releases/latest"><img src="https://img.shields.io/badge/Descargar_APK-Android-d7263d?style=for-the-badge&logo=android&logoColor=white" alt="Descargar el APK de QuoteMaker" height="44"></a>
 &nbsp;
 <a href="https://kkshiiit.github.io/QuoteMaker/"><img src="https://img.shields.io/badge/Abrir_en_el_navegador-Web-1b1b1b?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Abrir QuoteMaker en el navegador" height="44"></a>
-&nbsp;
-<a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Invitar_un_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Invitar un cafecito" height="44"></a>
 
 </div>
 
@@ -95,7 +93,7 @@ Más detalle en [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 ## Privacidad
 
-- Todo queda en tu dispositivo (IndexedDB). La sincronización con Supabase es **opcional** y solo se activa si la configurás.
+- Todo queda en tu dispositivo (IndexedDB). La sincronización con Supabase es **opcional**: solo se sube una copia si creás una cuenta (los servidores están en Estados Unidos).
 - Los PDF y mensajes de WhatsApp salen de un modelo público con lista cerrada de campos: las pruebas automáticas leen el texto y los metadatos del PDF y fallan si aparece cualquier dato interno.
 - Sin publicidad ni estadísticas de uso.
 
@@ -143,11 +141,9 @@ npm run android:apk  # requiere Android SDK + JDK 21
 
 ## Apoyar
 
-QuoteMaker es **gratis y de código abierto**. Si te sirve, podés invitar un cafecito:
+QuoteMaker es **gratis y de código abierto**.
 
-<a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Invitar_un_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Invitar un cafecito" height="40"></a>
-
-También ayuda dejar una ⭐ en el repo.
+Si te sirve, ayuda dejar una ⭐ en el repo.
 
 ## Autor
 
