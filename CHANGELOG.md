@@ -5,8 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ## [Sin publicar]
 
 ### Agregado
-- **Sincronización:** para crear una cuenta hay que aceptar que la copia se guarda en Estados Unidos, con la política de privacidad a mano. Quien ya tiene cuenta entra igual que antes.
 - **Información:** enlace a la política de privacidad y a las licencias completas de las librerías y las letras que trae la app.
+
+### Cambiado
+- **Sincronización:** la nube es privada. Desde la app se inicia sesión, pero no se crean cuentas nuevas. Quien ya tiene cuenta entra igual que antes.
 
 ### Corregido
 - **Política de privacidad:** decía que las versiones publicadas no traen nube, y sí la traen. Ahora explica qué se sube, dónde queda, quién lo ve, cómo pedir que se borre y a qué correo escribir.

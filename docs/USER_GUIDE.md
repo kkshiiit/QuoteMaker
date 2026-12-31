@@ -177,7 +177,7 @@ Cada paleta muestra una miniatura de la app con esos colores, y a la derecha hay
 
 ## 12. Sincronización (opcional)
 
-Si tu instalación tiene Supabase configurado (ver [INSTALLATION.md](INSTALLATION.md#supabase-opcional)), en **Sincronización** creás tu cuenta o iniciás sesión. Los cambios se guardan primero en el dispositivo y se suben cuando hay conexión. El indicador muestra: solo en este dispositivo, pendientes, sincronizado, error o conflictos. Si editaste lo mismo en dos dispositivos, elegís qué versión conservar; nada se descarta solo.
+Si tu instalación tiene Supabase configurado (ver [INSTALLATION.md](INSTALLATION.md#supabase-opcional)), en **Sincronización** iniciás sesión. La cuenta la crea quien administra la instalación, desde el panel de Supabase (**Authentication → Users → Add user**). Los cambios se guardan primero en el dispositivo y se suben cuando hay conexión. El indicador muestra: solo en este dispositivo, pendientes, sincronizado, error o conflictos. Si editaste lo mismo en dos dispositivos, elegís qué versión conservar; nada se descarta solo.
 
 ## Copias externas vs. registros
 

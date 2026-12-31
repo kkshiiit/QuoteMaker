@@ -76,7 +76,7 @@ Sin estos pasos la app funciona completa en modo local y muestra «Solo en este 
    VITE_SUPABASE_URL=https://<project-ref>.supabase.co
    VITE_SUPABASE_ANON_KEY=<anon public key>
    ```
-6. `npm run build` (y `npx cap sync android` para el APK). En la app: **Sincronización** → crear cuenta o iniciar sesión.
+6. `npm run build` (y `npx cap sync android` para el APK). Crear las cuentas en Supabase (**Authentication → Users → Add user**), porque la app solo inicia sesión. Después, en la app: **Sincronización** → iniciar sesión.
 
 Para CI: GitHub → Settings → Secrets and variables → Actions → crear `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Con ambos secretos, CI:
 - ejecuta `npm run test:live` (prueba **en vivo** contra tu proyecto: rol anónimo bloqueado, dos dispositivos con conflicto y borrado, aislamiento RLS entre dos cuentas, idempotencia);

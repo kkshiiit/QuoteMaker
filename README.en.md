@@ -56,7 +56,7 @@ Purchases, expenses, sales and quotes as PDF or WhatsApp, on your computer or ph
 
 ## Privacy
 
-- Everything stays on your device (IndexedDB). Sync with Supabase is **optional**: a copy is uploaded only if you create an account (the servers are in the United States).
+- Everything stays on your device (IndexedDB). Sync with Supabase is **optional**: a copy is uploaded only if you sign in, and accounts are created by whoever runs the app (the servers are in the United States).
 - No ads and no usage analytics.
 
 ## For developers

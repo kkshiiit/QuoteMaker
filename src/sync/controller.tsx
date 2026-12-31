@@ -20,7 +20,6 @@ export interface SyncContextValue {
   online: boolean;
   counts: { local: number; pending: number; synced: number; error: number; conflict: number };
   signIn: (email: string, password: string) => Promise<string | null>;
-  signUp: (email: string, password: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   syncNow: () => Promise<void>;
 }
@@ -151,16 +150,6 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       try {
         const client = await getClient(cfg);
         const { error } = await client.auth.signInWithPassword({ email, password });
-        return error ? friendlyCloudError(error) : null;
-      } catch (e) {
-        return friendlyCloudError(e);
-      }
-    },
-    signUp: async (email, password) => {
-      if (!cfg) return 'La nube no está activada en esta versión de la app.';
-      try {
-        const client = await getClient(cfg);
-        const { error } = await client.auth.signUp({ email, password });
         return error ? friendlyCloudError(error) : null;
       } catch (e) {
         return friendlyCloudError(e);

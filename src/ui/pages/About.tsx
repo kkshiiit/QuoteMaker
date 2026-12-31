@@ -54,7 +54,7 @@ export default function About() {
         <ul>
           <li>Tus datos se guardan en este dispositivo (IndexedDB). No hay publicidad ni analíticas.</li>
           <li>Los PDF y mensajes para clientes se generan desde una lista cerrada de campos comerciales: costos, márgenes, proveedores y notas privadas nunca se incluyen.</li>
-          <li>La nube es opcional. Si creás una cuenta, se guarda una copia en Supabase, en Estados Unidos, y solo tu cuenta puede verla y cambiarla.</li>
+          <li>La nube es privada y opcional: sin iniciar sesión, nada sale de este dispositivo. Con una cuenta, la copia se guarda en Supabase, en Estados Unidos.</li>
           <li>{APP_NAME} nunca publica, envía mensajes ni cambia estados por su cuenta: vos elegís qué compartir y dónde.</li>
           <li>Al compartir un producto sólo salen nombre, descripción, precio, fotos/videos y links a tus redes. Los videos quedan sólo en este dispositivo.</li>
         </ul>

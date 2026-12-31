@@ -8,7 +8,7 @@ import { useSync } from '../../sync/controller';
 import { exportBackupNow } from '../backupActions';
 import { Icon } from '../components/Icon';
 import { PRIVACY_URL } from '../links';
-import { Check, ErrorSummary, PageHeader, TextField, useToast } from '../components/ui';
+import { ErrorSummary, PageHeader, TextField, useToast } from '../components/ui';
 
 const COLL_LABEL: Record<string, string> = {
   settings: 'Ajustes',
@@ -34,7 +34,6 @@ export default function CloudPage() {
   const toast = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const conflicts = useLiveQuery(() => db.syncState.where('status').equals('conflict').toArray(), []);
@@ -58,18 +57,17 @@ export default function CloudPage() {
     }
   };
 
-  const auth = async (kind: 'in' | 'up') => {
+  const auth = async () => {
     const e: string[] = [];
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.push('Ingresá un email válido.');
     if (password.length < 8) e.push('La contraseña debe tener al menos 8 caracteres.');
-    if (kind === 'up' && !accepted) e.push('Para crear la cuenta, aceptá que la copia se guarde en Estados Unidos.');
     setErrors(e);
     if (e.length) return;
     setBusy(true);
-    const err = kind === 'in' ? await s.signIn(email, password) : await s.signUp(email, password);
+    const err = await s.signIn(email, password);
     setBusy(false);
     if (err) setErrors([err]);
-    else toast(kind === 'in' ? 'Sesión iniciada' : 'Cuenta creada. Si te llega un correo, abrilo y tocá el enlace para confirmarla.');
+    else toast('Sesión iniciada');
   };
 
   return (
@@ -158,31 +156,20 @@ export default function CloudPage() {
             className="form-grid cols-2"
             onSubmit={(e) => {
               e.preventDefault();
-              void auth('in');
+              void auth();
             }}
             noValidate
           >
             <TextField label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
             <TextField label="Contraseña" type="password" value={password} onChange={setPassword} autoComplete="current-password" />
-            <div className="span-all">
-              <Check
-                label="Acepto que la copia de mis datos se guarde en Estados Unidos"
-                hint="Solo hace falta para crear una cuenta. La guarda Supabase, el servidor de la nube."
-                checked={accepted}
-                onChange={setAccepted}
-              />
-            </div>
             <div className="actions span-all">
               <button className="btn btn-primary" type="submit" disabled={busy}>
                 Iniciar sesión
               </button>
-              <button className="btn" type="button" onClick={() => auth('up')} disabled={busy}>
-                Crear cuenta
-              </button>
             </div>
           </form>
           <p className="small muted" style={{ marginTop: 8 }}>
-            La cuenta es sólo tuya (el emprendedor). Tus clientes nunca tienen acceso.{' '}
+            Esta nube es privada: desde la app no se crean cuentas nuevas. La copia se guarda en Estados Unidos.{' '}
             <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
               Política de privacidad
             </a>

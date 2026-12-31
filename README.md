@@ -93,7 +93,7 @@ Más detalle en [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 ## Privacidad
 
-- Todo queda en tu dispositivo (IndexedDB). La sincronización con Supabase es **opcional**: solo se sube una copia si creás una cuenta (los servidores están en Estados Unidos).
+- Todo queda en tu dispositivo (IndexedDB). La sincronización con Supabase es **opcional**: solo se sube una copia si iniciás sesión, y las cuentas las crea quien administra la app (los servidores están en Estados Unidos).
 - Los PDF y mensajes de WhatsApp salen de un modelo público con lista cerrada de campos: las pruebas automáticas leen el texto y los metadatos del PDF y fallan si aparece cualquier dato interno.
 - Sin publicidad ni estadísticas de uso.
 
